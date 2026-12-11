@@ -1,0 +1,96 @@
+# SPEC
+
+## Decisions
+- Audience: personal / portfolio.
+- Neglect: Blub never dies. Zeroed needs make Blub sad/sulky; care restores it.
+
+## Feature list
+| Feature | MVP | Later |
+|---|---|---|
+| Blub 3D blob, idle squish animation | ✅ | |
+| Pixel render (192×192 square, nearest-neighbor upscale) | ✅ | |
+| Pixel-art face sprite layer that follows blob squash/stretch | ✅ | |
+| Soft ground shadow under Blub | ✅ | |
+| Needs: hunger, fun, cleanliness, energy (0–100) | ✅ | |
+| Slow decay over time | ✅ | |
+| Actions: Feed, Play, Clean, Sleep | ✅ | |
+| Action feedback animations: food drop (Feed), soap bubbles (Clean), toy (Play) | ✅ | |
+| Tap-to-pet Blub: small Fun boost + happy reaction | ✅ | |
+| Mood shown on face (derived from needs, priority rule below) | ✅ | |
+| Need bars UI with non-color low-need marker ("!") | ✅ | |
+| Save/load to localStorage | ✅ | |
+| Offline catch-up (decay for time away, capped) | ✅ | |
+| Reset pet | ✅ | |
+| Name/rename Blub | | ✅ |
+| Mini-game (one) | | ✅ |
+| GitHub Gist sync (token sign-in, local fallback) | | ✅ |
+| Sound effects / music | | ✅ |
+| Mobile polish / PWA install | | ✅ |
+
+## User stories
+- As a player, I see Blub and its mood immediately on load.
+- As a player, I can feed Blub so Hunger goes up, and I see food drop in.
+- As a player, I can play with Blub so Fun goes up (costs a little Energy), and I see a toy.
+- As a player, I can clean Blub so Cleanliness goes up, and I see soap bubbles.
+- As a player, I can put Blub to sleep so Energy recovers; Blub looks asleep.
+- As a player, I can tap Blub to pet it: small Fun boost and a happy reaction.
+- As a player, I see all four needs as bars, and low needs are flagged with "!" not just color.
+- As a player, I return later and Blub has changed, but not unfairly (capped catch-up).
+- As a player, my pet is still there after reload.
+- As a player (later), I can sync my pet to my private GitHub Gist.
+- As a player (later), I can play a mini-game to earn Fun.
+
+## Mood priority (MVP)
+When several conditions apply, the **first match in this order wins**:
+
+| # | Mood | Condition |
+|---|---|---|
+| 1 | sleeping | `sleeping` is true |
+| 2 | sad | Any need < `SAD_BELOW` |
+| 3 | hungry | `hunger` < `LOW_BELOW` |
+| 4 | dirty | `cleanliness` < `LOW_BELOW` |
+| 5 | bored | `fun` < `LOW_BELOW` |
+| 6 | sleepy | `energy` < `LOW_BELOW` |
+| 7 | content | No need < `LOW_BELOW`, but not all needs ≥ `HAPPY_AT` |
+| 8 | happy | All needs ≥ `HAPPY_AT` |
+
+- Rows 7 and 8 are mutually exclusive by definition, so their order never conflicts.
+- Tap-to-pet "happy reaction" is a short temporary face override (~1 s), not a mood; it never changes the derived mood.
+- Thresholds live in one place: `src/game/config.ts`. All values TODO until playtest:
+
+| Constant | Placeholder |
+|---|---|
+| `SAD_BELOW` | TODO (draft 20) |
+| `LOW_BELOW` | TODO (draft 40) |
+| `HAPPY_AT` | TODO (draft 70) |
+
+## Gameplay rules
+- Tap-to-pet: Fun + `PET_FUN_GAIN` (TODO), with a cooldown `PET_COOLDOWN_MS` (TODO) so it can't be spammed. Blocked while sleeping.
+- Sleeping (constants in `config.ts`, all to tune):
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate |
+| `SLEEP_DECAY_FACTOR` | 0.3 | Other needs decay at 30% of normal while asleep |
+| `AUTO_WAKE_AT` | 100 | Blub wakes automatically when Energy reaches this |
+
+- Player can also wake Blub manually with Wake.
+- Tap-to-pet is blocked while sleeping.
+
+## Assumptions (change if wrong)
+- Decay rates, action gains, and thresholds are placeholders in `src/game/config.ts`; tune by playtest.
+- Offline catch-up capped at 8 h (TODO confirm).
+- Single pet per browser; one save slot.
+- Desktop + mobile browsers (modern evergreen), WebGL required.
+- Content = no need < `LOW_BELOW` but not all ≥ `HAPPY_AT`; happy = all ≥ `HAPPY_AT` (confirmed).
+- Render target is 192×192 (chosen for chunkier pixels; 240×240 is the fallback if too coarse).
+
+## Out of scope
+- Native apps, app stores.
+- Multiple pets, breeding, evolution/aging, death.
+- Currency, shop, inventory, accessories.
+- Multiplayer, social, leaderboards.
+- Own backend, user accounts, database.
+- Push notifications.
+- Analytics/ads.
+- Imported 3D models or art from other franchises.

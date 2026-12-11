@@ -1,0 +1,80 @@
+# ARCHITECTURE
+
+## Overview
+Static, client-only web app. No backend. All state lives in the browser; later optionally mirrored to a private GitHub Gist.
+
+```
+ UI (HTML/CSS)  --actions-->  Game logic (pure TS)  --state-->  Renderer (Three.js)
+      ^                            |  ^
+      |                            v  |
+      +------ needs/mood ---- Storage adapter (localStorage | Gist later)
+```
+
+## Rendering approach
+- Scene renders into a **192×192** square render target; the canvas shows it upscaled with nearest-neighbor.
+- Blob = 3D mesh with vertex squish (idle, actions, tap-to-pet).
+- Face = **separate pixel-art sprite layer**, not a mesh texture. Each frame it reads the blob's anchor position and squash/stretch scale and applies them to the sprite. Sprite swaps by mood.
+- Decided: face is a billboard sprite in the same scene, so it shares the blob's 192×192 pixel grid and avoids shimmer. No 2D overlay.
+- Ground shadow: ellipse under the blob, scaled with squash.
+- Feedback FX (food, soap bubbles, toy) are small sprites in the same pass, spawned by action events.
+- Input: pointer/keyboard on the canvas triggers tap-to-pet (game logic enforces cooldown).
+
+## Parts
+| Part | Role |
+|---|---|
+| Frontend UI | Need bars, action buttons, settings modal |
+| Game logic | Pure functions: decay, actions, mood derivation, offline catch-up. No DOM/Three imports |
+| Renderer | Three.js scene: blob mesh (vertex squish), face sprite layer, shadow, FX sprites, pixel render target |
+| Storage | `SaveStore` interface; `LocalStore` (MVP), `GistStore` (later) |
+| Backend | None. GitHub API called directly from browser (later; see [API](API.md)) |
+
+## Libraries & services
+| Choice | Reason |
+|---|---|
+| TypeScript | Catch state-shape bugs in the game logic |
+| Vite | Zero-config dev server and static build |
+| Three.js | Required 3D render for the blob |
+| Low-res 192×192 render target + nearest upscale | Pixel-art look with no extra dependency |
+| Vitest | Fast unit tests for pure game logic |
+| localStorage | Simplest MVP persistence |
+| GitHub Gist API (later) | Free private JSON storage without own backend |
+| Static hosting, e.g. GitHub Pages (TODO confirm) | Free, no server needed |
+
+No UI framework: UI is four buttons and four bars.
+
+## Key rules
+- Game logic takes `(state, now)` and returns new state; time is injected for testability.
+- Tick loop updates needs ~1×/sec; render loop uses `requestAnimationFrame`.
+- Save on every action and every ~10 s; load on start, then apply offline catch-up.
+- Storage failures must not crash the game (fall back to in-memory).
+
+## Folder structure
+```
+virtual-pet/
+├─ README.md
+├─ AGENTS.md
+├─ docs/               SPEC, DESIGN, ARCHITECTURE, DATA_MODEL, API, TASKS
+├─ public/
+│  └─ sprites/         face sprites per mood, FX sprites (food, bubbles, toy)
+├─ src/
+│  ├─ main.ts          bootstrap
+│  ├─ game/
+│  │  ├─ config.ts     decay rates, gains, thresholds
+│  │  ├─ pet.ts        state, actions, tick, offline catch-up
+│  │  ├─ mood.ts       mood derivation (priority order in SPEC)
+│  │  └─ *.test.ts
+│  ├─ render/
+│  │  ├─ scene.ts      camera, lights, loop
+│  │  ├─ blob.ts       blob mesh + squish
+│  │  ├─ face.ts       face sprite layer (follows blob)
+│  │  ├─ fx.ts         shadow + feedback sprites
+│  │  └─ pixelate.ts   192×192 render target + upscale
+│  ├─ storage/
+│  │  ├─ store.ts      SaveStore interface
+│  │  ├─ localStore.ts
+│  │  └─ gistStore.ts  (later)
+│  └─ ui/              bars, buttons, modal, styles.css
+├─ index.html
+├─ package.json
+└─ vite.config.ts
+```
