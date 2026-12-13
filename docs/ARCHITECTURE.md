@@ -45,8 +45,8 @@ No UI framework: UI is four buttons and four bars.
 
 ## Key rules
 - Game logic takes `(state, now)` and returns new state; time is injected for testability.
-- Tick loop updates needs ~1×/sec; render loop uses `requestAnimationFrame`.
-- Save on every action and every ~10 s; load on start, then apply offline catch-up.
+- `tick(pet, now)` runs every whole 1 s step since `lastUpdated` (at most 8 h). The same call covers live play, a hidden tab and catch-up on load.
+- Save on every action, on `visibilitychange` and every 10 s.
 - Storage failures must not crash the game (fall back to in-memory).
 
 ## Folder structure
@@ -79,7 +79,7 @@ virtual-pet/
 │  │  ├─ localStore.ts
 │  │  ├─ localStore.test.ts
 │  │  └─ gistStore.ts  (later)
-│  └─ ui/              bars, buttons, modal, styles.css
+│  └─ ui/              bars, buttons, debug panel, modal (not built), styles.css
 ├─ index.html
 ├─ package.json
 └─ vite.config.ts

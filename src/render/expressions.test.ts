@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { POSES } from "../game/config";
+import { LOW_BELOW, POSES, SAD_BELOW } from "../game/config";
 import { getMood } from "../game/mood";
 import { createPet, type Needs } from "../game/pet";
 import { composeFace, EXPRESSIONS, FACE_SIZE } from "./expressions";
@@ -19,15 +19,17 @@ describe("mood to expression", () => {
     expect(expression({}).pose.wave[1]).toBeGreaterThan(0);
     expect(has(expression({ hunger: 60 }), "W")).toBe(false); // no sparkle
     expect(composeFace(expression({ hunger: 60 }))[0]).not.toContain("K");
-    expect(expression({ energy: 30 }).pose.periodMs).toBeGreaterThan(
+    expect(expression({ energy: LOW_BELOW - 1 }).pose.periodMs).toBeGreaterThan(
       expression({}).pose.periodMs,
     );
-    expect(has(expression({ cleanliness: 30 }), "D")).toBe(true);
-    expect(expression({ cleanliness: 30 }).pose.flippers[0]).toBeLessThan(0);
-    expect(has(expression({ hunger: 30 }), "g")).toBe(true);
-    expect(expression({ fun: 30 }).pose.turn).not.toBe(0);
-    expect(has(expression({ fun: 10 }), "T")).toBe(true);
-    expect(expression({ fun: 10 }).pose.scale[1]).toBeLessThan(1);
+    expect(has(expression({ cleanliness: LOW_BELOW - 1 }), "D")).toBe(true);
+    expect(
+      expression({ cleanliness: LOW_BELOW - 1 }).pose.flippers[0],
+    ).toBeLessThan(0);
+    expect(has(expression({ hunger: LOW_BELOW - 1 }), "g")).toBe(true);
+    expect(expression({ fun: LOW_BELOW - 1 }).pose.turn).not.toBe(0);
+    expect(has(expression({ fun: SAD_BELOW - 1 }), "T")).toBe(true);
+    expect(expression({ fun: SAD_BELOW - 1 }).pose.scale[1]).toBeLessThan(1);
     const asleep = expression({}, true);
     expect(asleep.pose.roll).toBeCloseTo(Math.PI / 2);
     expect(asleep.fx?.art[0]).toBe("ZZZZ");

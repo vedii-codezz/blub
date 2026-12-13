@@ -13,18 +13,22 @@ M0 notes:
 - Scaffold written by hand instead of `npm create vite` (the repo already had files and `git init`).
 - The low-res target is the WebGL drawing buffer itself, scaled by CSS; no separate `WebGLRenderTarget`.
 - The type for the DATA_MODEL `Pet` entity is named `PetState`.
-- Placeholders pulled forward from later milestones (their boxes stay unticked): `config.ts` and state (M1, only values M0 uses), face sprite (M3), bars and disabled buttons (M4), `LocalStore` with load validation and save every 10 s (M5; no offline catch-up).
+- Placeholders pulled forward from later milestones (their boxes stay unticked): `config.ts` and state (M1, only values M0 uses), face sprite (M3), bars and disabled buttons (M4), `LocalStore` with load validation and save every 10 s (M5; no offline catch-up). (Some were finished and ticked in M1.)
 
 ## M1 – Game logic (no UI)
-- [ ] `config.ts`: decay rates, action gains, mood thresholds (`SAD_BELOW`, `LOW_BELOW`, `HAPPY_AT`), pet constants (placeholders)
-- [ ] `Pet` state + `createPet(now)`
-- [ ] `tick(pet, now)`: decay needs by elapsed time, clamp 0–100
-- [ ] Actions: `feed`, `play`, `clean`, `sleep/wake`
+- [x] `config.ts`: decay rates, action gains, mood thresholds (`SAD_BELOW`, `LOW_BELOW`, `HAPPY_AT`), pet constants (placeholders)
+- [x] `Pet` state + `createPet(now)`
+- [x] `tick(pet, now)`: decay needs by elapsed time, clamp 0–100
+- [x] Actions: `feed`, `play`, `clean`, `sleep/wake`
 - [ ] `pet` action (tap-to-pet): Fun boost + cooldown, ignored while sleeping
-- [ ] Sleeping: Energy restores at `SLEEP_ENERGY_RESTORE_MULT` (3×), other needs decay at `SLEEP_DECAY_FACTOR` (0.3)
-- [ ] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100)
+- [x] Sleeping: Energy restores at `SLEEP_ENERGY_RESTORE_MULT` (3×), other needs decay at `SLEEP_DECAY_FACTOR` (0.5)
+- [x] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100)
 - [x] `mood.ts`: derive Mood using the priority order in SPEC.md
-- [ ] Unit tests: tick, actions, tap-to-pet cooldown, clamping, mood priority (multiple low needs)
+- [x] Unit tests: tick, actions, clamping, offline cap, mood priority with live values
+- [ ] Unit test: tap-to-pet cooldown
+- [x] Debug panel behind `?debug=1`
+
+M1 note: the game was made playable here, so some M4 and M5 items are ticked too. Tap-to-pet was not part of this pass.
 
 ## M2 – Blub on screen
 - [x] Three.js scene, camera, render loop (unlit, so no light)
@@ -45,28 +49,28 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [x] Swap face sprite by mood
 - [ ] Temporary "petted" override
 - [x] Pose per mood, plus eating, playing and cleaning poses with reduced-motion fallbacks
-- [ ] Trigger the action poses from the actions (needs M1/M4)
+- [x] Trigger the action poses from the actions (Feed, Play, Clean)
 
 ## M4 – UI and feedback
 - [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
 - [x] Pixel battery icon on Energy, red below 20
 - [ ] Four need bars bound to state, with "!" marker + red fill under 20
-- [ ] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
+- [x] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
 - [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
-- [ ] Wire 1 s tick loop to UI and renderer
+- [x] Wire 1 s tick loop to UI and renderer
 - [ ] Feed feedback: food item drop
-- [ ] Clean feedback: soap bubbles
+- [x] Clean feedback: soap bubbles
 - [ ] Play feedback: toy appears and bounces
 - [ ] Tap-to-pet on canvas (pointer + keyboard) with happy reaction
 - [ ] Settings modal with Reset
 - [ ] Accessibility pass: 14px min text, aria values, reduced motion, keyboard
 
 ## M5 – Saving (MVP done)
-- [ ] `SaveStore` interface + `LocalStore`
-- [ ] Validate on load; fresh pet on invalid/missing
-- [ ] Save on action and every ~10 s
-- [ ] Offline catch-up with 8 h cap
-- [ ] Test: save → reload → same state
+- [x] `SaveStore` interface + `LocalStore`
+- [x] Validate on load; fresh pet on invalid/missing
+- [x] Save on action and every ~10 s
+- [x] Offline catch-up with 8 h cap
+- [x] Test: save → reload → same state
 - [ ] Playtest and tune decay rates, thresholds, pet gain, sleep constants
 - [ ] Deploy static build (TODO host choice)
 

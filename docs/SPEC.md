@@ -4,6 +4,7 @@
 - Audience: personal / portfolio.
 - Neglect: Blub never dies. Zeroed needs make Blub sad/sulky; care restores it.
 - Render target: 64×64, so the penguin is about 32×32 pixels.
+- Offline catch-up is capped at 8 h.
 
 ## Feature list
 | Feature | MVP | Later |
@@ -25,6 +26,7 @@
 | Save/load to localStorage | ✅ | |
 | Offline catch-up (decay for time away, capped) | ✅ | |
 | Reset pet | ✅ | |
+| Debug panel behind `?debug=1` (set needs, speed up time; developer only) | ✅ | |
 | Name/rename Blub | | ✅ |
 | Mini-game (one) | | ✅ |
 | GitHub Gist sync (token sign-in, local fallback) | | ✅ |
@@ -65,25 +67,41 @@ When several conditions apply, the **first match in this order wins**:
 | Constant | Placeholder |
 |---|---|
 | `SAD_BELOW` | 20 (draft) |
-| `LOW_BELOW` | 40 (draft) |
-| `HAPPY_AT` | 70 (draft) |
+| `LOW_BELOW` | 30 |
+| `HAPPY_AT` | 70 |
 
 ## Gameplay rules
 - Tap-to-pet: Fun + `PET_FUN_GAIN` (TODO), with a cooldown `PET_COOLDOWN_MS` (TODO) so it can't be spammed. Blocked while sleeping.
-- Sleeping (constants in `config.ts`, all to tune):
+- Needs drain in fixed 1 s steps of real time. Points lost per minute awake (`DECAY_PER_MIN`):
+
+| Hunger | Fun | Cleanliness | Energy |
+|---|---|---|---|
+| 1.0 | 0.8 | 0.6 | 0.5 |
+
+- Actions (all clamped to 0–100):
+
+| Action | Effect | Button locked for |
+|---|---|---|
+| Feed | Hunger +30 | 5 s (`FEED_COOLDOWN_MS`) |
+| Play | Fun +25, Energy −8, Cleanliness −5 | the 2 s pose (`ACTION_MS`) |
+| Clean | Cleanliness to 100 | the 2 s pose |
+| Sleep / Wake | Toggles sleeping | not locked |
+
+- Sleeping (constants in `config.ts`):
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate |
-| `SLEEP_DECAY_FACTOR` | 0.3 | Other needs decay at 30% of normal while asleep |
-| `AUTO_WAKE_AT` | 100 | Blub wakes automatically when Energy reaches this |
+| `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate (1.5/min) |
+| `SLEEP_DECAY_FACTOR` | 0.5 | Other needs decay at half speed while asleep |
+| `AUTO_WAKE_AT` | 100 | Blub wakes when Energy rises to this; put to bed already full, Blub stays asleep |
 
 - Player can also wake Blub manually with Wake.
 - Tap-to-pet is blocked while sleeping.
+- Time away (closed or hidden tab) is applied with the same steps, at most 8 h. After 1 min or more away, a "Welcome back" line shows on load.
 
 ## Assumptions (change if wrong)
+- Feed, Play and Clean are disabled while Blub sleeps.
 - Decay rates, action gains, and thresholds are placeholders in `src/game/config.ts`; tune by playtest.
-- Offline catch-up capped at 8 h (TODO confirm).
 - Single pet per browser; one save slot.
 - Desktop + mobile browsers (modern evergreen), WebGL required.
 - Content = no need < `LOW_BELOW` but not all ≥ `HAPPY_AT`; happy = all ≥ `HAPPY_AT` (confirmed).

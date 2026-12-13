@@ -2,8 +2,32 @@
 
 export const TICK_MS = 1000;
 export const SAVE_INTERVAL_MS = 10_000;
-/** Longest frame gap fed to the tick accumulator (e.g. after a hidden tab). */
-export const MAX_FRAME_MS = 5000;
+
+/** Points lost per minute while awake. */
+export const DECAY_PER_MIN = {
+  hunger: 1,
+  fun: 0.8,
+  cleanliness: 0.6,
+  energy: 0.5,
+};
+/** Asleep: energy refills at this multiple of its drain... */
+export const SLEEP_ENERGY_RESTORE_MULT = 3;
+/** ...and the other needs drain at this fraction of theirs. */
+export const SLEEP_DECAY_FACTOR = 0.5;
+export const AUTO_WAKE_AT = 100;
+
+export const FEED_HUNGER = 30;
+export const PLAY = { fun: 25, energy: -8, cleanliness: -5 };
+export const CLEAN_TO = 100;
+export const FEED_COOLDOWN_MS = 5000;
+/** How long an action pose plays. */
+export const ACTION_MS = 2000;
+
+/** The most time away that counts. */
+export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000;
+export const WELCOME_AFTER_MS = 60_000;
+export const WELCOME_SHOW_MS = 8000;
+export const DEBUG_SPEEDS = [1, 10, 60, 600];
 
 export const START_NEED = 100;
 export const DEFAULT_NAME = "Blub";
@@ -33,7 +57,7 @@ export const PENGUIN = {
 };
 /** Mood thresholds (docs/SPEC.md). Drafts until playtest. */
 export const SAD_BELOW = 20;
-export const LOW_BELOW = 40;
+export const LOW_BELOW = 30;
 export const HAPPY_AT = 70;
 /** A need bar or icon warns below this. */
 export const WARN_BELOW = 20;

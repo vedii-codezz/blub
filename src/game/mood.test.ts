@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HAPPY_AT, LOW_BELOW, SAD_BELOW } from "./config";
 import { getMood } from "./mood";
 import { createPet, type Needs } from "./pet";
 
@@ -9,18 +10,19 @@ const mood = (needs: Partial<Needs>, sleeping = false) => {
 
 describe("getMood", () => {
   it("takes the first match in priority order", () => {
+    const low = LOW_BELOW - 1;
     expect(mood({ hunger: 0 }, true)).toBe("sleeping");
-    expect(mood({ hunger: 30, fun: 10 })).toBe("sad");
-    expect(mood({ hunger: 30, cleanliness: 30 })).toBe("hungry");
-    expect(mood({ cleanliness: 30, fun: 30 })).toBe("dirty");
-    expect(mood({ fun: 30, energy: 30 })).toBe("bored");
-    expect(mood({ energy: 30 })).toBe("sleepy");
+    expect(mood({ hunger: low, fun: SAD_BELOW - 1 })).toBe("sad");
+    expect(mood({ hunger: low, cleanliness: low })).toBe("hungry");
+    expect(mood({ cleanliness: low, fun: low })).toBe("dirty");
+    expect(mood({ fun: low, energy: low })).toBe("bored");
+    expect(mood({ energy: low })).toBe("sleepy");
   });
 
   it("splits content from happy, and treats thresholds as not below", () => {
-    expect(mood({ hunger: 70 })).toBe("happy");
-    expect(mood({ hunger: 69 })).toBe("content");
-    expect(mood({ hunger: 40 })).toBe("content");
-    expect(mood({ hunger: 20 })).toBe("hungry");
+    expect(mood({ hunger: HAPPY_AT })).toBe("happy");
+    expect(mood({ hunger: HAPPY_AT - 1 })).toBe("content");
+    expect(mood({ hunger: LOW_BELOW })).toBe("content");
+    expect(mood({ hunger: SAD_BELOW })).toBe("hungry");
   });
 });

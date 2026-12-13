@@ -28,7 +28,7 @@
 | `name` | string | Default `"Blub"` |
 | `needs` | Needs | |
 | `sleeping` | boolean | |
-| `lastUpdated` | number | Epoch ms; used for offline catch-up |
+| `lastUpdated` | number | Epoch ms up to which decay has been applied; used for catch-up |
 | `createdAt` | number | Epoch ms |
 
 **Needs** (each number 0–100, 100 = best)
@@ -90,5 +90,6 @@
 ## Rules
 - Validate on load; if invalid or missing, create a fresh pet (never crash).
 - Clamp all needs to 0–100 after every change.
+- Button cooldowns and the running action pose are not saved.
 - Bump `version` and add a migration when the shape changes.
 - Same JSON is the Gist file content later (`blub-save.json`).

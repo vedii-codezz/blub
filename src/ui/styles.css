@@ -94,6 +94,24 @@ button {
   box-shadow: 0 3px 0 #2b2a3a;
 }
 
-button:disabled {
+button[aria-disabled="true"] {
   opacity: 0.5;
+}
+
+#welcome {
+  margin: 0 0 12px;
+}
+
+#welcome:empty {
+  margin: 0;
+}
+
+#debug fieldset {
+  margin-top: 16px;
+}
+
+#debug label {
+  display: grid;
+  grid-template-columns: 8em 1fr 3em;
+  gap: 8px;
 }

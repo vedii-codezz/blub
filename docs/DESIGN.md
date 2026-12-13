@@ -142,7 +142,11 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | playing | Sparkly eyes, smile | Bounce, flippers out, sparkles | Static sparkles |
 | cleaning | Happy closed eyes, smile | Scrubbing sway, rising bubbles | Static bubbles |
 
-- Mood comes from the priority order in SPEC.md. Action expressions override it while an action runs (not wired until actions exist).
+- Mood comes from the priority order in SPEC.md. Action expressions override it for 2 s after Feed, Play or Clean.
+
+## Feedback text
+- "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.
+- A locked button is dimmed (`aria-disabled`, so it keeps keyboard focus).
 
 ## Motion
 - Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: see the table above.

@@ -1,4 +1,16 @@
-import { DEFAULT_NAME, START_NEED } from "./config";
+import {
+  AUTO_WAKE_AT,
+  CLEAN_TO,
+  DECAY_PER_MIN,
+  DEFAULT_NAME,
+  FEED_HUNGER,
+  OFFLINE_CAP_MS,
+  PLAY,
+  SLEEP_DECAY_FACTOR,
+  SLEEP_ENERGY_RESTORE_MULT,
+  START_NEED,
+  TICK_MS,
+} from "./config";
 
 export interface Needs {
   hunger: number;
@@ -30,7 +42,61 @@ export function createPet(now: number): PetState {
   };
 }
 
-/** One fixed step. No decay yet (M1). */
-export function tick(pet: PetState, now: number): PetState {
-  return { ...pet, lastUpdated: now };
+const clamp = (value: number) => Math.min(Math.max(value, 0), 100);
+
+/** Adds to some needs, keeping every one within 0–100. */
+function change(pet: PetState, delta: Partial<Needs>): PetState {
+  const needs = { ...pet.needs };
+  for (const key of Object.keys(delta) as (keyof Needs)[])
+    needs[key] = clamp(needs[key] + (delta[key] ?? 0));
+  return { ...pet, needs };
 }
+
+export const setNeed = (pet: PetState, need: keyof Needs, value: number) =>
+  change(pet, { [need]: value - pet.needs[need] });
+
+/** One fixed step of TICK_MS. */
+function step(pet: PetState): PetState {
+  const minutes = TICK_MS / 60_000;
+  const rate = pet.sleeping ? SLEEP_DECAY_FACTOR : 1;
+  const next = change(pet, {
+    hunger: -DECAY_PER_MIN.hunger * rate * minutes,
+    fun: -DECAY_PER_MIN.fun * rate * minutes,
+    cleanliness: -DECAY_PER_MIN.cleanliness * rate * minutes,
+    energy:
+      DECAY_PER_MIN.energy *
+      (pet.sleeping ? SLEEP_ENERGY_RESTORE_MULT : -1) *
+      minutes,
+  });
+  // Wake only on reaching the mark, so a rested Blub can still be put to bed.
+  if (pet.needs.energy < AUTO_WAKE_AT && next.needs.energy >= AUTO_WAKE_AT)
+    next.sleeping = false;
+  return next;
+}
+
+/**
+ * Runs every whole step since `lastUpdated`, at most OFFLINE_CAP_MS worth.
+ * Used both while playing and to catch up after time away.
+ */
+export function tick(pet: PetState, now: number): PetState {
+  // A clock set backwards: restart from `now` rather than freeze until then.
+  if (now < pet.lastUpdated) return { ...pet, lastUpdated: now };
+  const from = Math.max(pet.lastUpdated, now - OFFLINE_CAP_MS);
+  const steps = Math.floor((now - from) / TICK_MS);
+  if (steps === 0) return pet;
+  let next = pet;
+  for (let i = 0; i < steps; i++) next = step(next);
+  return { ...next, lastUpdated: from + steps * TICK_MS };
+}
+
+/** Feed, play and clean do nothing while Blub sleeps. */
+const awake = (act: (pet: PetState) => PetState) => (pet: PetState) =>
+  pet.sleeping ? pet : act(pet);
+
+export const feed = awake((pet) => change(pet, { hunger: FEED_HUNGER }));
+export const play = awake((pet) => change(pet, PLAY));
+export const clean = awake((pet) => setNeed(pet, "cleanliness", CLEAN_TO));
+export const toggleSleep = (pet: PetState): PetState => ({
+  ...pet,
+  sleeping: !pet.sleeping,
+});
