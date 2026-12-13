@@ -145,6 +145,35 @@ export const FLOE = {
   /** Where Blub's feet rest. */
   top: -1.1,
 };
+/** Snack-catch mini-game. Distances are render pixels from the middle, y up. */
+export const SNACK = {
+  durationMs: 30_000,
+  stepMs: 20,
+  /** The most one frame may advance the round. */
+  maxFrameMs: 100,
+  spawnMs: 900,
+  doubleChance: 0.25,
+  spawnRange: 18,
+  spawnY: 34,
+  /** Pixels per second. */
+  fallSpeed: 18,
+  moveSpeed: 40,
+  reducedMotionSpeed: 0.6,
+  /** Blub's slide either way. Raised flippers can clip the frame at the ends. */
+  range: 12,
+  catchTop: 8,
+  catchBottom: -4,
+  catchHalf: 8,
+  floorY: -20,
+  happyMs: 500,
+  funPerCatch: 2,
+  maxFun: 30,
+  energyCost: 8,
+};
+/** World units covered by one render pixel at Blub's depth. */
+export const WORLD_PER_PIXEL =
+  (2 * CAMERA.distance * Math.tan((CAMERA.fov * Math.PI) / 360)) / RENDER_SIZE;
+
 export const SNOW = { count: 14, width: 4, height: 4, z: -1, fallMs: 9000 };
 
 /** DESIGN.md palette values used by the renderer. */

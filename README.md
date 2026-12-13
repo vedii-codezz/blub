@@ -8,7 +8,7 @@ A cozy virtual pet in your browser. Blub is an original chubby pixel-art penguin
 - **Needs:** Hunger, Fun, Cleanliness, Energy. They decay slowly over time; mood shows on Blub's face.
 - **Look:** Low-poly Three.js penguin rendered into a 64×64 square and upscaled (about 32×32 pixels of penguin), with a 1px black outline and a pixel-art face sprite layer.
 - **Saving:** Browser localStorage (MVP). GitHub Gist sync is a later milestone (TODO).
-- **Later:** One mini-game (post-MVP).
+- **Mini-game:** snack catch. Slide Blub to catch falling fish and shrimp.
 
 ## Target users
 - Personal / portfolio project (author + anyone who visits the demo).

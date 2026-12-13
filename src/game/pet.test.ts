@@ -12,6 +12,7 @@ import {
   SAD_BELOW,
   SLEEP_DECAY_FACTOR,
   SLEEP_ENERGY_RESTORE_MULT,
+  SNACK,
   TICK_MS,
 } from "./config";
 import { getMood } from "./mood";
@@ -22,6 +23,7 @@ import {
   pat,
   play,
   setNeed,
+  snackReward,
   tick,
   toggleSleep,
   type Needs,
@@ -116,6 +118,22 @@ describe("actions", () => {
     expect(asleep.sleeping).toBe(true);
     for (const act of [feed, play, clean]) expect(act(asleep)).toBe(asleep);
     expect(toggleSleep(asleep).sleeping).toBe(false);
+  });
+});
+
+describe("snackReward", () => {
+  const needs = (caught: number) =>
+    snackReward(pet({ fun: 10, energy: 50 }), caught).needs;
+
+  it("pays per catch up to the cap, and always costs energy", () => {
+    expect(needs(3).fun).toBe(10 + 3 * SNACK.funPerCatch);
+    expect(needs(100).fun).toBe(10 + SNACK.maxFun);
+    expect(needs(0)).toMatchObject({ fun: 10, energy: 50 - SNACK.energyCost });
+  });
+
+  it("stays within 0–100", () => {
+    const after = snackReward(pet({ energy: 1 }), 100).needs;
+    expect(after).toMatchObject({ fun: 100, energy: 0 });
   });
 });
 

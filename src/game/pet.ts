@@ -10,6 +10,7 @@ import {
   PLAY,
   SLEEP_DECAY_FACTOR,
   SLEEP_ENERGY_RESTORE_MULT,
+  SNACK,
   START_NEED,
   TICK_MS,
 } from "./config";
@@ -106,6 +107,13 @@ export const pat = (pet: PetState, now: number, lastPatAt: number) =>
   pet.sleeping || now - lastPatAt < PET_COOLDOWN_MS
     ? pet
     : change(pet, { fun: PET_FUN_GAIN });
+
+/** Paid once, when a snack round ends or is quit. */
+export const snackReward = (pet: PetState, caught: number) =>
+  change(pet, {
+    fun: Math.min(caught * SNACK.funPerCatch, SNACK.maxFun),
+    energy: -SNACK.energyCost,
+  });
 
 export const toggleSleep = (pet: PetState): PetState => ({
   ...pet,

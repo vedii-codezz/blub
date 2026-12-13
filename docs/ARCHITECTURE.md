@@ -63,6 +63,7 @@ virtual-pet/
 │  │  ├─ config.ts     decay rates, gains, thresholds
 │  │  ├─ pet.ts        state, actions, tick, offline catch-up
 │  │  ├─ mood.ts       mood derivation (priority order in SPEC)
+│  │  ├─ snack.ts      snack-catch rules (time and random passed in)
 │  │  └─ *.test.ts
 │  ├─ render/
 │  │  ├─ scene.ts      camera, lights, loop
@@ -72,6 +73,7 @@ virtual-pet/
 │  │  ├─ pose.ts       body transform over time (pure)
 │  │  ├─ sprites.ts    pixel textures, pixel-aligned sprites
 │  │  ├─ backdrop.ts   sky, ice floe, snow
+│  │  ├─ snackLayer.ts falling snack sprites
 │  │  ├─ fx.ts         shadow + feedback sprites (not built)
 │  │  └─ pixelate.ts   64×64 render target + upscale
 │  ├─ storage/
@@ -79,7 +81,7 @@ virtual-pet/
 │  │  ├─ localStore.ts
 │  │  ├─ localStore.test.ts
 │  │  └─ gistStore.ts  (later)
-│  └─ ui/              bars, buttons, debug panel, modal (not built), styles.css
+│  └─ ui/              bars, buttons, snack-game controls, debug panel, modal (not built), styles.css
 ├─ index.html
 ├─ package.json
 └─ vite.config.ts

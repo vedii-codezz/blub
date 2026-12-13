@@ -81,9 +81,13 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [ ] Mobile layout polish
 - [ ] PWA manifest (optional)
 
-## M7 – Later: mini-game
-- [ ] TODO: choose the game concept (ask user)
-- [ ] Spec it in SPEC.md, then break into tasks
+## M7 – Mini-game
+- [x] Concept: catch falling snacks
+- [x] Spec it in SPEC.md
+- [x] Pure rules in `src/game/snack.ts` and reward, with tests
+- [x] Falling snack sprites; Blub slides on the floe
+- [x] Button, tap/drag/arrow/Esc controls, count and timer text, reduced motion
+- [ ] Playtest and tune `SNACK`
 
 ## M8 – Later: GitHub Gist sync
 - [ ] TODO: decide auth method and token storage

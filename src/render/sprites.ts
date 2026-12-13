@@ -17,6 +17,7 @@ const INK: Record<string, string> = {
   T: COLORS.tear,
   D: COLORS.smudge,
   g: COLORS.backLight,
+  G: COLORS.belly,
   Z: COLORS.ink,
   b: COLORS.bubble,
   C: COLORS.crumb,

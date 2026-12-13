@@ -28,7 +28,7 @@
 | Reset pet | ✅ | |
 | Debug panel behind `?debug=1` (set needs, speed up time; developer only) | ✅ | |
 | Name/rename Blub | | ✅ |
-| Mini-game (one) | | ✅ |
+| Mini-game: snack catch (rules below) | | ✅ |
 | GitHub Gist sync (token sign-in, local fallback) | | ✅ |
 | Sound effects / music | | ✅ |
 | Mobile polish / PWA install | | ✅ |
@@ -44,7 +44,7 @@
 - As a player, I return later and Blub has changed, but not unfairly (capped catch-up).
 - As a player, my pet is still there after reload.
 - As a player (later), I can sync my pet to my private GitHub Gist.
-- As a player (later), I can play a mini-game to earn Fun.
+- As a player, I can play snack catch to earn Fun.
 
 ## Mood priority (MVP)
 When several conditions apply, the **first match in this order wins**:
@@ -98,6 +98,16 @@ When several conditions apply, the **first match in this order wins**:
 - Player can also wake Blub manually with Wake.
 - Tap-to-pet is blocked while sleeping.
 - Time away (closed or hidden tab) is applied with the same steps, at most 8 h. After 1 min or more away, a "Welcome back" line shows on load.
+
+## Snack catch (mini-game)
+Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
+
+- Starts from the "Snack catch" button. Not while Blub sleeps or Energy is below `LOW_BELOW`.
+- One 30 s round. Fish and shrimp fall, one at a time or two together. Blub slides left and right to catch them; missing costs nothing.
+- Controls: tap or drag on the canvas, or hold the left and right arrow keys. Esc or Quit ends the round.
+- Reward when the round ends or is quit: Fun +2 per catch (at most +30), Energy −8, even with no catches. Hunger is unchanged.
+- During a round the four actions and tap-to-pet are off, needs keep draining, and a hidden tab pauses the round.
+- No score is kept and nothing about the round is saved; closing the page mid-round gives no reward and no cost.
 
 ## Assumptions (change if wrong)
 - Feed, Play and Clean are disabled while Blub sleeps.

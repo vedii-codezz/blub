@@ -88,6 +88,22 @@ h1 {
   cursor: pointer;
 }
 
+/* Dragging steers during a round, so it must not scroll the page. */
+#stage.playing {
+  touch-action: none;
+}
+
+#snack-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.snack-text {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+}
+
 #stage:focus-visible {
   outline: 3px solid #2b2a3a;
   outline-offset: 2px;

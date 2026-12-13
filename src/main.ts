@@ -3,6 +3,7 @@ import {
   FEED_COOLDOWN_MS,
   PET_REACTION_MS,
   SAVE_INTERVAL_MS,
+  SNACK,
   WELCOME_AFTER_MS,
   WELCOME_SHOW_MS,
 } from "./game/config";
@@ -14,9 +15,11 @@ import {
   pat,
   play,
   setNeed,
+  snackReward,
   tick,
   toggleSleep,
 } from "./game/pet";
+import { canPlaySnacks } from "./game/snack";
 import type { Action } from "./render/expressions";
 import { createScene } from "./render/scene";
 import { LocalStore } from "./storage/localStore";
@@ -24,6 +27,7 @@ import { SAVE_VERSION, type Save } from "./storage/store";
 import { createBars } from "./ui/bars";
 import { createButtons, type ButtonId } from "./ui/buttons";
 import { createDebug } from "./ui/debug";
+import { createSnackGame } from "./ui/snackGame";
 import "./ui/styles.css";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -95,10 +99,27 @@ const updateButtons = createButtons(element("actions"), (id) => {
   persist();
 });
 const stage = element<HTMLCanvasElement>("stage");
+const snackGame = createSnackGame({
+  button: element<HTMLButtonElement>("snack-button"),
+  canvas: stage,
+  status: element("snack-status"),
+  timer: element("snack-timer"),
+  fallSpeed: reducedMotion ? SNACK.reducedMotionSpeed : 1,
+  canStart: () => canPlaySnacks(save.pet),
+  onStart: () => (action = null),
+  onCatch: () => {
+    action = { pose: "petted", until: performance.now() + SNACK.happyMs };
+  },
+  onEnd: (caught) => {
+    advance();
+    save.pet = snackReward(save.pet, caught);
+    persist();
+  },
+});
 let lastPatAt = -Infinity;
 const stroke = () => {
-  // A running action pose is not interrupted.
-  if (action && action.pose !== "petted") return;
+  // During a round, taps steer. A running action pose is not interrupted.
+  if (snackGame.active() || (action && action.pose !== "petted")) return;
   advance();
   const now = performance.now();
   const patted = pat(save.pet, now, lastPatAt);
@@ -113,7 +134,11 @@ const strokeByKey = (event: KeyboardEvent) => {
   event.preventDefault(); // Space would scroll the page.
   stroke();
 };
-stage.addEventListener("click", stroke);
+// A drag can outlast the round; letting go must not count as a tap.
+const tap = () => {
+  if (!snackGame.steered()) stroke();
+};
+stage.addEventListener("click", tap);
 stage.addEventListener("keydown", strokeByKey);
 
 const debug = new URLSearchParams(location.search).has("debug")
@@ -123,39 +148,47 @@ const debug = new URLSearchParams(location.search).has("debug")
   : null;
 
 const scene = createScene(stage, reducedMotion);
-let shownMood = "";
 
 persist();
 const saveTimer = setInterval(persist, SAVE_INTERVAL_MS);
 document.addEventListener("visibilitychange", persist);
 
+let shownLabel = "";
+
 let previous = performance.now();
 let frame = requestAnimationFrame(function loop(time) {
+  const frameMs = Math.max(time - previous, 0);
+  previous = time;
   if (debug) {
     // Extra speed: pretend the last update was further back.
-    const extra = Math.round(
-      Math.max(time - previous, 0) * (debug.speed() - 1),
-    );
+    const extra = Math.round(frameMs * (debug.speed() - 1));
     save.pet = { ...save.pet, lastUpdated: save.pet.lastUpdated - extra };
   }
-  previous = time;
   advance();
+  const round = snackGame.update(frameMs);
 
   const now = performance.now();
   if (action && now >= action.until) action = null;
   const mood = getMood(save.pet);
-  if (mood !== shownMood) {
-    shownMood = mood;
-    stage.setAttribute("aria-label", `Pet Blub. Blub is ${mood}.`);
+  const label = round
+    ? "Snack catch. Steer with the left and right arrow keys."
+    : `Pet Blub. Blub is ${mood}.`;
+  if (label !== shownLabel) {
+    shownLabel = label;
+    stage.setAttribute("aria-label", label);
   }
   const { sleeping, needs } = save.pet;
   updateBars(needs);
   updateButtons(
     sleeping,
-    (id) => (sleeping && id !== "sleep") || now < (lockedUntil[id] ?? 0),
+    (id) =>
+      round !== null ||
+      (sleeping && id !== "sleep") ||
+      now < (lockedUntil[id] ?? 0),
   );
   debug?.update(needs);
-  scene.render(time, action?.pose ?? mood);
+  // A steady face during a round, whatever the mood underneath.
+  scene.render(time, action?.pose ?? (round ? "content" : mood), round);
   frame = requestAnimationFrame(loop);
 });
 
@@ -163,8 +196,9 @@ import.meta.hot?.dispose(() => {
   cancelAnimationFrame(frame);
   clearInterval(saveTimer);
   document.removeEventListener("visibilitychange", persist);
-  stage.removeEventListener("click", stroke);
+  stage.removeEventListener("click", tap);
   stage.removeEventListener("keydown", strokeByKey);
+  snackGame.dispose();
   debug?.dispose();
   scene.dispose();
 });

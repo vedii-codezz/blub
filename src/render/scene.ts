@@ -1,11 +1,14 @@
 import { PerspectiveCamera, Scene } from "three";
-import { CAMERA, FLOE, PENGUIN, POSES } from "../game/config";
+import { CAMERA, FLOE, PENGUIN, POSES, WORLD_PER_PIXEL } from "../game/config";
+import type { Snack } from "../game/snack";
 import { createFloe, createSky, createSnow } from "./backdrop";
 import type { ExpressionName } from "./expressions";
 import { createFace } from "./face";
 import { createPenguin } from "./penguin";
 import { createPixelRenderer } from "./pixelate";
 import { poseAt } from "./pose";
+import { createSnackLayer } from "./snackLayer";
+import { PIXEL } from "./sprites";
 
 export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
   const renderer = createPixelRenderer(canvas);
@@ -20,14 +23,20 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
   const face = createFace();
   const floe = createFloe();
   const snow = reducedMotion ? null : createSnow();
-  scene.add(floe.mesh, penguin.group, face.group);
+  const snacks = createSnackLayer();
+  scene.add(floe.mesh, penguin.group, face.group, snacks.group);
   if (snow) scene.add(snow.points);
 
   let current: ExpressionName | null = null;
   let since = 0;
 
   return {
-    render(timeMs: number, name: ExpressionName) {
+    /** `game` slides Blub and draws the falling snacks. */
+    render(
+      timeMs: number,
+      name: ExpressionName,
+      game?: { x: number; snacks: readonly Snack[] } | null,
+    ) {
       if (name !== current) {
         current = name;
         since = timeMs;
@@ -44,14 +53,24 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
         : pose.y;
       const sink = lying ? 0 : (1 - sy) * FLOE.top;
 
-      penguin.group.position.set(pose.x, y, 0);
+      // The body and the sprite layer sit at different depths, so the same
+      // slide in pixels is a different world distance for each.
+      const slide = game?.x ?? 0;
+      penguin.group.position.set(pose.x + slide * WORLD_PER_PIXEL, y, 0);
+      snacks.update(game?.snacks ?? []);
       penguin.group.rotation.z = pose.roll;
       penguin.body.position.y = sink;
       penguin.body.scale.set(sx, sy, 1);
       penguin.body.rotation.y = pose.turn;
       penguin.flap(pose.lift[0], pose.lift[1]);
       face.update(
-        { x: pose.x, y: y + sink, roll: pose.roll, turn: pose.turn, sy },
+        {
+          x: pose.x + slide * PIXEL,
+          y: y + sink,
+          roll: pose.roll,
+          turn: pose.turn,
+          sy,
+        },
         t,
       );
       snow?.update(timeMs);
@@ -63,6 +82,7 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
       snow?.dispose();
       penguin.dispose();
       face.dispose();
+      snacks.dispose();
       renderer.dispose();
     },
   };

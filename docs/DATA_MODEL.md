@@ -90,6 +90,6 @@
 ## Rules
 - Validate on load; if invalid or missing, create a fresh pet (never crash).
 - Clamp all needs to 0–100 after every change.
-- Button and tap-to-pet cooldowns and the running action pose are not saved.
+- Button and tap-to-pet cooldowns, the running action pose and the snack-catch round are not saved.
 - Bump `version` and add a migration when the shape changes.
 - Same JSON is the Gist file content later (`blub-save.json`).

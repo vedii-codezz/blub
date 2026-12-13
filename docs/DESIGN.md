@@ -61,7 +61,7 @@
 | Home | Blub + needs + actions (the whole MVP) |
 | Settings modal | Reset pet; later: rename, GitHub sync |
 | Sleep state | Home dimmed, Blub eyes closed, "Wake" replaces "Sleep"; auto-wakes at full Energy |
-| Mini-game (later) | TODO |
+| Snack catch | Home with falling snacks on the canvas; the fifth button reads "Quit" |
 
 ## Wireframes
 
@@ -107,6 +107,26 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 +--------------------------+
 ```
 
+**Snack catch**
+```
++--------------------------+
+| Blub                     |
+| (four bars)              |
+| +----------------------+ |
+| |   ><>        @       | |
+| |          ><>         | |
+| |        .-###-.       | |
+| |  <--  (  ■ ■  )  --> | |
+| |        '-___-'       | |
+| +----------------------+ |
+| [Feed] [Play] (dimmed)   |
+| [Clean] [Sleep]          |
+| [         Quit         ] |
+| Snacks: 3         21 s   |
++--------------------------+
+```
+The "Snack catch" button sits below the four actions, full width, at least 44px tall.
+
 **Settings**
 ```
 +----------------------+
@@ -145,6 +165,13 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | cleaning | Happy closed eyes, smile | Scrubbing sway, rising bubbles | Static bubbles |
 
 - Mood comes from the priority order in SPEC.md. Action expressions override it for 2 s after Feed, Play or Clean.
+
+## Snack catch
+- Same 64×64 canvas. Blub slides up to 12 px either way on the floe, with a steady content face whatever the mood.
+- Snacks are original 10×6 pixel art: a fish (outline and belly gray) and a shrimp (outline and cheek pink).
+- A catch plays the petted wiggle for 0.5 s.
+- Catch count and result are announced to screen readers; the timer is plain text.
+- Reduced motion: snacks fall at 0.6× speed, no snow, no wiggle.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.
