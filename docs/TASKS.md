@@ -109,12 +109,13 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [ ] Playtest snack catch in the new view
 
 ## M10 – Blub companion
-- [x] Shared care logic and pose code, used by the game and the companion
-- [x] Walking logic with injected time and random, with tests
-- [x] Widget: shadow root, transparent canvas, popover, drag, reduced motion; `build:widget`
-- [x] Chrome extension: shared save, one writing tab, popup; `build:extension`
-- [x] Checked in Chromium on sample pages (hostile CSS, strict CSP)
+- [x] Widget (shadow root, transparent canvas) and Chrome extension; `build:widget`, `build:extension`
+- [x] Rework into a roaming mascot: care game, popover and pet save removed from the companion
+- [x] Behaviour picker with weights and cooldowns, roaming and bounds, with tests
+- [x] Tricks, click, double-click, drag with bounce and dizziness, silliness level
+- [x] Checked in Chromium on sample pages (hostile CSS, strict CSP, reduced motion)
 - [ ] Try the popup's "Show on this site" from the toolbar in real Chrome
 - [ ] Check on real sites, a touch screen and a screen reader
+- [ ] Watch it for a while and tune weights and speeds
+- [ ] Dedicated surprised and sneeze faces
 - [ ] Extension toolbar icon
-

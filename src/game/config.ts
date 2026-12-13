@@ -342,50 +342,70 @@ export const COMPANION = {
   sizes: { s: 64, m: 96, l: 128 },
   /** Canvas side and empty strip under the feet, as multiples of the height. */
   canvas: 2,
-  floorPad: 0.06,
+  floorPad: 0.1,
   /** Radians the camera looks down. */
   pitch: 0.14,
   fps: 30,
   maxFrameMs: 100,
-  /** Gap from the side edge when first shown. */
+  /** Gap from the edges when first shown. */
   margin: 16,
-  /** Walking speed in Blub-heights per second, before the mood's multiplier. */
-  speed: 0.55,
-  /** How far round Blub turns to walk sideways or look. Radians. */
-  walkHeading: 1.1,
-  /** Relative odds of what Blub does next, and how long it lasts. */
-  activities: {
-    walk: { weight: 45, ms: [2500, 6000] },
-    pause: { weight: 20, ms: [1500, 4000] },
-    sit: { weight: 12, ms: [4000, 9000] },
-    hop: { weight: 10, ms: [500, 500] },
-    look: { weight: 8, ms: [1500, 3500] },
-    nap: { weight: 5, ms: [8000, 15000] },
+  /** Walking speed in Blub-heights per second. */
+  speed: 0.7,
+  /** How far a sideways walk still turns toward the viewer, so the face shows. */
+  faceBias: 0.5,
+  /** Size at the top of the screen; the bottom is 1. */
+  depthTop: 0.75,
+  /** Where walks head, as shares of the area. Weights are relative. */
+  zones: [
+    { weight: 4, x: [0, 1], y: [1, 1] },
+    { weight: 6, x: [0, 1], y: [0, 1] },
+  ],
+  pauseMs: [800, 3500],
+  /** Time between tricks, multiplied per silliness level. */
+  trickGapMs: [4000, 9000],
+  silliness: { low: 3, normal: 1, high: 0.35 },
+  /** `gentle` ones are all that reduced motion allows. */
+  tricks: {
+    wobble: { weight: 10, cooldownMs: 20_000, ms: [3000, 6000] },
+    spin: { weight: 8, cooldownMs: 25_000, ms: [1200, 1800] },
+    flap: { weight: 10, cooldownMs: 15_000, ms: [1400, 2100] },
+    slide: { weight: 8, cooldownMs: 30_000, ms: [6000, 6000] },
+    faceplant: { weight: 5, cooldownMs: 45_000, ms: [2800, 3200] },
+    chase: { weight: 8, cooldownMs: 40_000, ms: [3000, 6000] },
+    peek: { weight: 6, cooldownMs: 45_000, ms: [9000, 12_000] },
+    sneeze: { weight: 7, cooldownMs: 30_000, ms: [1700, 1700] },
+    dance: { weight: 8, cooldownMs: 30_000, ms: [3000, 5000] },
+    nap: { weight: 5, cooldownMs: 60_000, ms: [9000, 15_000], gentle: true },
+    look: { weight: 12, cooldownMs: 8000, ms: [2000, 3500], gentle: true },
   },
-  hopHeight: 0.3,
-  /** Height scale while sitting. */
-  sitSquat: 0.85,
-  /** Falling, in Blub-heights per second squared. */
-  gravity: 18,
+  jumpMs: 900,
+  dizzyMs: 2500,
+  /** How much of a yawn comes before the nap. */
+  yawnMs: 1600,
+  /** Belly slide speed and chase speed, as multiples of walking. */
+  slideSpeed: 3.5,
+  chaseSpeed: 1.8,
+  /** How near the cursor a chase stops, and a peek's centre from the edge. */
+  chaseStop: 0.8,
+  peekAt: 0.1,
+  /** Lift while held and falling physics, in Blub-heights. */
+  lift: 0.6,
+  gravity: 14,
+  bounce: 0.4,
+  restSpeed: 1,
   /** Dangling: radians of swing per pixel/s of drag, its limit and settling. */
   swingPerPx: 0.0015,
   maxSwing: 0.7,
   swingEaseMs: 160,
   /** Flipper lift while dangling. */
   dangleRaise: 0.8,
+  /** Shaking: this many turnarounds, at this speed (px/ms), inside the window. */
+  shake: { turns: 4, speed: 0.6, windowMs: 900 },
   /** Reduced motion: the only movement left, a slow breath. */
   breath: 0.012,
   breathMs: 4000,
-  /** Cursor distance, in pixels, at which Blub is turned as far as it goes. */
-  lookPx: 200,
-  /** A press that moves further than this is a drag, not a pet. */
+  /** A press that moves further than this is a drag, not a click. */
   dragPx: 5,
   /** Blub's clickable ellipse, as [width, height] multiples of the height. */
   hit: { up: [1, 1], lying: [1.3, 0.8] },
-  /** Popover: its height above the floor (multiple) and edge gap (px). */
-  hudAbove: 1.15,
-  hudInset: 4,
-  hudHideMs: 600,
-  /** How long a tab may write without renewing its claim. */
-  leaseMs: 4000,
 };

@@ -15,8 +15,10 @@ export interface Stance {
   /** Waddle phase while walking, else null. */
   stride: number | null;
   hop: number;
-  /** Extra lean, flipper lift and height scale, for poses the game lacks. */
+  /** Extra lean, tip forward, flipper lift and height scale, for poses the
+   * game lacks. */
   lean?: number;
+  pitch?: number;
   raise?: number;
   squat?: number;
 }
@@ -25,7 +27,7 @@ export function posePenguin(
   penguin: ReturnType<typeof createPenguin>,
   { name, t, x, floor, z, heading, stride, hop, ...extra }: Stance,
 ) {
-  const { lean = 0, raise = 0, squat = 1 } = extra;
+  const { lean = 0, pitch = 0, raise = 0, squat = 1 } = extra;
   const pose = poseAt(POSES[name], t);
   let { y: lift, roll, turn } = pose;
   const sx = pose.scale[0] * (2 - squat);
@@ -42,13 +44,18 @@ export function posePenguin(
 
   const lying = Math.abs(roll) > 1;
   // Upright, squash pivots on the feet; lying, the side rests on the floor.
-  const height = lying
+  const upright = lying
     ? PENGUIN.radii[0] * sx + PENGUIN.outline
     : PENGUIN.standHeight + lift + hop;
+  // Tipped forward, Blub rests on its belly.
+  const belly = PENGUIN.radii[2] + PENGUIN.outline;
+  const height = upright + (belly - upright) * Math.abs(Math.sin(pitch));
   penguin.group.position.set(x + pose.x, floor + height, z);
   penguin.group.rotation.y = heading;
   penguin.tilt.rotation.z = roll + lean;
-  penguin.body.position.y = lying ? 0 : (sy - 1) * PENGUIN.standHeight;
+  penguin.tilt.rotation.x = pitch;
+  const flat = lying || Math.abs(pitch) > 1;
+  penguin.body.position.y = flat ? 0 : (sy - 1) * PENGUIN.standHeight;
   penguin.body.scale.set(sx, sy, 1);
   penguin.body.rotation.y = turn;
   penguin.flap(left + raise, right + raise);

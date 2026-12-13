@@ -34,7 +34,7 @@
 | GitHub Gist sync (token sign-in, local fallback) | | ✅ |
 | Sound effects / music | | ✅ |
 | Mobile polish / PWA install | | ✅ |
-| Companion: embeddable small Blub (rules below) | | ✅ |
+| Companion: roaming mascot widget, no care game (rules below) | | ✅ |
 | Companion: Chrome extension | | ✅ |
 
 ## User stories
@@ -134,9 +134,12 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 - Imported 3D models or art from other franchises.
 
 ## Companion
-- Same pet rules and save format as the game. `mountBlub({ container?, size = 96, position = "bottom-right", persist = true })`; `blub.js` is the script-tag version.
-- Walks the bottom edge of the window (or of `container`), turns at the sides, pauses, sits, hops, naps and looks at the cursor. A nap is only a look: it never puts the pet to sleep.
-- Drag to pick up (it dangles, then drops). Click to pet. Hover or click shows needs and Feed / Play / Clean / Sleep. No snack catch.
-- Reduced motion: no walking, hopping or swinging; a still pose with a slow breath.
-- Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): one pet shared by all tabs; popup to hide per site or everywhere, pick size S/M/L and reset. No network, no remote code, no analytics.
-- Where the pet lives: the game, each site using the script, and the extension are separate pets.
+A mascot, not the pet: no needs, decay or pet save. The website game is unchanged.
+
+- `mountBlub({ container?, size = 96, position = "bottom-right", silliness = "normal", persist = true })`; `blub.js` is the script-tag version.
+- Roams the whole window (or `container`): walks to random spots, along the bottom or across the page, with pauses. Faces where it walks; a little smaller higher up. Stays in bounds; only a peek goes partly past a side edge.
+- Tricks, weighted and with cooldowns: wobble, spin, flap, belly slide, faceplant, chase the cursor, peek, sneeze, dance, yawn and nap, look around.
+- Click: surprised jump, then a giggle. Double-click: a random trick. Drag: dangles, drops where released and bounces; shaking it makes it dizzy.
+- Silliness (low/normal/high) changes how often tricks happen.
+- Reduced motion: no walking or bouncing; only an occasional gentle idle in place.
+- Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): popup to hide per site or everywhere, pick size S/M/L and silliness. Blub's position carries over between tabs. No network, no remote code, no analytics.

@@ -1,6 +1,6 @@
 /**
- * Looking after one Blub: the actions, their button locks, petting and the
- * sleep timer. Shared by the game and the companion. No DOM; time is passed in:
+ * Looking after Blub in the game: the actions, their button locks, petting and
+ * the sleep timer. No DOM; time is passed in:
  * `now` is the wall clock, `frame` a monotonic one.
  */
 import { ACTION_MS, FEED_COOLDOWN_MS, PET_REACTION_MS } from "./game/config";
@@ -27,7 +27,7 @@ const ACTIONS: Record<
 export function createCare(save: Save) {
   let sleptMs = 0;
   let pose: { name: Action; until: number } | null = null;
-  let lockedUntil: Partial<Record<CareId, number>> = {};
+  const lockedUntil: Partial<Record<CareId, number>> = {};
   let lastPatAt = -Infinity;
 
   const advance = (now: number) => {

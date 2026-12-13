@@ -9,7 +9,9 @@ describe("extension settings", () => {
         hidden: false,
         hiddenSites: [],
         size: "m",
+        silliness: "normal",
       });
+    expect(parsePrefs({ silliness: "high" }).silliness).toBe("high");
   });
 
   it("hides per site or everywhere", () => {

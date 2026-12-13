@@ -98,6 +98,7 @@ export function createPenguin(bin: Bin, paint: Paint) {
   const flipperColor = paint.color(COLORS.backDark);
   const footColor = paint.color(COLORS.yellow);
   const { flipper, foot } = PENGUIN;
+  const soles: Mesh[] = [];
   const flippers = [-1, 1].map((side) => {
     const shoulder = new Group();
     const [x, y, z] = flipper.shoulder;
@@ -110,6 +111,7 @@ export function createPenguin(bin: Bin, paint: Paint) {
     const [fx, fy, fz] = foot.position;
     feet.position.set(side * fx, fy, fz);
     body.add(shoulder, feet);
+    soles.push(feet);
     return { side, shoulder };
   });
 
@@ -120,6 +122,14 @@ export function createPenguin(bin: Bin, paint: Paint) {
   };
   flap(0, 0);
 
+  /** Lets the feet hang, 0 to 1. */
+  const dangle = (amount: number) => {
+    for (const sole of soles) {
+      sole.position.y = foot.position[1] - amount * 0.18;
+      sole.rotation.x = amount * 0.9;
+    }
+  };
+
   /** `trunk` is where the face decal goes: it shares the body's shape. */
-  return { group, tilt, body, trunk, flap };
+  return { group, tilt, body, trunk, flap, dangle };
 }

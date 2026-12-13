@@ -146,9 +146,26 @@
 - Reduced motion: snacks fall at 0.6× speed (which makes the game easier), no snow, no wiggle, the camera cuts.
 
 ## Companion
-- Blub alone on a transparent canvas, same model, faces and poses. Height 96px by default; S/M/L are 64/96/128.
-- Looks: walking and looking turn it part way; sitting squashes it a little; held, it swings and lifts its flippers; a nap uses the sleeping pose.
-- Popover above Blub: a white panel with a UI-ink border, four need icons with percent (warning colour and "!" when low), and four 44px round icon buttons. Text 14px `monospace` (no web font is loaded into other pages). Hidden until hover, click or keyboard focus and activation.
+- Blub alone on a transparent canvas, same model and faces. Height 96px by default; S/M/L are 64/96/128; 75% of that at the top of the window.
+- Walking sideways it stays turned a little to the viewer, so the face shows. Walking up shows its back.
+- Numbers (weights, cooldowns, speeds) are `COMPANION` in `config.ts`.
+
+| Action | Face | Movement |
+|---|---|---|
+| walk, peek | content | waddle; peek leans in from the edge |
+| idle, wobble | happy | wobble sways more |
+| spin | content | three turns |
+| flap, dance, chase | playing (sparkles) | hops and flaps |
+| belly slide | petted | tipped forward, fast |
+| faceplant | sad, then content | face down, gets up |
+| sneeze | sleepy, then hungry (open mouth) | dip and a snow puff |
+| yawn, nap | sleepy, then sleeping ("z") | stretch, lies down |
+| look around | bored | turns side to side |
+| click | hungry (surprise), then petted | jump, giggle |
+| dizzy | playing (sparkles) | sways |
+| held, falling | content | feet dangle, flippers up, bounce |
+
+Surprise and sneeze borrow the hungry face, so its belly rumble marks show briefly.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.

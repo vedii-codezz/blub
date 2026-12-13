@@ -85,7 +85,16 @@ Blub shows the **first** mood in this list that applies.
 
 ## 🧷 Blub companion
 
-A small Blub for other pages: it waddles along the bottom of the window, sits, hops, naps and looks at your cursor. Drag it to pick it up, click to pet, hover or click for its needs and the four actions. It is see-through (no island), and stays still if your system asks for reduced motion.
+A small mascot Blub for other pages. No needs to look after: it just wanders over the whole window, waddling, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
+
+| Do this | Blub |
+| --- | --- |
+| Click (or <kbd>Enter</kbd> when focused) | jumps in surprise and giggles |
+| Double-click | does a random trick |
+| Drag | dangles, then drops where you let go and bounces |
+| Shake while dragging | gets dizzy |
+
+If your system asks for reduced motion it stays put, with an occasional quiet moment.
 
 It comes as a script for your own site and as a Chrome extension. Build either one from this repository (`npm install` first).
 
@@ -98,19 +107,18 @@ npm run build:widget
 This writes `dist-widget/blub.js` (script tag) and `dist-widget/blub.mjs` (ES module). Copy one into your project and serve it yourself.
 
 ```html
-<script src="/blub.js" data-size="96" data-position="bottom-right"></script>
+<script src="/blub.js" data-size="96" data-silliness="normal"></script>
 ```
 
-`data-size` is Blub's height in pixels, `data-position` is the side it starts on (`bottom-right` or `bottom-left`), and `data-persist="false"` forgets Blub when the page closes. Or mount it from code:
+`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
 
 ```js
 import { mountBlub } from "./blub.mjs";
 
-const blub = mountBlub({ size: 96, position: "bottom-left", persist: true });
-// blub.destroy() removes it. Pass `container: element` to walk that element's bottom edge.
+const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" });
+// blub.setSilliness("low"); blub.destroy();
+// Pass `container: element` to keep Blub inside that element's box.
 ```
-
-A nap is only for show: it is the Sleep button that puts Blub to sleep.
 
 ### Chrome extension
 
@@ -122,14 +130,12 @@ Then in Chrome:
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the `dist-extension` folder.
+3. Choose **Load unpacked** and pick the `dist-extension` folder (or press reload on it after rebuilding).
 4. Reload any tabs that were already open.
 
-The toolbar popup shows or hides Blub (everywhere or on one site), sets the size (S, M, L) and resets the pet. All tabs share one Blub. It makes no network requests and has no analytics.
+The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L) and silliness. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
 
 Chrome will warn that the extension can "read and change all your data on all websites": that is what putting Blub on every page requires. It cannot appear on `chrome://` pages or the Chrome Web Store.
-
-The game, each site with the script, and the extension each keep their own Blub.
 
 ## 💻 Run it locally
 
@@ -180,8 +186,8 @@ Import the repository into Vercel. It should detect Vite: check that the build c
 blub/
 ├─ src/
 │  ├─ main.ts      wires everything together
-│  ├─ care.ts      actions, petting and sleep, shared with the companion
-│  ├─ companion/   the embeddable small Blub
+│  ├─ care.ts      actions, petting and sleep
+│  ├─ companion/   the roaming mascot (widget and extension)
 │  ├─ game/        rules: needs, moods, snack catch (no DOM, no Three.js)
 │  ├─ render/      island, penguin, faces, poses, wandering
 │  ├─ storage/     saving and loading

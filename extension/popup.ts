@@ -1,14 +1,15 @@
-import { KEYS } from "../src/companion/store";
-import { createPet } from "../src/game/pet";
-import { SAVE_VERSION, type Save } from "../src/storage/store";
+import type { Silliness } from "../src/companion/behaviour";
 import { loadPrefs, PREFS_KEY, setSite, type Prefs, type Size } from "./prefs";
 
 const find = <T extends HTMLElement>(selector: string) =>
   document.querySelector(selector) as T;
 const everywhere = find<HTMLInputElement>("#everywhere");
 const here = find<HTMLInputElement>("#here");
-const reset = find<HTMLButtonElement>("#reset");
-const sizes = [...document.querySelectorAll<HTMLInputElement>("[name=size]")];
+const radios = (name: string) => [
+  ...document.querySelectorAll<HTMLInputElement>(`[name=${name}]`),
+];
+const sizes = radios("size");
+const levels = radios("silliness");
 
 async function start() {
   let prefs = await loadPrefs();
@@ -21,6 +22,7 @@ async function start() {
     here.checked = !!url && !prefs.hiddenSites.includes(url.hostname);
     here.disabled = !url || prefs.hidden;
     for (const input of sizes) input.checked = input.value === prefs.size;
+    for (const input of levels) input.checked = input.value === prefs.silliness;
   };
   const change = (next: Prefs) => {
     prefs = next;
@@ -38,20 +40,10 @@ async function start() {
       change({ ...prefs, size: input.value as Size }),
     );
 
-  // Two presses: a reset can't be undone.
-  let armed = false;
-  reset.addEventListener("click", () => {
-    armed = !armed;
-    reset.textContent = armed ? "Press again to reset" : "Reset Blub";
-    if (armed) return;
-    const save: Save = {
-      version: SAVE_VERSION,
-      pet: createPet(Date.now()),
-      settings: { gist: null },
-    };
-    void chrome.storage.local.set({ [KEYS.save]: JSON.stringify(save) });
-    reset.textContent = "Blub is new again";
-  });
+  for (const input of levels)
+    input.addEventListener("change", () =>
+      change({ ...prefs, silliness: input.value as Silliness }),
+    );
   show();
 }
 

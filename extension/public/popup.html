@@ -5,7 +5,7 @@
     <title>Blub</title>
     <style>
       body {
-        width: 200px;
+        width: 220px;
         margin: 0;
         padding: 12px;
         background: #ffffff;
@@ -20,23 +20,14 @@
       }
       fieldset {
         display: flex;
-        gap: 12px;
+        gap: 8px;
         margin: 0 0 12px;
         border: 2px solid #2b2a3a;
         border-radius: 8px;
       }
       fieldset label {
         margin: 0;
-      }
-      button {
-        width: 100%;
-        padding: 6px;
-        border: 2px solid #2b2a3a;
-        border-radius: 999px;
-        background: #ffd166;
-        color: #2b2a3a;
-        font: inherit;
-        cursor: pointer;
+        white-space: nowrap;
       }
     </style>
   </head>
@@ -49,7 +40,14 @@
       <label><input type="radio" name="size" value="m" /> M</label>
       <label><input type="radio" name="size" value="l" /> L</label>
     </fieldset>
-    <button type="button" id="reset">Reset Blub</button>
+    <fieldset>
+      <legend>Silliness level</legend>
+      <label><input type="radio" name="silliness" value="low" /> Low</label>
+      <label
+        ><input type="radio" name="silliness" value="normal" /> Normal</label
+      >
+      <label><input type="radio" name="silliness" value="high" /> High</label>
+    </fieldset>
     <script src="popup.js"></script>
   </body>
 </html>

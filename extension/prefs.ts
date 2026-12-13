@@ -1,4 +1,5 @@
-/** Where and how big Blub shows. Kept apart from the pet's save. */
+/** Where, how big and how silly Blub is. */
+import type { Silliness } from "../src/companion/behaviour";
 import { COMPANION } from "../src/game/config";
 
 export type Size = keyof typeof COMPANION.sizes;
@@ -7,6 +8,7 @@ export interface Prefs {
   hidden: boolean;
   hiddenSites: string[];
   size: Size;
+  silliness: Silliness;
 }
 
 export const PREFS_KEY = "blub.companion.prefs";
@@ -19,6 +21,10 @@ export function parsePrefs(value: unknown): Prefs {
       ? v.hiddenSites.filter((s) => typeof s === "string")
       : [],
     size: v.size && Object.hasOwn(COMPANION.sizes, v.size) ? v.size : "m",
+    silliness:
+      v.silliness && Object.hasOwn(COMPANION.silliness, v.silliness)
+        ? v.silliness
+        : "normal",
   };
 }
 

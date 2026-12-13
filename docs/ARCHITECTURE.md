@@ -51,11 +51,11 @@ No UI framework: UI is five buttons and four bars.
 - Storage failures must not crash the game (fall back to in-memory).
 
 ## Companion
-- `care.ts` holds the actions, button locks, petting and sleep timer for both the game and the companion. `render/animate.ts` poses the penguin for both scenes.
-- `mount.ts` adds a `<blub-companion>` element with a shadow root (styles adopted, host styles `!important`). One per page. Only the ellipse over Blub and the popover take pointer events; key events are heard only inside the shadow root.
-- One small canvas (2 × Blub's height) moves with Blub by CSS transform: orthographic camera, no sky, ground or shadows, 30 fps, stopped while the tab is hidden. No WebGL: nothing is mounted.
-- `stroll.ts` (pure, time and random passed in) decides where Blub walks.
-- Shared clock: tabs share one store (`localStorage` or `chrome.storage.local`). A lease (`owner`, `until`) says which tab writes; the tab in use takes it, loads the latest save, then acts. Others display what it saves. The sleep timer starts again when the lease moves.
+- `mount.ts` adds a `<blub-companion>` element with a shadow root (styles adopted, host styles `!important`). One per page. Only the ellipse over Blub takes pointer events.
+- One small canvas (2 × Blub's height) moves over the window by CSS transform: orthographic camera, no sky, ground or shadows, 30 fps, stopped while the tab is hidden. No WebGL: nothing is mounted.
+- Pure parts, time and random passed in: `behaviour.ts` (weighted pick, cooldowns, shake), `roam.ts` (position, targets, drag, bounce, bounds), `act.ts` (face and pose per activity).
+- Reuses the game's penguin, faces and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet). `puff.ts` is the sneeze.
+- Only the position is kept (`PlaceStore`): `localStorage` or `chrome.storage.local`, saved when Blub is dropped or the tab is hidden, read when it shows.
 - Builds: `vite.widget.config.ts` → `dist-widget/` (`blub.js`, `blub.mjs`); `vite.extension.config.ts` → `dist-extension/`.
 
 ## Folder structure
@@ -66,8 +66,8 @@ virtual-pet/
 ├─ docs/               SPEC, DESIGN, ARCHITECTURE, DATA_MODEL, API, TASKS, media/
 ├─ src/
 │  ├─ main.ts          bootstrap
-│  ├─ care.ts          actions, petting, sleep timer (shared)
-│  ├─ companion/       mount, view, hud, stroll, store, script entry
+│  ├─ care.ts          actions, petting, sleep timer
+│  ├─ companion/       mount, view, roam, behaviour, act, puff, place, script entry
 │  ├─ game/
 │  │  ├─ config.ts     decay rates, gains, thresholds, world and camera
 │  │  ├─ pet.ts        state, actions, tick, offline catch-up

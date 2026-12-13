@@ -14,15 +14,12 @@ import {
   MAX_PIXEL_RATIO,
   SKY,
 } from "../game/config";
-import { posePenguin, type Stance } from "../render/animate";
+import { posePenguin } from "../render/animate";
 import { createFace } from "../render/face";
 import { createBin, createPaint } from "../render/materials";
 import { createPenguin } from "../render/penguin";
-
-export type Look = Pick<
-  Stance,
-  "name" | "t" | "heading" | "stride" | "lean" | "raise" | "squat"
->;
+import type { Look } from "./act";
+import { createPuff } from "./puff";
 
 /** `size` is Blub's standing height in CSS pixels. */
 export function createView(canvas: HTMLCanvasElement, size: number) {
@@ -55,15 +52,17 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   scene.add(sun, new HemisphereLight(COLORS.snow, SKY[1], LIGHT.hemisphere));
   const penguin = createPenguin(bin, paint);
   const face = createFace(bin, paint);
+  const puff = createPuff(bin);
   penguin.trunk.add(face.decal);
-  scene.add(penguin.group, face.particles);
+  scene.add(penguin.group, face.particles, puff.group);
   face.particles.quaternion.copy(camera.quaternion);
 
   let shown = "";
   let ratio = 0;
 
   return {
-    render(look: Look) {
+    /** `depth` shrinks Blub toward its feet. */
+    render(look: Look, depth: number) {
       const wanted = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
       if (wanted !== ratio) {
         ratio = wanted;
@@ -78,9 +77,22 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         shown = look.name;
         face.show(look.name);
       }
-      posePenguin(penguin, { ...look, x: 0, floor: 0, z: 0, hop: 0 });
+      const { hop, puff: sneeze, dangle, ...stance } = look;
+      posePenguin(penguin, { ...stance, x: 0, floor: 0, z: 0, hop });
+      penguin.dangle(dangle);
+      penguin.group.scale.setScalar(depth);
+      penguin.group.position.multiplyScalar(depth);
       face.particles.position.copy(penguin.group.position);
+      face.particles.scale.setScalar(depth);
       face.update(look.t);
+      // In front of the beak, whichever way Blub faces.
+      puff.group.position.copy(penguin.group.position).add({
+        x: Math.sin(look.heading) * depth,
+        y: 0,
+        z: Math.cos(look.heading) * depth,
+      });
+      puff.group.scale.setScalar(depth);
+      puff.update(sneeze);
       renderer.render(scene, camera);
     },
     dispose() {
