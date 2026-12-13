@@ -1,8 +1,9 @@
+import type { CareId } from "../care";
 import { isLow } from "../game/mood";
 import type { Needs } from "../game/pet";
 import { icon, type IconName } from "./icons";
 
-export type ButtonId = "feed" | "play" | "clean" | "sleep";
+export type ButtonId = CareId;
 
 const BUTTONS: Record<
   ButtonId,

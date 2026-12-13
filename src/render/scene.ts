@@ -16,10 +16,8 @@ import {
   ISLAND,
   LIGHT,
   MAX_PIXEL_RATIO,
-  PENGUIN,
   PIXELATE,
   PIXELATE_RATIO,
-  POSES,
   SKY,
   SNACK_UNIT,
   WANDER,
@@ -31,7 +29,7 @@ import type { ExpressionName } from "./expressions";
 import { createFace } from "./face";
 import { createBin, createPaint } from "./materials";
 import { createPenguin } from "./penguin";
-import { poseAt } from "./pose";
+import { posePenguin } from "./animate";
 import { createSnackLayer } from "./snackLayer";
 import {
   createWalker,
@@ -236,40 +234,21 @@ export function createScene(
 
       // Reduced motion: every expression holds its base pose.
       const t = reducedMotion ? 0 : timeMs - since;
-      const pose = poseAt(POSES[expression], t);
-      const shake = pose.x;
-      let { y: lift, roll, turn } = pose;
-      const [sx, sy] = pose.scale;
-      let [left, right] = pose.lift;
       if (walking) {
         // Phase follows the distance covered, so slow moods waddle slowly.
         const moved = Math.hypot(walker.x - before.x, walker.z - before.z);
         stride += (moved / WANDER.stride) * Math.PI * 2;
-        const wave = Math.sin(stride);
-        roll = POSES[expression].roll + wave * WANDER.sway;
-        lift = Math.abs(wave) * WANDER.bob;
-        turn = 0;
-        left += Math.max(wave, 0) * WANDER.flipperSwing;
-        right += Math.max(-wave, 0) * WANDER.flipperSwing;
       }
-      if (free && !reducedMotion && mood === "happy") lift += hopHeight(timeMs);
-
-      const lying = Math.abs(roll) > 1;
-      // Upright, squash pivots on the feet; lying, the side rests on the snow.
-      const height = lying
-        ? PENGUIN.radii[0] * sx + PENGUIN.outline
-        : PENGUIN.standHeight + lift;
-      penguin.group.position.set(
-        walker.x + shake,
-        groundHeight(walker.x, walker.z) + height,
-        walker.z,
-      );
-      penguin.group.rotation.y = walker.heading;
-      penguin.tilt.rotation.z = roll;
-      penguin.body.position.y = lying ? 0 : (sy - 1) * PENGUIN.standHeight;
-      penguin.body.scale.set(sx, sy, 1);
-      penguin.body.rotation.y = turn;
-      penguin.flap(left, right);
+      posePenguin(penguin, {
+        name: expression,
+        t,
+        x: walker.x,
+        floor: groundHeight(walker.x, walker.z),
+        z: walker.z,
+        heading: walker.heading,
+        stride: walking ? stride : null,
+        hop: free && !reducedMotion && mood === "happy" ? hopHeight(timeMs) : 0,
+      });
 
       // Reduced motion cuts to Blub instead of gliding after it.
       focus = followFocus(

@@ -334,3 +334,53 @@ export const COLORS = {
 };
 /** Sky gradient stops, top to bottom. */
 export const SKY = ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"];
+
+/** The embeddable companion (widget and extension). Sizes are CSS pixels. */
+export const COMPANION = {
+  /** Blub's standing height. */
+  size: 96,
+  sizes: { s: 64, m: 96, l: 128 },
+  /** Canvas side and empty strip under the feet, as multiples of the height. */
+  canvas: 2,
+  floorPad: 0.06,
+  /** Radians the camera looks down. */
+  pitch: 0.14,
+  fps: 30,
+  maxFrameMs: 100,
+  /** Gap from the side edge when first shown. */
+  margin: 16,
+  /** Walking speed in Blub-heights per second, before the mood's multiplier. */
+  speed: 0.55,
+  /** How far round Blub turns to walk sideways or look. Radians. */
+  walkHeading: 1.1,
+  /** Relative odds of what Blub does next, and how long it lasts. */
+  activities: {
+    walk: { weight: 45, ms: [2500, 6000] },
+    pause: { weight: 20, ms: [1500, 4000] },
+    sit: { weight: 12, ms: [4000, 9000] },
+    hop: { weight: 10, ms: [500, 500] },
+    look: { weight: 8, ms: [1500, 3500] },
+    nap: { weight: 5, ms: [8000, 15000] },
+  },
+  hopHeight: 0.3,
+  /** Height scale while sitting. */
+  sitSquat: 0.85,
+  /** Falling, in Blub-heights per second squared. */
+  gravity: 18,
+  /** Dangling: radians of swing per pixel/s of drag, its limit and settling. */
+  swingPerPx: 0.0015,
+  maxSwing: 0.7,
+  swingEaseMs: 160,
+  /** Flipper lift while dangling. */
+  dangleRaise: 0.8,
+  /** Reduced motion: the only movement left, a slow breath. */
+  breath: 0.012,
+  breathMs: 4000,
+  /** Cursor distance, in pixels, at which Blub is turned as far as it goes. */
+  lookPx: 200,
+  /** A press that moves further than this is a drag, not a pet. */
+  dragPx: 5,
+  hudHideMs: 600,
+  /** How long a tab may write without renewing its claim. */
+  leaseMs: 4000,
+};

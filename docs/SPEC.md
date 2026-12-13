@@ -34,6 +34,8 @@
 | GitHub Gist sync (token sign-in, local fallback) | | ✅ |
 | Sound effects / music | | ✅ |
 | Mobile polish / PWA install | | ✅ |
+| Companion: embeddable small Blub (rules below) | | ✅ |
+| Companion: Chrome extension | | ✅ |
 
 ## User stories
 - As a player, I see Blub and its mood immediately on load.
@@ -130,3 +132,11 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 - Push notifications.
 - Analytics/ads.
 - Imported 3D models or art from other franchises.
+
+## Companion
+- Same pet rules and save format as the game. `mountBlub({ container?, size = 96, position = "bottom-right", persist = true })`; `blub.js` is the script-tag version.
+- Walks the bottom edge of the window (or of `container`), turns at the sides, pauses, sits, hops, naps and looks at the cursor. A nap is only a look: it never puts the pet to sleep.
+- Drag to pick up (it dangles, then drops). Click to pet. Hover or click shows needs and Feed / Play / Clean / Sleep. No snack catch.
+- Reduced motion: no walking, hopping or swinging; a still pose with a slow breath.
+- Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): one pet shared by all tabs; popup to hide per site or everywhere, pick size S/M/L and reset. No network, no remote code, no analytics.
+- Where the pet lives: the game, each site using the script, and the extension are separate pets.

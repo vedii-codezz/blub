@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Blub</title>
+    <style>
+      body {
+        width: 200px;
+        margin: 0;
+        padding: 12px;
+        background: #ffffff;
+        color: #2b2a3a;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+      }
+      fieldset {
+        display: flex;
+        gap: 12px;
+        margin: 0 0 12px;
+        border: 2px solid #2b2a3a;
+        border-radius: 8px;
+      }
+      fieldset label {
+        margin: 0;
+      }
+      button {
+        width: 100%;
+        padding: 6px;
+        border: 2px solid #2b2a3a;
+        border-radius: 999px;
+        background: #ffd166;
+        color: #2b2a3a;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <label><input type="checkbox" id="everywhere" /> Show Blub</label>
+    <label><input type="checkbox" id="here" /> Show on this site</label>
+    <fieldset>
+      <legend>Size</legend>
+      <label><input type="radio" name="size" value="s" /> S</label>
+      <label><input type="radio" name="size" value="m" /> M</label>
+      <label><input type="radio" name="size" value="l" /> L</label>
+    </fieldset>
+    <button type="button" id="reset">Reset Blub</button>
+    <script src="popup.js"></script>
+  </body>
+</html>

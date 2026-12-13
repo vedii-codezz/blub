@@ -93,3 +93,15 @@
 - Button and tap-to-pet cooldowns, the running action pose, the snack-catch round and the time slept so far are not saved. After a reload the 30 s sleep minimum starts again.
 - Bump `version` and add a migration when the shape changes.
 - Same JSON is the Gist file content later (`blub-save.json`).
+
+## Companion storage
+The save is the same `Save` (version 1, unchanged), stored as a JSON string.
+
+| Key | Value | Where |
+|---|---|---|
+| `blub.companion.save` | `Save` | `localStorage` (script) or `chrome.storage.local` (extension) |
+| `blub.companion.lease` | `{ owner: string, until: number }`: the tab allowed to write | same |
+| `blub.companion.prefs` | `{ hidden: boolean, hiddenSites: string[], size: "s" \| "m" \| "l" }` | extension only |
+
+`hiddenSites` holds hostnames. Anything invalid falls back to shown, size `m`.
+

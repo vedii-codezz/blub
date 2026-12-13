@@ -107,3 +107,14 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [x] Reduced motion; rendering stops in a hidden tab
 - [ ] Check frame rate on a real phone
 - [ ] Playtest snack catch in the new view
+
+## M10 – Blub companion
+- [x] Shared care logic and pose code, used by the game and the companion
+- [x] Walking logic with injected time and random, with tests
+- [x] Widget: shadow root, transparent canvas, popover, drag, reduced motion; `build:widget`
+- [x] Chrome extension: shared save, one writing tab, popup; `build:extension`
+- [x] Checked in Chromium on sample pages (hostile CSS, strict CSP)
+- [ ] Try the popup's "Show on this site" from the toolbar in real Chrome
+- [ ] Check on real sites, a touch screen and a screen reader
+- [ ] Extension toolbar icon
+

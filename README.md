@@ -27,6 +27,7 @@
 - [Features](#-features)
 - [How to play](#-how-to-play)
 - [Moods](#-moods)
+- [Blub companion](#-blub-companion)
 - [Run it locally](#-run-it-locally)
 - [Tech stack](#-tech-stack)
 - [Project structure](#-project-structure)
@@ -82,6 +83,54 @@ Blub shows the **first** mood in this list that applies.
 | 🙂 Content | Nothing is below 30, but something is below 70 |
 | 🤩 Happy | Every need is 70 or more |
 
+## 🧷 Blub companion
+
+A small Blub for other pages: it waddles along the bottom of the window, sits, hops, naps and looks at your cursor. Drag it to pick it up, click to pet, hover or click for its needs and the four actions. It is see-through (no island), and stays still if your system asks for reduced motion.
+
+It comes as a script for your own site and as a Chrome extension. Build either one from this repository (`npm install` first).
+
+### Put it on your site
+
+```bash
+npm run build:widget
+```
+
+This writes `dist-widget/blub.js` (script tag) and `dist-widget/blub.mjs` (ES module). Copy one into your project and serve it yourself.
+
+```html
+<script src="/blub.js" data-size="96" data-position="bottom-right"></script>
+```
+
+`data-size` is Blub's height in pixels, `data-position` is the side it starts on (`bottom-right` or `bottom-left`), and `data-persist="false"` forgets Blub when the page closes. Or mount it from code:
+
+```js
+import { mountBlub } from "./blub.mjs";
+
+const blub = mountBlub({ size: 96, position: "bottom-left", persist: true });
+// blub.destroy() removes it. Pass `container: element` to walk that element's bottom edge.
+```
+
+A nap is only for show: it is the Sleep button that puts Blub to sleep.
+
+### Chrome extension
+
+```bash
+npm run build:extension
+```
+
+Then in Chrome:
+
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the `dist-extension` folder.
+4. Reload any tabs that were already open.
+
+The toolbar popup shows or hides Blub (everywhere or on one site), sets the size (S, M, L) and resets the pet. All tabs share one Blub. It makes no network requests and has no analytics.
+
+Chrome will warn that the extension can "read and change all your data on all websites": that is what putting Blub on every page requires. It cannot appear on `chrome://` pages or the Chrome Web Store.
+
+The game, each site with the script, and the extension each keep their own Blub.
+
 ## 💻 Run it locally
 
 You need [Node.js](https://nodejs.org) (developed on version 26).
@@ -99,6 +148,8 @@ Then open http://localhost:5173/.
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Type-check and build into `dist/` |
+| `npm run build:widget` | Build the embeddable script into `dist-widget/` |
+| `npm run build:extension` | Build the Chrome extension into `dist-extension/` |
 | `npm run preview` | Serve the build at http://localhost:4173/ |
 | `npm test` | Run the tests (Vitest) |
 | `npm run lint` | ESLint and Prettier check |
@@ -129,10 +180,13 @@ Import the repository into Vercel. It should detect Vite: check that the build c
 blub/
 ├─ src/
 │  ├─ main.ts      wires everything together
+│  ├─ care.ts      actions, petting and sleep, shared with the companion
+│  ├─ companion/   the embeddable small Blub
 │  ├─ game/        rules: needs, moods, snack catch (no DOM, no Three.js)
 │  ├─ render/      island, penguin, faces, poses, wandering
 │  ├─ storage/     saving and loading
 │  └─ ui/          stats panel, action bar, mini-game controls, debug panel
+├─ extension/      Chrome extension: content script, popup, manifest
 ├─ docs/           spec, design, architecture, tasks, screenshots
 ├─ .github/        deploy workflow
 └─ index.html

@@ -1,0 +1,92 @@
+* {
+  box-sizing: border-box;
+}
+
+canvas,
+.hit,
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+canvas {
+  pointer-events: none;
+}
+
+.hit {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  /* A touch drag picks Blub up instead of scrolling the page. */
+  touch-action: none;
+}
+
+.hit:active {
+  cursor: grabbing;
+}
+
+button:focus-visible {
+  outline: 3px solid #2b2a3a;
+  outline-offset: 2px;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 6px 4px;
+  justify-items: center;
+  padding: 8px;
+  border: 2px solid #2b2a3a;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #2b2a3a;
+  font: bold 14px monospace;
+  pointer-events: auto;
+}
+
+.hud[hidden] {
+  display: none;
+}
+
+.need {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.need svg {
+  width: 18px;
+  height: 14px;
+}
+
+.need.low {
+  color: #e5484d;
+}
+
+.hud button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid #2b2a3a;
+  border-radius: 50%;
+  background: #ffd166;
+  color: #2b2a3a;
+  cursor: pointer;
+}
+
+.hud button svg {
+  width: 22px;
+  height: 18px;
+}
+
+.hud button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
