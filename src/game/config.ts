@@ -53,6 +53,8 @@ export const PENGUIN = {
     radii: [0.17, 0.38, 0.22] as const,
     shoulder: [0.86, 0, 0] as const,
     spread: 0.55,
+    /** How far the shoulder travels with a fore-and-aft swing. */
+    reach: 0.4,
   },
   foot: {
     radii: [0.27, 0.14, 0.32] as const,

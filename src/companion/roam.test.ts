@@ -289,6 +289,14 @@ describe("straight legs", () => {
       expect(done).toContain(name);
   });
 
+  it("takes one waddle step per fixed distance", () => {
+    for (const k of [1, 2, 7]) {
+      const walked = k * 96 * COMPANION.stepLength;
+      const state: Roam = { ...start(), moving: true, walked };
+      expect(lookOf(state, 96, true, 0).stride).toBeCloseTo(k * Math.PI);
+    }
+  });
+
   it("turns on the spot before each leg, then keeps one speed", () => {
     const seen = run(start(), 20_000);
     const frames = COMPANION.turnMs / 33;
