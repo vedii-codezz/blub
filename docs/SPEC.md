@@ -93,7 +93,8 @@ When several conditions apply, the **first match in this order wins**:
 |---|---|---|
 | `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate (0.75/min) |
 | `SLEEP_DECAY_FACTOR` | 0.5 | Other needs decay at half speed while asleep |
-| `AUTO_WAKE_AT` | 100 | Blub wakes when Energy rises to this; put to bed already full, Blub stays asleep |
+| `AUTO_WAKE_AT` | 100 | Blub wakes by itself at this energy, once `MIN_SLEEP_MS` has passed |
+| `MIN_SLEEP_MS` | 30 s of game time | No self-waking sooner, so a Blub put to bed full or nearly full stays in bed |
 
 - Player can also wake Blub manually with Wake.
 - Tap-to-pet is blocked while sleeping.

@@ -4,6 +4,7 @@ import {
   DECAY_PER_MIN,
   DEFAULT_NAME,
   FEED_HUNGER,
+  MIN_SLEEP_MS,
   OFFLINE_CAP_MS,
   PET_COOLDOWN_MS,
   PET_FUN_GAIN,
@@ -59,7 +60,7 @@ export const setNeed = (pet: PetState, need: keyof Needs, value: number) =>
   change(pet, { [need]: value - pet.needs[need] });
 
 /** One fixed step of TICK_MS. */
-function step(pet: PetState): PetState {
+function step(pet: PetState, sleptMs: number) {
   const minutes = TICK_MS / 60_000;
   const rate = pet.sleeping ? SLEEP_DECAY_FACTOR : 1;
   const next = change(pet, {
@@ -71,26 +72,46 @@ function step(pet: PetState): PetState {
       (pet.sleeping ? SLEEP_ENERGY_RESTORE_MULT : -1) *
       minutes,
   });
-  // Wake only on reaching the mark, so a rested Blub can still be put to bed.
-  if (pet.needs.energy < AUTO_WAKE_AT && next.needs.energy >= AUTO_WAKE_AT)
+  let slept = pet.sleeping ? sleptMs + TICK_MS : 0;
+  // The minimum keeps a rested Blub in bed instead of popping straight up.
+  if (slept >= MIN_SLEEP_MS && next.needs.energy >= AUTO_WAKE_AT) {
     next.sleeping = false;
-  return next;
+    slept = 0;
+  }
+  return { pet: next, sleptMs: slept };
+}
+
+export interface Simulated {
+  pet: PetState;
+  /** Game time asleep so far. Kept in memory only, never saved. */
+  sleptMs: number;
 }
 
 /**
  * Runs every whole step since `lastUpdated`, at most OFFLINE_CAP_MS worth.
  * Used both while playing and to catch up after time away.
  */
-export function tick(pet: PetState, now: number): PetState {
+export function simulate(
+  pet: PetState,
+  now: number,
+  sleptMs: number,
+): Simulated {
   // A clock set backwards: restart from `now` rather than freeze until then.
-  if (now < pet.lastUpdated) return { ...pet, lastUpdated: now };
+  if (now < pet.lastUpdated)
+    return { pet: { ...pet, lastUpdated: now }, sleptMs };
   const from = Math.max(pet.lastUpdated, now - OFFLINE_CAP_MS);
   const steps = Math.floor((now - from) / TICK_MS);
-  if (steps === 0) return pet;
-  let next = pet;
-  for (let i = 0; i < steps; i++) next = step(next);
-  return { ...next, lastUpdated: from + steps * TICK_MS };
+  if (steps === 0) return { pet, sleptMs };
+  let next: Simulated = { pet, sleptMs };
+  for (let i = 0; i < steps; i++) next = step(next.pet, next.sleptMs);
+  return {
+    pet: { ...next.pet, lastUpdated: from + steps * TICK_MS },
+    sleptMs: next.sleptMs,
+  };
 }
+
+/** `simulate` for a pet that has not slept yet. */
+export const tick = (pet: PetState, now: number) => simulate(pet, now, 0).pet;
 
 /** Feed, play and clean do nothing while Blub sleeps. */
 const awake = (act: (pet: PetState) => PetState) => (pet: PetState) =>

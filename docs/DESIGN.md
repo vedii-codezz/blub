@@ -60,7 +60,7 @@
 |---|---|
 | Home | Blub + needs + actions (the whole MVP) |
 | Settings modal | Reset pet; later: rename, GitHub sync |
-| Sleep state | Home dimmed, Blub eyes closed, "Wake" replaces "Sleep"; auto-wakes at full Energy |
+| Sleep state | Home dimmed, Blub eyes closed, "Wake" replaces "Sleep"; auto-wakes at full Energy, but not before 30 s |
 | Snack catch | Home with falling snacks on the canvas; the fifth button reads "Quit" |
 
 ## Wireframes

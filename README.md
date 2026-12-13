@@ -51,7 +51,7 @@
 | **Feed** | Hunger +30. Ready again after 5 seconds |
 | **Play** | Fun +25, Energy −8, Cleanliness −5 |
 | **Clean** | Cleanliness back to 100 |
-| **Sleep** / **Wake** | Energy refills and other needs drain at half speed. Blub wakes when Energy reaches 100 |
+| **Sleep** / **Wake** | Energy refills and other needs drain at half speed. Blub wakes at full Energy, after at least 30 seconds |
 | Click or tap Blub | Fun +5, once every 10 seconds |
 | <kbd>Tab</kbd> to Blub, then <kbd>Enter</kbd> or <kbd>Space</kbd> | The same, from the keyboard |
 

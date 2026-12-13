@@ -45,7 +45,7 @@ No UI framework: UI is four buttons and four bars.
 
 ## Key rules
 - Game logic takes `(state, now)` and returns new state; time is injected for testability.
-- `tick(pet, now)` runs every whole 1 s step since `lastUpdated` (at most 8 h). The same call covers live play, a hidden tab and catch-up on load.
+- `simulate(pet, now, sleptMs)` runs every whole 1 s step since `lastUpdated` (at most 8 h) and carries the sleep timer, which is held in memory only. The same call covers live play, a hidden tab and catch-up on load. `tick(pet, now)` is the same starting from no time slept.
 - Save on every action, on `visibilitychange` and every 10 s.
 - Storage failures must not crash the game (fall back to in-memory).
 

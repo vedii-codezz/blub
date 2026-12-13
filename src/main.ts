@@ -15,8 +15,8 @@ import {
   pat,
   play,
   setNeed,
+  simulate,
   snackReward,
-  tick,
   toggleSleep,
 } from "./game/pet";
 import { canPlaySnacks } from "./game/snack";
@@ -77,7 +77,11 @@ const reducedMotion =
 let action: { pose: Action; until: number } | null = null;
 const lockedUntil: Partial<Record<ButtonId, number>> = {};
 
-const advance = () => (save.pet = tick(save.pet, Date.now()));
+// Not saved: after a reload, the sleep minimum starts again.
+let sleptMs = 0;
+const advance = () => {
+  ({ pet: save.pet, sleptMs } = simulate(save.pet, Date.now(), sleptMs));
+};
 const persist = () => {
   advance();
   void store.save(save);
@@ -88,6 +92,7 @@ const updateButtons = createButtons(element("actions"), (id) => {
   advance();
   if (id === "sleep") {
     save.pet = toggleSleep(save.pet);
+    sleptMs = 0;
     action = null;
   } else {
     const { apply, pose, lockMs } = ACTIONS[id];

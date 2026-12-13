@@ -5,6 +5,7 @@ import {
   DECAY_PER_MIN,
   FEED_HUNGER,
   LOW_BELOW,
+  MIN_SLEEP_MS,
   OFFLINE_CAP_MS,
   PET_COOLDOWN_MS,
   PET_FUN_GAIN,
@@ -23,6 +24,7 @@ import {
   pat,
   play,
   setNeed,
+  simulate,
   snackReward,
   tick,
   toggleSleep,
@@ -52,7 +54,7 @@ describe("tick", () => {
   it("clamps at 0 and at 100", () => {
     const empty = tick(pet({ hunger: 0.001 }), 10 * MIN);
     expect(empty.needs.hunger).toBe(0);
-    expect(tick(pet({}, true), 10 * MIN).needs.energy).toBe(100);
+    expect(tick(pet({}, true), MIN_SLEEP_MS - TICK_MS).needs.energy).toBe(100);
     expect(setNeed(pet(), "fun", 500).needs.fun).toBe(100);
     expect(setNeed(pet(), "fun", -5).needs.fun).toBe(0);
   });
@@ -83,11 +85,37 @@ describe("sleeping", () => {
     );
   });
 
-  it("wakes on reaching full energy, and stays asleep if already full", () => {
-    const woken = tick(pet({ energy: AUTO_WAKE_AT - 1 }, true), 5 * MIN);
-    expect(woken.sleeping).toBe(false);
-    expect(woken.needs.energy).toBeLessThan(AUTO_WAKE_AT); // draining again
-    expect(tick(pet({}, true), 5 * MIN).sleeping).toBe(true);
+  it("stays in bed for the minimum time when put there full", () => {
+    const early = tick(pet({}, true), MIN_SLEEP_MS - TICK_MS);
+    expect(early.sleeping).toBe(true);
+    expect(tick(pet({}, true), MIN_SLEEP_MS).sleeping).toBe(false);
+  });
+
+  it("does not pop up when energy is only just under full", () => {
+    const tired = toggleSleep(tick(createPet(0), TICK_MS));
+    expect(tired.needs.energy).toBeLessThan(AUTO_WAKE_AT);
+    expect(tick(tired, TICK_MS * 2).sleeping).toBe(true);
+    expect(tick(tired, TICK_MS + MIN_SLEEP_MS).sleeping).toBe(false);
+  });
+
+  it("wakes on reaching full energy when put to bed well below it", () => {
+    const perMs = (DECAY_PER_MIN.energy * SLEEP_ENERGY_RESTORE_MULT) / MIN;
+    const energy = AUTO_WAKE_AT - 10;
+    const full = 10 / perMs;
+    expect(full).toBeGreaterThan(MIN_SLEEP_MS);
+    const before = tick(pet({ energy }, true), full - 10 * TICK_MS);
+    expect(before.sleeping).toBe(true);
+    const after = tick(pet({ energy }, true), full + 10 * TICK_MS);
+    expect(after.sleeping).toBe(false);
+    expect(after.needs.energy).toBeLessThan(AUTO_WAKE_AT); // draining again
+  });
+
+  it("carries the time slept from one call to the next", () => {
+    const half = MIN_SLEEP_MS / 2;
+    const first = simulate(pet({}, true), half, 0);
+    expect(first).toMatchObject({ sleptMs: half, pet: { sleeping: true } });
+    const second = simulate(first.pet, MIN_SLEEP_MS, first.sleptMs);
+    expect(second).toMatchObject({ sleptMs: 0, pet: { sleeping: false } });
   });
 });
 

@@ -15,6 +15,8 @@ export const SLEEP_ENERGY_RESTORE_MULT = 3;
 /** ...and the other needs drain at this fraction of theirs. */
 export const SLEEP_DECAY_FACTOR = 0.5;
 export const AUTO_WAKE_AT = 100;
+/** Blub never wakes by itself sooner than this (game time). */
+export const MIN_SLEEP_MS = 30_000;
 
 export const FEED_HUNGER = 30;
 export const PLAY = { fun: 25, energy: -8, cleanliness: -5 };

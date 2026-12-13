@@ -22,7 +22,7 @@ M0 notes:
 - [x] Actions: `feed`, `play`, `clean`, `sleep/wake`
 - [x] `pat` action (tap-to-pet): Fun boost + cooldown, ignored while sleeping
 - [x] Sleeping: Energy restores at `SLEEP_ENERGY_RESTORE_MULT` (3×), other needs decay at `SLEEP_DECAY_FACTOR` (0.5)
-- [x] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100)
+- [x] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100), no sooner than `MIN_SLEEP_MS` (30 s)
 - [x] `mood.ts`: derive Mood using the priority order in SPEC.md
 - [x] Unit tests: tick, actions, clamping, offline cap, mood priority with live values
 - [x] Unit test: tap-to-pet cooldown
