@@ -1,6 +1,7 @@
 /** How each activity looks: face, pose and body movement. Pure. */
-import { CAMERA, COMPANION, WANDER } from "../game/config";
+import { COMPANION } from "../game/config";
 import type { ExpressionName } from "../render/expressions";
+import type { Dir } from "./path";
 import type { Roam } from "./roam";
 
 export interface Look {
@@ -18,8 +19,26 @@ export interface Look {
   squat: number;
   hop: number;
   dangle: number;
+  /** Flippers swinging fore and aft. */
+  arms: number;
   /** Progress of a sneeze's snow puff, 0 to 1. */
   puff: number | null;
+}
+
+// Screen right is +x and down the screen is towards the viewer.
+const HEADINGS: Record<Dir, number> = {
+  right: COMPANION.profile,
+  left: -COMPANION.profile,
+  down: 0,
+  up: Math.PI,
+};
+
+/** Eases round the short way while turning on the spot. */
+function headingOf({ dir, from, wait }: Roam) {
+  const left = Math.min(wait / COMPANION.turnMs, 1);
+  if (left <= 0) return HEADINGS[dir];
+  const back = HEADINGS[from] - HEADINGS[dir];
+  return HEADINGS[dir] + Math.atan2(Math.sin(back), Math.cos(back)) * left;
 }
 
 const swing = (t: number, periodMs: number) =>
@@ -32,28 +51,22 @@ export function lookOf(
   motion: boolean,
   time: number,
 ): Look {
-  const { activity, t, vx, vy } = state;
+  const { activity, t, moving } = state;
   const part = state.ms > 0 && state.ms < Infinity ? t / state.ms : 0;
-  const moving = vx !== 0 || vy !== 0;
+  // Phase follows the distance covered: one step per `stepLength`.
+  const phase = (state.walked / (size * COMPANION.stepLength)) * Math.PI;
   const look: Look = {
     name: "content",
     t,
-    // Screen right is +x and down the screen is towards the viewer.
-    heading: moving
-      ? Math.atan2(vx, vy + Math.abs(vx) * COMPANION.faceBias)
-      : 0,
-    // World units walked, over the game's stride length.
-    stride: moving
-      ? ((state.walked * CAMERA.blubHeight) / size / WANDER.stride) *
-        Math.PI *
-        2
-      : null,
+    heading: headingOf(state),
+    stride: moving ? phase : null,
     lean: 0,
     pitch: 0,
     raise: 0,
     squat: 1,
     hop: 0,
     dangle: 0,
+    arms: moving ? Math.sin(phase) * COMPANION.armSwing : 0,
     puff: null,
   };
   if (activity === "idle") look.name = "happy";
@@ -89,16 +102,18 @@ export function lookOf(
         raise: Math.abs(swing(t, 250)),
       };
     case "slide":
-      // Head first, turned a little to the viewer so the face shows.
-      return {
-        ...look,
-        name: "petted",
-        heading: vx < 0 ? -0.9 : 0.9,
-        stride: null,
-        pitch: 1,
-        raise: 0.6,
-        hop: 0.15,
-      };
+      // Head first along the leg, once turned to it.
+      return state.wait > 0
+        ? look
+        : {
+            ...look,
+            name: "petted",
+            stride: null,
+            arms: 0,
+            pitch: 1,
+            raise: 0.6,
+            hop: 0.15,
+          };
     case "faceplant": {
       const down = Math.min(part / 0.15, 1) - Math.max((part - 0.7) / 0.3, 0);
       return {
@@ -110,7 +125,7 @@ export function lookOf(
     case "chase":
       return { ...look, name: "playing" };
     case "peek": {
-      if (moving || state.target) return look;
+      if (state.route.length) return look;
       // Lean into the screen, bobbing out and back.
       const inward = state.x < size ? 1 : -1;
       const out = 0.5 + swing(t, 2600) / 2;

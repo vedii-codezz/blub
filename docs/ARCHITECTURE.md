@@ -53,8 +53,8 @@ No UI framework: UI is five buttons and four bars.
 ## Companion
 - `mount.ts` adds a `<blub-companion>` element with a shadow root (styles adopted, host styles `!important`). One per page. Only the ellipse over Blub takes pointer events.
 - One small canvas (2 × Blub's height) moves over the window by CSS transform: orthographic camera, no sky, ground or shadows, 30 fps, stopped while the tab is hidden. No WebGL: nothing is mounted.
-- Pure parts, time and random passed in: `behaviour.ts` (weighted pick, cooldowns, shake), `roam.ts` (position, targets, drag, bounce, bounds), `act.ts` (face and pose per activity).
-- Reuses the game's penguin, faces and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet). `puff.ts` is the sneeze.
+- Pure parts, time and random passed in: `behaviour.ts` (weighted pick, cooldowns, shake), `path.ts` (axis-aligned legs, trip planning, chase), `roam.ts` (position, route, turns, drag, bounce, bounds), `act.ts` (face, heading and pose per activity).
+- Reuses the game's penguin, faces and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet and fore-and-aft flippers). `puff.ts` is the sneeze.
 - Only the position is kept (`PlaceStore`): `localStorage` or `chrome.storage.local`, saved when Blub is dropped or the tab is hidden, read when it shows.
 - Builds: `vite.widget.config.ts` → `dist-widget/` (`blub.js`, `blub.mjs`); `vite.extension.config.ts` → `dist-extension/`.
 
@@ -67,7 +67,7 @@ virtual-pet/
 ├─ src/
 │  ├─ main.ts          bootstrap
 │  ├─ care.ts          actions, petting, sleep timer
-│  ├─ companion/       mount, view, roam, behaviour, act, puff, place, script entry
+│  ├─ companion/       mount, view, path, roam, behaviour, act, puff, place, script entry
 │  ├─ game/
 │  │  ├─ config.ts     decay rates, gains, thresholds, world and camera
 │  │  ├─ pet.ts        state, actions, tick, offline catch-up

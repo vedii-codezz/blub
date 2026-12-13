@@ -130,6 +130,12 @@ export function createPenguin(bin: Bin, paint: Paint) {
     }
   };
 
+  /** Swings the flippers fore and aft, against each other. Radians. */
+  const paddle = (angle: number) => {
+    for (const { side, shoulder } of flippers)
+      shoulder.rotation.x = side * angle;
+  };
+
   /** `trunk` is where the face decal goes: it shares the body's shape. */
-  return { group, tilt, body, trunk, flap, dangle };
+  return { group, tilt, body, trunk, flap, dangle, paddle };
 }

@@ -137,7 +137,10 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 A mascot, not the pet: no needs, decay or pet save. The website game is unchanged.
 
 - `mountBlub({ container?, size = 96, position = "bottom-right", silliness = "normal", persist = true })`; `blub.js` is the script-tag version.
-- Roams the whole window (or `container`): walks to random spots, along the bottom or across the page, with pauses. Faces where it walks; a little smaller higher up. Stays in bounds; only a peek goes partly past a side edge.
+- Roams the whole window (or `container`) in straight horizontal or vertical legs only, never diagonally. A trip is one leg, or an L with a rest at the corner. About 70% stay on the current row; vertical legs are shorter.
+- Turns on the spot (0.3 s) before each leg, walks it at a constant speed, one waddle step per fixed distance. Side profile going left or right, back going up, front coming down; a little smaller higher up.
+- The same holds for tricks that travel: wobble, belly slide, peek and chase (across first, then up or down). Only dragging is free.
+- Stays in bounds; only a peek goes partly past a side edge. If the window shrinks, Blub is pulled back one axis at a time.
 - Tricks, weighted and with cooldowns: wobble, spin, flap, belly slide, faceplant, chase the cursor, peek, sneeze, dance, yawn and nap, look around.
 - Click: surprised jump, then a giggle. Double-click: a random trick. Drag: dangles, drops where released and bounces; shaking it makes it dizzy.
 - Silliness (low/normal/high) changes how often tricks happen.

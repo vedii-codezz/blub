@@ -85,7 +85,7 @@ Blub shows the **first** mood in this list that applies.
 
 ## 🧷 Blub companion
 
-A small mascot Blub for other pages. No needs to look after: it just wanders over the whole window, waddling, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
+A small mascot Blub for other pages. No needs to look after: it just wanders over the whole window in straight lines (across, or up and down, never diagonally), waddling, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
 
 | Do this | Blub |
 | --- | --- |

@@ -9,16 +9,26 @@ import {
   pickTrick,
   shaken,
   trickGap,
-  weighted,
   type ReadyAt,
   type Shake,
   type Silliness,
   type Trick,
 } from "./behaviour";
+import {
+  chaseLeg,
+  clampPoint,
+  dirTo,
+  limit,
+  legs,
+  planTrip,
+  type Dir,
+  type Point,
+} from "./path";
+
+export { clampPoint, type Point };
 
 export type Activity =
   "idle" | "walk" | "jump" | "dizzy" | "held" | "fall" | Trick;
-export type Point = readonly [number, number];
 
 export interface World {
   width: number;
@@ -41,10 +51,14 @@ export interface Roam {
   /** Time spent in the activity, and its length. */
   t: number;
   ms: number;
-  target: Point | null;
-  /** The last step taken, for the facing direction. */
-  vx: number;
-  vy: number;
+  /** Corners still to reach. Empty when going nowhere. */
+  route: readonly Point[];
+  /** The way Blub faces, and faced before the current turn. */
+  dir: Dir;
+  from: Dir;
+  /** Time left standing (a corner's rest, then the turn) before moving. */
+  wait: number;
+  moving: boolean;
   /** Distance walked, for the waddle phase. */
   walked: number;
   swing: number;
@@ -55,22 +69,13 @@ export interface Roam {
   readyAt: ReadyAt;
 }
 
-const limit = (value: number, low: number, high: number) =>
-  low > high ? (low + high) / 2 : Math.max(low, Math.min(value, high));
-
-/** Keeps the whole of Blub inside; `side` is how near x may come to an edge. */
-export function clampPoint(
-  [x, y]: Point,
-  { width, height, size }: World,
-  side = size / 2,
-): Point {
-  return [limit(x, side, width - side), limit(y, size, height)];
-}
-
 /** Smaller further up the screen. */
 export function depthAt(y: number, { height, size }: World) {
-  const share = limit((y - size) / Math.max(height - size, 1), 0, 1);
-  return COMPANION.depthTop + (1 - COMPANION.depthTop) * share;
+  const share = (y - size) / Math.max(height - size, 1);
+  return (
+    COMPANION.depthTop +
+    (1 - COMPANION.depthTop) * Math.max(0, Math.min(share, 1))
+  );
 }
 
 export function createRoam(
@@ -88,9 +93,11 @@ export function createRoam(
     activity: "idle",
     t: 0,
     ms: between(COMPANION.pauseMs, rand),
-    target: null,
-    vx: 0,
-    vy: 0,
+    route: [],
+    dir: "down",
+    from: "down",
+    wait: 0,
+    moving: false,
     walked: 0,
     swing: 0,
     shakes: [],
@@ -100,34 +107,27 @@ export function createRoam(
   };
 }
 
-const begin = (
-  state: Roam,
-  activity: Activity,
-  ms: number,
-  target: Point | null = null,
-): Roam => ({
-  ...state,
-  activity,
-  ms,
-  t: 0,
-  target,
-  vx: 0,
-  vy: 0,
-  h: 0,
-  vh: 0,
-});
+/** Turns on the spot toward `dir`, after `rest`. */
+const face = (state: Roam, dir: Dir, rest = 0): Roam =>
+  dir === state.dir
+    ? { ...state, from: dir, wait: rest, moving: false }
+    : {
+        ...state,
+        from: state.dir,
+        dir,
+        wait: rest + COMPANION.turnMs,
+        moving: false,
+      };
 
-function randomTarget(world: World, rand: () => number): Point {
-  const zone = weighted(COMPANION.zones, rand)!;
-  const { width, height, size } = world;
-  return clampPoint(
-    [
-      size / 2 + between(zone.x, rand) * (width - size),
-      size + between(zone.y, rand) * (height - size),
-    ],
-    world,
-  );
-}
+/** Sets off along `route`, turning to the first leg. */
+const follow = (state: Roam, route: readonly Point[], rest = 0): Roam =>
+  route.length
+    ? face({ ...state, route }, dirTo([state.x, state.y], route[0]), rest)
+    : { ...state, route, moving: false, wait: 0 };
+
+/** Starts an activity standing still, turning back to the viewer. */
+const begin = (state: Roam, activity: Activity, ms: number): Roam =>
+  face({ ...state, activity, ms, t: 0, route: [], h: 0, vh: 0 }, "down");
 
 /** Starts a trick, with somewhere to go if it travels. */
 function perform(
@@ -140,17 +140,18 @@ function perform(
   const { width, size } = world;
   const started = begin(state, name, ms);
   if (!world.motion) return started;
+  const here: Point = [state.x, state.y];
   if (name === "wobble")
-    return { ...started, target: randomTarget(world, rand) };
+    return follow(started, planTrip(here, world, rand, state.out));
   if (name === "slide") {
     // Across to the far side.
     const x = state.x < width / 2 ? width - size / 2 : size / 2;
-    return { ...started, target: clampPoint([x, state.y], world) };
+    return follow(started, legs(here, [x, state.y], true));
   }
   if (name === "peek") {
     const side = size * COMPANION.peekAt;
     const x = state.x < width / 2 ? side : width - side;
-    return { ...started, out: true, target: [x, state.y] };
+    return follow({ ...started, out: true }, legs(here, [x, state.y], true));
   }
   return started;
 }
@@ -177,6 +178,7 @@ export function surprise(
 
 export const grab = (state: Roam): Roam => ({
   ...begin(state, "held", Infinity),
+  wait: 0,
   shakes: [],
 });
 
@@ -225,26 +227,29 @@ function fall(state: Roam, seconds: number, world: World): Roam {
   return { ...state, h, vh };
 }
 
-/** One step toward the target, or `state` with `target: null` on arrival. */
-function advance(state: Roam, pace: number, world: World, seconds: number) {
-  if (!state.target) return { ...state, vx: 0, vy: 0 };
-  const dx = state.target[0] - state.x;
-  const dy = state.target[1] - state.y;
-  const left = Math.hypot(dx, dy);
-  const reach =
-    COMPANION.speed * pace * world.size * depthAt(state.y, world) * seconds;
-  const share = left <= reach ? 1 : reach / left;
-  const vx = dx * share;
-  const vy = dy * share;
-  return {
+/** One step along the current leg: only ever one of x and y. */
+function advance(state: Roam, pace: number, world: World, ms: number): Roam {
+  const [corner, ...rest] = state.route;
+  if (!corner) return { ...state, moving: false };
+  if (state.wait > 0) return { ...state, wait: state.wait - ms, moving: false };
+  const axis = state.dir === "left" || state.dir === "right" ? 0 : 1;
+  const here = [state.x, state.y];
+  const left = corner[axis] - here[axis];
+  const reach = (COMPANION.speed * pace * world.size * ms) / 1000;
+  here[axis] =
+    Math.abs(left) <= reach
+      ? corner[axis]
+      : here[axis] + Math.sign(left) * reach;
+  const moved: Roam = {
     ...state,
-    x: state.x + vx,
-    y: state.y + vy,
-    vx,
-    vy,
-    walked: state.walked + Math.hypot(vx, vy),
-    target: share === 1 ? null : state.target,
+    x: here[0],
+    y: here[1],
+    moving: true,
+    walked: state.walked + Math.min(Math.abs(left), reach),
   };
+  return Math.abs(left) > reach
+    ? moved
+    : follow({ ...moved, moving: true }, rest, COMPANION.cornerMs);
 }
 
 const PACE: Partial<Record<Activity, number>> = {
@@ -268,42 +273,58 @@ export function step(
   // Held Blub follows the pointer instead.
   if (next.activity === "held") next = { ...next, out: false };
   else if (next.activity === "fall") next = fall(next, seconds, world);
-  else if (!world.motion && next.activity === "walk")
-    next = begin(next, "idle", COMPANION.pauseMs[0]);
-  else if (world.motion) {
-    if (next.activity === "chase" && world.cursor) {
-      const [x, y] = clampPoint(
+  else if (!world.motion) {
+    if (next.activity === "walk")
+      next = begin(next, "idle", COMPANION.pauseMs[0]);
+    else next = { ...next, route: [], moving: false };
+  } else {
+    if (next.activity === "chase" && world.cursor && !next.route.length) {
+      const goal = clampPoint(
         [world.cursor[0], world.cursor[1] + world.size / 2],
         world,
       );
-      const near =
-        Math.hypot(x - next.x, y - next.y) < world.size * COMPANION.chaseStop;
-      next = { ...next, target: near ? null : [x, y] };
+      const here: Point = [next.x, next.y];
+      const far =
+        Math.hypot(goal[0] - next.x, goal[1] - next.y) >
+        world.size * COMPANION.chaseStop;
+      const leg = chaseLeg(here, goal, world.size * COMPANION.chaseSlack);
+      if (far && leg) next = follow(next, [leg]);
     }
-    next = advance(next, PACE[next.activity] ?? 1, world, seconds);
+    next = next.route.length
+      ? advance(next, PACE[next.activity] ?? 1, world, ms)
+      : { ...next, wait: Math.max(next.wait - ms, 0), moving: false };
   }
 
-  // Keep in bounds, whatever the window has done since.
+  // Keep in bounds, whatever the window has done since. A frame that pulls
+  // Blub back in does so on one axis and walks no further.
   const side = next.out ? world.size * COMPANION.peekAt : world.size / 2;
-  const [x, y] = clampPoint([next.x, next.y], world, side);
-  const inside = x >= world.size / 2 && x <= world.width - world.size / 2;
+  if (next.activity !== "held") {
+    const [x, y] = clampPoint([state.x, state.y], world, side);
+    if (x !== state.x || y !== state.y)
+      next = {
+        ...next,
+        x,
+        y: x === state.x ? y : state.y,
+        route: [],
+        moving: false,
+      };
+  }
+  // A route that no longer fits is dropped rather than bent.
+  const fits = next.route.every((p) => {
+    const [px, py] = clampPoint(p, world, side);
+    return px === p[0] && py === p[1];
+  });
+  const inside =
+    next.x >= world.size / 2 && next.x <= world.width - world.size / 2;
   next = {
     ...next,
-    x,
-    y,
     out: next.out && (next.activity === "peek" || !inside),
-    target:
-      next.target &&
-      clampPoint(
-        next.target,
-        world,
-        next.activity === "peek" ? side : undefined,
-      ),
+    route: fits ? next.route : [],
   };
 
   if (next.activity === "held" || next.activity === "fall") return next;
   const arrived =
-    next.target === null &&
+    !next.route.length &&
     (next.activity === "walk" || next.activity === "slide");
   if (next.t < next.ms && !arrived) return next;
 
@@ -330,6 +351,6 @@ export function step(
       );
   }
   if (!world.motion) return idle();
-  const target = randomTarget(world, rand);
-  return begin(next, "walk", Infinity, target);
+  const trip = planTrip([next.x, next.y], world, rand, next.out);
+  return follow({ ...next, activity: "walk", ms: Infinity, t: 0 }, trip);
 }

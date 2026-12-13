@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPANION } from "../game/config";
 import { lookOf } from "./act";
+import { chaseLeg, legs, planTrip, type Point } from "./path";
 import {
   pickTrick,
   shaken,
@@ -160,10 +161,11 @@ describe("roaming", () => {
     const small = { ...world, width: 400, height: 300 };
     for (const [i, s] of run(start(), 3000).entries()) {
       if (i % 50) continue;
-      const after = run(s, 30, small, seeded(i + 1), i * 33).slice(1);
+      // Both axes may need pulling in: one frame each.
+      const after = run(s, 30, small, seeded(i + 1), i * 33).slice(2);
       for (const a of after) {
         inside(a, small);
-        if (a.target) expect(a.target[1]).toBeLessThanOrEqual(small.height);
+        for (const p of a.route) expect(p[1]).toBeLessThanOrEqual(small.height);
       }
     }
   });
@@ -207,13 +209,108 @@ describe("roaming", () => {
     expect(names).toContain(surprise(jumping, 0, seeded(), world).activity);
   });
 
-  it("faces where it is going", () => {
-    const facing = (vx: number, vy: number) =>
-      lookOf({ ...start(), activity: "walk", vx, vy }, 96, true, 0).heading;
-    const side = Math.atan2(1, COMPANION.faceBias);
-    expect(facing(1, 0)).toBeCloseTo(side);
-    expect(facing(-1, 0)).toBeCloseTo(-side);
-    expect(facing(0, 1)).toBe(0);
-    expect(Math.abs(facing(0, -1))).toBeCloseTo(Math.PI);
+  it("faces the way of the leg: side, back or front", () => {
+    const facing = (dir: Roam["dir"]) =>
+      lookOf({ ...start(), activity: "walk", dir }, 96, true, 0).heading;
+    expect(facing("right")).toBe(COMPANION.profile);
+    expect(facing("left")).toBe(-COMPANION.profile);
+    expect(facing("down")).toBe(0);
+    expect(facing("up")).toBe(Math.PI);
+  });
+});
+
+describe("straight legs", () => {
+  const axisAligned = (from: Point, route: readonly Point[]) => {
+    for (const to of route) {
+      expect(to[0] === from[0] || to[1] === from[1]).toBe(true);
+      from = to;
+    }
+  };
+
+  it("makes one leg along a row or column, else an L", () => {
+    expect(legs([1, 2], [9, 2], false)).toEqual([[9, 2]]);
+    expect(legs([1, 2], [1, 8], true)).toEqual([[1, 8]]);
+    expect(legs([1, 2], [9, 8], true)).toEqual([
+      [9, 2],
+      [9, 8],
+    ]);
+    expect(legs([1, 2], [9, 8], false)).toEqual([
+      [1, 8],
+      [9, 8],
+    ]);
+  });
+
+  it("plans mostly level trips, with short, in-bounds climbs", () => {
+    const rand = seeded(11);
+    let level = 0;
+    for (let i = 0; i < 5000; i++) {
+      const from: Point = [48 + rand() * 804, 96 + rand() * 504];
+      const route = planTrip(from, world, rand);
+      axisAligned(from, route);
+      for (const [x, y] of route) {
+        expect(x).toBeGreaterThanOrEqual(48);
+        expect(x).toBeLessThanOrEqual(852);
+        expect(y).toBeGreaterThanOrEqual(96);
+        expect(y).toBeLessThanOrEqual(600);
+        expect(Math.abs(y - from[1])).toBeLessThanOrEqual(
+          COMPANION.trips.rise[1] * world.height,
+        );
+      }
+      if (route.every((p) => p[1] === from[1])) level++;
+    }
+    expect(level / 5000).toBeCloseTo(COMPANION.trips.horizontal, 1);
+  });
+
+  it("chases across first, then up or down", () => {
+    expect(chaseLeg([100, 100], [300, 400], 20)).toEqual([300, 100]);
+    expect(chaseLeg([290, 100], [300, 400], 20)).toEqual([290, 400]);
+    expect(chaseLeg([290, 390], [300, 400], 20)).toBeNull();
+  });
+
+  it("never moves on both axes at once, whatever it is doing", () => {
+    const rand = seeded(2);
+    const done = new Set<string>();
+    let s = start();
+    let w: World = { ...world, silliness: "high" };
+    for (let i = 1; i < 60_000; i++) {
+      // A wandering cursor and a window that keeps changing size.
+      if (i % 40 === 0)
+        w = { ...w, cursor: [rand() * w.width, rand() * w.height] };
+      if (i % 700 === 0)
+        w = { ...w, width: 300 + rand() * 600, height: 250 + rand() * 350 };
+      const before = s;
+      s = step(s, i * 33, 33, rand, w);
+      expect(s.x === before.x || s.y === before.y).toBe(true);
+      axisAligned([s.x, s.y], s.route.slice(0, 1));
+      axisAligned(s.route[0] ?? [s.x, s.y], s.route.slice(1));
+      if (s.moving) done.add(s.activity);
+    }
+    for (const name of ["walk", "wobble", "slide", "peek", "chase"])
+      expect(done).toContain(name);
+  });
+
+  it("turns on the spot before each leg, then keeps one speed", () => {
+    const seen = run(start(), 20_000);
+    const frames = COMPANION.turnMs / 33;
+    let still = 0;
+    let speed = 0;
+    for (let i = 1; i < seen.length; i++) {
+      const [a, b] = [seen[i - 1], seen[i]];
+      const moved = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+      if (b.activity !== "walk") {
+        still = speed = 0;
+      } else if (!moved) {
+        still++;
+        speed = 0;
+      } else {
+        if (still && b.dir !== a.from)
+          expect(still).toBeGreaterThan(frames - 2);
+        // The last step of a leg may be short.
+        if (speed && b.dir === a.dir && b.route.length === a.route.length)
+          expect(moved).toBeCloseTo(speed);
+        speed = b.route.length === a.route.length ? moved : 0;
+        still = 0;
+      }
+    }
   });
 });

@@ -349,17 +349,30 @@ export const COMPANION = {
   maxFrameMs: 100,
   /** Gap from the edges when first shown. */
   margin: 16,
-  /** Walking speed in Blub-heights per second. */
+  /** Walking speed in Blub-heights per second, the same along every leg. */
   speed: 0.7,
-  /** How far a sideways walk still turns toward the viewer, so the face shows. */
-  faceBias: 0.5,
   /** Size at the top of the screen; the bottom is 1. */
   depthTop: 0.75,
-  /** Where walks head, as shares of the area. Weights are relative. */
-  zones: [
-    { weight: 4, x: [0, 1], y: [1, 1] },
-    { weight: 6, x: [0, 1], y: [0, 1] },
-  ],
+  /**
+   * Walks: the share that stay on one row, then for the rest how often it is
+   * straight up or down, how often it heads down, and how far (share of height).
+   */
+  trips: {
+    horizontal: 0.7,
+    verticalOnly: 0.3,
+    toBottom: 0.3,
+    rise: [0.15, 0.3],
+  },
+  /** Turning on the spot before a leg, and the rest at a corner before that. */
+  turnMs: 300,
+  cornerMs: 250,
+  /** Sideways heading: a profile, a touch toward the viewer so an eye shows. */
+  profile: 1.35,
+  /** Distance per waddle step, in Blub-heights, and the flippers' swing. */
+  stepLength: 0.22,
+  armSwing: 1,
+  /** A chase ignores offsets smaller than this, in Blub-heights. */
+  chaseSlack: 0.25,
   pauseMs: [800, 3500],
   /** Time between tricks, multiplied per silliness level. */
   trickGapMs: [4000, 9000],

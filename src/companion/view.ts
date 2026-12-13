@@ -77,9 +77,10 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         shown = look.name;
         face.show(look.name);
       }
-      const { hop, puff: sneeze, dangle, ...stance } = look;
+      const { hop, puff: sneeze, dangle, arms, ...stance } = look;
       posePenguin(penguin, { ...stance, x: 0, floor: 0, z: 0, hop });
       penguin.dangle(dangle);
+      penguin.paddle(arms);
       penguin.group.scale.setScalar(depth);
       penguin.group.position.multiplyScalar(depth);
       face.particles.position.copy(penguin.group.position);

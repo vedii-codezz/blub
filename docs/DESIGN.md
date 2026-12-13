@@ -147,7 +147,8 @@
 
 ## Companion
 - Blub alone on a transparent canvas, same model and faces. Height 96px by default; S/M/L are 64/96/128; 75% of that at the top of the window.
-- Walking sideways it stays turned a little to the viewer, so the face shows. Walking up shows its back.
+- Walking is straight across or straight up and down. Left or right: side profile (turned just enough to show an eye), flippers swinging fore and aft. Up: back, getting smaller. Down: front, getting bigger.
+- A 0.3 s turn on the spot comes before each leg; a short rest at the corner of an L. Constant speed, one step per 0.22 Blub-heights.
 - Numbers (weights, cooldowns, speeds) are `COMPANION` in `config.ts`.
 
 | Action | Face | Movement |
