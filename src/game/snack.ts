@@ -46,6 +46,10 @@ export function stepRound(
   speed = 1,
 ): Round {
   const seconds = SNACK.stepMs / 1000;
+  const elapsed = 1 - round.msLeft / SNACK.durationMs;
+  const fallSpeed =
+    SNACK.fallSpeedStart +
+    (SNACK.fallSpeedEnd - SNACK.fallSpeedStart) * elapsed;
   const reach = SNACK.moveSpeed * seconds;
   const wanted = input.dir
     ? round.x + input.dir * reach
@@ -56,7 +60,7 @@ export function stepRound(
   let { caught } = round;
   const snacks: Snack[] = [];
   for (const snack of round.snacks) {
-    const y = snack.y - SNACK.fallSpeed * speed * seconds;
+    const y = snack.y - fallSpeed * speed * seconds;
     if (
       y <= SNACK.catchTop &&
       y >= SNACK.catchBottom &&

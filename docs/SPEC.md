@@ -103,7 +103,8 @@ When several conditions apply, the **first match in this order wins**:
 Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 
 - Starts from the "Snack catch" button. Not while Blub sleeps or Energy is below `LOW_BELOW`.
-- One 30 s round. Fish and shrimp fall, one at a time or two together. Blub slides left and right to catch them; missing costs nothing.
+- One 30 s round. Fish and shrimp fall, one at a time or two together, every 1.5 s, speeding up from 40 to 110 px/s. Blub slides left and right to catch them; a snack counts only over the middle of the body, never the flippers. Missing costs nothing.
+- Target: a typical player catches 8–12, a skilled one 15 or more. Checked with simulated players only; TODO playtest.
 - Controls: tap or drag on the canvas, or hold the left and right arrow keys. Esc or Quit ends the round.
 - Reward when the round ends or is quit: Fun +2 per catch (at most +30), Energy −8, even with no catches. Hunger is unchanged.
 - During a round the four actions and tap-to-pet are off, needs keep draining, and a hidden tab pauses the round.

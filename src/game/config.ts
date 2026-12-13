@@ -151,19 +151,22 @@ export const SNACK = {
   stepMs: 20,
   /** The most one frame may advance the round. */
   maxFrameMs: 100,
-  spawnMs: 900,
+  spawnMs: 1500,
   doubleChance: 0.25,
-  spawnRange: 18,
+  /** Never more than range + catchHalf, so every snack can be reached. */
+  spawnRange: 17,
   spawnY: 34,
-  /** Pixels per second. */
-  fallSpeed: 18,
+  /** Pixels per second, rising evenly from the start of the round to its end. */
+  fallSpeedStart: 40,
+  fallSpeedEnd: 110,
   moveSpeed: 40,
   reducedMotionSpeed: 0.6,
   /** Blub's slide either way. Raised flippers can clip the frame at the ends. */
   range: 12,
   catchTop: 8,
   catchBottom: -4,
-  catchHalf: 8,
+  /** A snack counts this close to Blub's middle: the body, not the flippers. */
+  catchHalf: 5,
   floorY: -20,
   happyMs: 500,
   funPerCatch: 2,

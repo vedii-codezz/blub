@@ -171,7 +171,7 @@ The "Snack catch" button sits below the four actions, full width, at least 44px 
 - Snacks are original 10×6 pixel art: a fish (outline and belly gray) and a shrimp (outline and cheek pink).
 - A catch plays the petted wiggle for 0.5 s.
 - Catch count and result are announced to screen readers; the timer is plain text.
-- Reduced motion: snacks fall at 0.6× speed, no snow, no wiggle.
+- Reduced motion: snacks fall at 0.6× speed (which makes the game easier), no snow, no wiggle.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.

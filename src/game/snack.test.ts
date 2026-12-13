@@ -24,17 +24,38 @@ const withSnack = (x: number, y: number): Round => ({
 
 describe("snack round", () => {
   it("spawns at once, then on the interval, where rand says", () => {
-    const first = stepRound(startRound(), idle, () => 0.999);
-    expect(first.snacks).toEqual([
-      { x: SNACK.spawnRange, y: SNACK.spawnY, kind: 1 },
-    ]);
-    expect(run(startRound(), SNACK.spawnMs / SNACK.stepMs).snacks).toHaveLength(
-      1,
-    );
-    expect(
-      run(startRound(), SNACK.spawnMs / SNACK.stepMs + 1).snacks,
-    ).toHaveLength(2);
+    const right = () => 0.999;
+    let round = startRound();
+    const spawnedAt: number[] = [];
+    for (let i = 0; i <= SNACK.spawnMs / SNACK.stepMs; i++) {
+      round = stepRound(round, idle, right);
+      const fresh = round.snacks.filter((s) => s.y === SNACK.spawnY);
+      if (fresh.length) spawnedAt.push(i * SNACK.stepMs);
+      for (const snack of fresh)
+        expect(snack).toMatchObject({ x: SNACK.spawnRange, kind: 1 });
+    }
+    expect(spawnedAt).toEqual([0, SNACK.spawnMs]);
     expect(stepRound(startRound(), idle, () => 0).snacks).toHaveLength(2);
+  });
+
+  it("drops snacks faster as the round goes on", () => {
+    const fallen = (msLeft: number) => {
+      const round = { ...withSnack(SNACK.spawnRange, SNACK.spawnY), msLeft };
+      return SNACK.spawnY - run(round, 1).snacks[0].y;
+    };
+    const perStep = SNACK.stepMs / 1000;
+    expect(fallen(SNACK.durationMs)).toBeCloseTo(
+      SNACK.fallSpeedStart * perStep,
+    );
+    expect(fallen(SNACK.durationMs / 2)).toBeCloseTo(
+      ((SNACK.fallSpeedStart + SNACK.fallSpeedEnd) / 2) * perStep,
+    );
+  });
+
+  it("can reach every snack it spawns", () => {
+    expect(SNACK.range + SNACK.catchHalf).toBeGreaterThanOrEqual(
+      SNACK.spawnRange,
+    );
   });
 
   it("catches a snack over Blub and lets the others fall away", () => {
