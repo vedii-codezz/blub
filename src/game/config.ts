@@ -380,6 +380,11 @@ export const COMPANION = {
   lookPx: 200,
   /** A press that moves further than this is a drag, not a pet. */
   dragPx: 5,
+  /** Blub's clickable ellipse, as [width, height] multiples of the height. */
+  hit: { up: [1, 1], lying: [1.3, 0.8] },
+  /** Popover: its height above the floor (multiple) and edge gap (px). */
+  hudAbove: 1.15,
+  hudInset: 4,
   hudHideMs: 600,
   /** How long a tab may write without renewing its claim. */
   leaseMs: 4000,

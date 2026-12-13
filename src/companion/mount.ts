@@ -282,9 +282,9 @@ export function mountBlub({
     });
 
     canvas.style.transform = `translate(${x - side / 2}px, ${y - side}px)`;
-    const lying = name === "sleeping";
-    const width = size * (lying ? 1.3 : 1);
-    const height = size * (lying ? 0.8 : 1);
+    const [wide, tall] = COMPANION.hit[name === "sleeping" ? "lying" : "up"];
+    const width = size * wide;
+    const height = size * tall;
     hit.style.width = `${width}px`;
     hit.style.height = `${height}px`;
     hit.style.transform = `translate(${x - width / 2}px, ${y - size * COMPANION.floorPad - height}px)`;
@@ -295,9 +295,10 @@ export function mountBlub({
       care!.disabled(id, performance.now()),
     );
     const { offsetWidth, offsetHeight } = hud.element;
-    const right = document.documentElement.clientWidth - offsetWidth - 4;
-    const left = Math.max(4, Math.min(x - offsetWidth / 2, right));
-    const top = Math.max(4, y - size * 1.15 - offsetHeight);
+    const inset = COMPANION.hudInset;
+    const right = document.documentElement.clientWidth - offsetWidth - inset;
+    const left = Math.max(inset, Math.min(x - offsetWidth / 2, right));
+    const top = Math.max(inset, y - size * COMPANION.hudAbove - offsetHeight);
     hud.element.style.transform = `translate(${left}px, ${top}px)`;
   };
   const run = () => {

@@ -76,12 +76,5 @@ export function createCare(save: Save) {
       if (!save.pet.sleeping) sleptMs = 0;
       else pose = null;
     },
-    /** For a fresh Blub: forgets locks and timers. */
-    forget() {
-      sleptMs = 0;
-      pose = null;
-      lockedUntil = {};
-      lastPatAt = -Infinity;
-    },
   };
 }
