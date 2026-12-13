@@ -11,9 +11,9 @@ Each task = one sitting. MVP is M0–M5.
 M0 notes:
 - The M0 request said `src/core` for state and config; ARCHITECTURE.md and AGENTS.md say `src/game/`. Used `src/game/`.
 - Scaffold written by hand instead of `npm create vite` (the repo already had files and `git init`).
-- The low-res target is the 192×192 WebGL drawing buffer scaled by CSS; no separate `WebGLRenderTarget`.
+- The low-res target is the WebGL drawing buffer itself, scaled by CSS; no separate `WebGLRenderTarget`.
 - The type for the DATA_MODEL `Pet` entity is named `PetState`.
-- Placeholders pulled forward from later milestones (their boxes stay unticked): `config.ts` and state (M1, only values M0 uses), blob and face sprite (M2/M3), bars and disabled buttons (M4), `LocalStore` with load validation and save every 10 s (M5; no offline catch-up).
+- Placeholders pulled forward from later milestones (their boxes stay unticked): `config.ts` and state (M1, only values M0 uses), face sprite (M3), bars and disabled buttons (M4), `LocalStore` with load validation and save every 10 s (M5; no offline catch-up).
 
 ## M1 – Game logic (no UI)
 - [ ] `config.ts`: decay rates, action gains, mood thresholds (`SAD_BELOW`, `LOW_BELOW`, `HAPPY_AT`), pet constants (placeholders)
@@ -27,16 +27,18 @@ M0 notes:
 - [ ] Unit tests: tick, actions, tap-to-pet cooldown, clamping, mood priority (multiple low needs)
 
 ## M2 – Blub on screen
-- [ ] Three.js scene, camera, light, render loop
-- [ ] Blob mesh (sphere) with idle squish
-- [ ] 192×192 square render target + nearest-neighbor upscale (pixel look)
-- [ ] Soft shading: 3-4 step toon ramp in palette colors
+- [x] Three.js scene, camera, render loop (unlit, so no light)
+- [x] Low-poly penguin mesh with 1px outline, idle waddle and flipper wiggle, still under reduced motion
+- [x] 64×64 square render target + nearest-neighbor upscale (pixel look)
+- [x] Flat shading: hand-made palette texture, nearest-neighbor
 - [ ] Floor and gradient background
 - [ ] Soft ground shadow under Blub (reacts to squash)
 
+M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 for the ~32×32 pixel look.
+
 ## M3 – Face sprite layer
 - [ ] Face billboard sprite in the same scene (shares pixel grid)
-- [ ] Face layer follows blob anchor position and squash/stretch
+- [ ] Face layer follows penguin anchor position and squash/stretch
 - [ ] Draw face sprites: happy, content, sleeping
 - [ ] Draw face sprites: hungry, bored, dirty, sleepy, sad, petted
 - [ ] Swap face sprite by mood; temporary "petted" override
@@ -46,7 +48,7 @@ M0 notes:
 - [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
 - [ ] Four need bars bound to state, with "!" marker + red fill under 20
 - [ ] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
-- [ ] Judge Energy lime `#B5E24A` against mint body on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
+- [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
 - [ ] Wire 1 s tick loop to UI and renderer
 - [ ] Feed feedback: food item drop
 - [ ] Clean feedback: soap bubbles

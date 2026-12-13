@@ -5,23 +5,25 @@ import {
   SpriteMaterial,
   SRGBColorSpace,
 } from "three";
-import { BLOB, COLORS, FACE } from "../game/config";
+import { CAMERA, COLORS, FACE, PENGUIN, RENDER_SIZE } from "../game/config";
 
 /** Placeholder face drawn in code; real per-mood sprites come in M3. */
 function drawFace(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = FACE.textureSize;
+  canvas.width = FACE.width;
+  canvas.height = FACE.height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
-  ctx.fillStyle = COLORS.ink;
-  ctx.fillRect(9, 11, 3, 4); // eyes
-  ctx.fillRect(20, 11, 3, 4);
-  ctx.fillRect(13, 19, 1, 1); // mouth
-  ctx.fillRect(14, 20, 4, 1);
-  ctx.fillRect(18, 19, 1, 1);
-  ctx.fillStyle = COLORS.blush;
-  ctx.fillRect(5, 17, 4, 2);
-  ctx.fillRect(23, 17, 4, 2);
+  ctx.fillStyle = COLORS.outline;
+  ctx.fillRect(3, 0, 4, 4); // eyes
+  ctx.fillRect(13, 0, 4, 4);
+  ctx.fillStyle = COLORS.cheek;
+  ctx.fillRect(1, 5, 3, 2);
+  ctx.fillRect(16, 5, 3, 2);
+  ctx.fillStyle = COLORS.yellow;
+  ctx.fillRect(8, 4, 4, 1); // beak
+  ctx.fillStyle = COLORS.yellowDark;
+  ctx.fillRect(8, 5, 4, 1);
   return canvas;
 }
 
@@ -32,8 +34,13 @@ export function createFace() {
   texture.generateMipmaps = false;
   const material = new SpriteMaterial({ map: texture });
   const sprite = new Sprite(material);
-  sprite.scale.setScalar(FACE.scale);
-  sprite.position.z = BLOB.radius + 0.05; // just in front of the blob
+  const z = PENGUIN.radii[2] * (1 + PENGUIN.taper) + PENGUIN.outline;
+  // World size of one render pixel at the sprite's depth: one texel, one pixel.
+  const pixel =
+    (2 * (CAMERA.distance - z) * Math.tan((CAMERA.fov * Math.PI) / 360)) /
+    RENDER_SIZE;
+  sprite.scale.set(FACE.width * pixel, FACE.height * pixel, 1);
+  sprite.position.set(0, FACE.y, z);
   return {
     sprite,
     dispose() {

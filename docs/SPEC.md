@@ -7,9 +7,9 @@
 ## Feature list
 | Feature | MVP | Later |
 |---|---|---|
-| Blub 3D blob, idle squish animation | ✅ | |
-| Pixel render (192×192 square, nearest-neighbor upscale) | ✅ | |
-| Pixel-art face sprite layer that follows blob squash/stretch | ✅ | |
+| Blub 3D penguin, idle waddle bob and flipper wiggle | ✅ | |
+| Pixel render (64×64 square, nearest-neighbor upscale) | ✅ | |
+| Pixel-art face sprite layer that follows the penguin's bob and squash/stretch | ✅ | |
 | Soft ground shadow under Blub | ✅ | |
 | Needs: hunger, fun, cleanliness, energy (0–100) | ✅ | |
 | Slow decay over time | ✅ | |
@@ -83,7 +83,7 @@ When several conditions apply, the **first match in this order wins**:
 - Single pet per browser; one save slot.
 - Desktop + mobile browsers (modern evergreen), WebGL required.
 - Content = no need < `LOW_BELOW` but not all ≥ `HAPPY_AT`; happy = all ≥ `HAPPY_AT` (confirmed).
-- Render target is 192×192 (chosen for chunkier pixels; 240×240 is the fallback if too coarse).
+- Render target is 64×64, so the penguin is about 32×32 pixels.
 
 ## Out of scope
 - Native apps, app stores.

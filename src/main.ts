@@ -17,14 +17,12 @@ const store = new LocalStore();
 const save: Save = (await store.load()) ?? {
   version: SAVE_VERSION,
   pet: createPet(Date.now()),
-  settings: {
-    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    gist: null,
-  },
+  settings: { gist: null },
 };
 
+// The OS preference always wins; the setting can only ask for more stillness.
 const reducedMotion =
-  save.settings.reducedMotion ??
+  save.settings.reducedMotion ||
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const updateBars = createBars(element("bars"));

@@ -2,18 +2,25 @@
 
 ## Direction
 - Cute, soft, calm. Chunky pixels, rounded UI, pastel colors.
-- 3D blob rendered into a **192×192 square** low-res target, upscaled with nearest-neighbor (CSS `image-rendering: pixelated`). Edges are pixelated, motion stays smooth.
-- Face is a **separate pixel-art sprite layer** drawn over the blob (not a mesh texture). It follows the blob's position and squash/stretch. Swapped per mood.
+- Blub is an original chubby penguin: dark gray head and back (3 tones), white face and belly front with a light-gray belly patch, big square black eyes, pink cheeks, small yellow beak and feet, two flipper nubs. Flat shading, thick 1px black outline, about 32×32 pixels.
+- Look reference: `docs/penguin.jpeg` (owned by the project author; reference only, not shipped in the app).
+- Low-poly rounded 3D body with a hand-made palette texture (nearest-neighbor), unlit, rendered into a **64×64 square** and upscaled (CSS `image-rendering: pixelated`). The outline is a slightly larger inside-out hull.
+- Face is a **separate pixel-art sprite layer** drawn over the body (not part of its texture), one texel per render pixel. It follows the body's position (later squash/stretch) and stays upright. Swapped per mood.
 - UI is flat pixel-styled HTML around the canvas.
 
 ## Palette
 | Role | Hex |
 |---|---|
-| Blub body | `#8FE3C8` |
-| Blub shade | `#5FBFA6` |
-| Blub highlight | `#C9F7E8` |
-| Cheek blush | `#FF9EB5` |
-| Face ink | `#2B2A3A` |
+| Outline and eyes | `#000000` |
+| Back highlight | `#545454` |
+| Back | `#3C3C3C` |
+| Back shade and flippers | `#2A2A2A` |
+| Face and front | `#FCFCFC` |
+| Belly patch | `#BCBCBC` |
+| Cheek blush | `#FCAEEA` |
+| Beak and feet | `#FCD254` |
+| Beak shade | `#C09C30` |
+| UI ink (text, borders) | `#2B2A3A` |
 | Background top | `#FDF3E7` |
 | Background bottom | `#FBD9E4` |
 | Floor | `#F3C8A8` |
@@ -24,7 +31,7 @@
 | Need: hunger | `#FF8C69` |
 | Need: fun | `#B79CFF` |
 | Need: cleanliness | `#6EC6FF` |
-| Need: energy | `#B5E24A` (lime; was `#FFD166`, now unique). TODO: judge on screen; if it clashes with the mint body, shift toward a warmer yellow-green (hex TODO) |
+| Need: energy | `#B5E24A` (lime; was `#FFD166`, now unique). TODO: judge on screen; if it clashes with the background or the yellow feet, shift toward a warmer yellow-green (hex TODO) |
 | Low-need warning | `#E5484D` |
 
 - Each need color is used only for its bar. Warning is never color-only (see Components).
@@ -37,7 +44,7 @@
 
 ## Layout
 - Single portrait column, max width 480px, centered.
-- Top: header + need bars. Middle: square Blub canvas (full column width, 1:1, upscaled from 192×192). Bottom: four action buttons.
+- Top: header + need bars. Middle: square Blub canvas (full column width, 1:1, upscaled from 64×64). Bottom: four action buttons.
 - Action buttons: one row of four above ~360px wide; 2×2 grid at or below that.
 - Tap targets: buttons and the settings icon at least **44px tall** (and 44px wide).
 - Blub canvas is also a tap target (tap-to-pet).
@@ -62,10 +69,10 @@
 | Energy [##--------] !    |  <- low: red + "!" marker
 | +----------------------+ |
 | |                      | |
-| |        .-~~~-.       | |
-| |       ( o   o )      | |
-| |       (   w   )      | |
-| |        '-~~~~-'      | |
+| |        .-###-.       | |
+| |       / ■   ■ \      | |
+| |      <(   v   )>     | |
+| |        '-___-'       | |
 | |        (shadow)      | |
 | |      square 1:1      | |
 | +----------------------+ |
@@ -82,10 +89,10 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | (bars dimmed)            |
 | +----------------------+ |
 | |            z Z       | |
-| |        .-~~~-.       | |
-| |       ( -   - )      | |
-| |       (   .   )      | |
-| |        '-~~~~-'      | |
+| |        .-###-.       | |
+| |       / -   - \      | |
+| |      <(   v   )>     | |
+| |        '-___-'       | |
 | |        (shadow)      | |
 | +----------------------+ |
 | [Feed] [Play]            |
@@ -113,9 +120,9 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | Feedback FX | Feed: food item drops onto Blub. Clean: soap bubbles. Play: toy appears and bounces. Sprites in the same pixel grid |
 
 ## Motion
-- Idle: slow squish (scale sine wave). Action: quick squash-and-stretch bounce.
-- Tap-to-pet: small squish + happy face for ~1 s.
-- Respect `prefers-reduced-motion` (reduce squish amplitude; FX appear without movement).
+- Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: quick squash-and-stretch bounce.
+- Tap-to-pet: small squash + happy face for ~1 s.
+- Respect `prefers-reduced-motion` (Blub stands still; FX appear without movement).
 
 ## Accessibility
 - Real `<button>` elements with labels; keyboard focusable. Tap-to-pet also reachable by keyboard (focusable canvas, Enter/Space).

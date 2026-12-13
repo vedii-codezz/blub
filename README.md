@@ -1,12 +1,12 @@
 # Blub
 
-A cozy virtual pet in your browser. Blub is a squishy, original amoeba-blob creature with an expressive pixel-art face. Feed it, play with it, clean it, put it to bed.
+A cozy virtual pet in your browser. Blub is an original chubby pixel-art penguin with an expressive face. Feed it, play with it, clean it, put it to bed.
 
 ## Overview
-- **Pet:** Blub, one original blob character (soft, deformable, big face).
+- **Pet:** Blub, one original penguin character (chubby, big square eyes, tiny flippers).
 - **Core loop:** Feed · Play · Clean · Sleep.
 - **Needs:** Hunger, Fun, Cleanliness, Energy. They decay slowly over time; mood shows on Blub's face.
-- **Look:** Three.js 3D blob rendered into a 192×192 square at low resolution and upscaled, plus a pixel-art face sprite layer drawn over it.
+- **Look:** Low-poly Three.js penguin rendered into a 64×64 square and upscaled (about 32×32 pixels of penguin), with a 1px black outline and a pixel-art face sprite layer.
 - **Saving:** Browser localStorage (MVP). GitHub Gist sync is a later milestone (TODO).
 - **Later:** One mini-game (post-MVP).
 

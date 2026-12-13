@@ -1,13 +1,7 @@
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  PerspectiveCamera,
-  Scene,
-} from "three";
-import { BOB, CAMERA, COLORS, LIGHT } from "../game/config";
-import { createBlob } from "./blob";
+import { Color, PerspectiveCamera, Scene } from "three";
+import { CAMERA, COLORS, WADDLE } from "../game/config";
 import { createFace } from "./face";
+import { createPenguin } from "./penguin";
 import { createPixelRenderer } from "./pixelate";
 
 export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
@@ -18,27 +12,27 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
   camera.position.set(0, CAMERA.height, CAMERA.distance);
   camera.lookAt(0, 0, 0);
 
-  const sun = new DirectionalLight(COLORS.light, LIGHT.directional);
-  sun.position.set(...LIGHT.position);
-  const blob = createBlob();
+  const penguin = createPenguin();
   const face = createFace();
-  scene.add(
-    new AmbientLight(COLORS.light, LIGHT.ambient),
-    sun,
-    blob.mesh,
-    face.sprite,
-  );
-
-  const height = reducedMotion ? BOB.reducedHeight : BOB.height;
+  // The face is a billboard: it follows the bob but stays upright and crisp.
+  penguin.group.add(face.sprite);
+  scene.add(penguin.group);
 
   return {
     render(timeMs: number) {
-      const y = Math.sin((timeMs / BOB.periodMs) * Math.PI * 2) * height;
-      blob.mesh.position.y = face.sprite.position.y = y;
+      // Reduced motion: Blub stands still.
+      if (!reducedMotion) {
+        const phase = (timeMs / WADDLE.periodMs) * Math.PI * 2;
+        penguin.group.rotation.z = Math.sin(phase) * WADDLE.roll;
+        penguin.group.position.y = Math.abs(Math.sin(phase)) * WADDLE.height;
+        penguin.flap(
+          Math.max(Math.sin(phase * WADDLE.flapRate), 0) * WADDLE.flipper,
+        );
+      }
       renderer.render(scene, camera);
     },
     dispose() {
-      blob.dispose();
+      penguin.dispose();
       face.dispose();
       renderer.dispose();
     },

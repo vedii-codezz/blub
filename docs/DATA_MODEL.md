@@ -42,7 +42,7 @@
 **Settings**
 | Field | Type | Notes |
 |---|---|---|
-| `reducedMotion` | boolean | Default from OS preference |
+| `reducedMotion` | boolean | Optional. Motion is reduced if this is true or the OS asks for it |
 | `gist` | object \| null | TODO (later): `{ gistId }`. Token handling TODO; do not store plain-text without a decision |
 
 **Mood** (enum): `happy | content | hungry | bored | dirty | sleepy | sad | sleeping`
