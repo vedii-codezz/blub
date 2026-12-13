@@ -163,7 +163,8 @@ describe("roaming the strip", () => {
     const silly: World = { ...world, silliness: "high" };
     for (const s of run(start(silly), 30_000, silly, seeded(4))) {
       if (airborne(s)) continue;
-      for (const state of [s, jump(s)]) {
+      // The click jump is highest 30% of the way through.
+      for (const state of [s, { ...jump(s), t: COMPANION.jumpMs * 0.3 }]) {
         const { hop } = lookOf(state, world.size, true, 0);
         expect((hop * world.size) / CAMERA.blubHeight).toBeLessThanOrEqual(
           room + 1e-9,
@@ -199,7 +200,11 @@ describe("roaming the strip", () => {
     const seen = run(drop(s, 0), 120);
     const landed = seen.findIndex((f) => f.activity !== "fall");
     for (const f of seen.slice(0, landed)) expect(f.x).toBe(200);
-    const heights = seen.slice(0, landed).map((f) => f.h);
+    // As drawn: the canvas offset plus the lift inside it.
+    const heights = seen.slice(0, landed).map((f) => {
+      const { hop } = lookOf(f, world.size, true, 0);
+      return f.h + (hop * world.size) / CAMERA.blubHeight;
+    });
     const after = heights.slice(heights.indexOf(0));
     expect(Math.max(...after)).toBeGreaterThan(0);
     expect(Math.max(...after)).toBeLessThanOrEqual(

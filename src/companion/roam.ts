@@ -219,11 +219,11 @@ function fall(state: Roam, seconds: number, world: World): Roam {
   let h = state.h - vh * seconds;
   if (h <= 0) {
     h = 0;
-    // Never bouncing higher than the strip's headroom.
+    // Half the strip's headroom: the drawing lifts a falling Blub as much again.
     const rebound = Math.sqrt(
       2 *
         COMPANION.gravity *
-        (COMPANION.roam.bottomStrip - 1) *
+        ((COMPANION.roam.bottomStrip - 1) / 2) *
         world.size ** 2,
     );
     vh = -Math.min(vh * COMPANION.bounce, rebound);
