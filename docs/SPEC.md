@@ -71,12 +71,12 @@ When several conditions apply, the **first match in this order wins**:
 | `HAPPY_AT` | 70 |
 
 ## Gameplay rules
-- Tap-to-pet: Fun + `PET_FUN_GAIN` (TODO), with a cooldown `PET_COOLDOWN_MS` (TODO) so it can't be spammed. Blocked while sleeping.
+- Tap-to-pet: Fun + 5 (`PET_FUN_GAIN`), with a 10 s cooldown (`PET_COOLDOWN_MS`) so it can't be spammed. Blocked while sleeping, and ignored while an action pose is running.
 - Needs drain in fixed 1 s steps of real time. Points lost per minute awake (`DECAY_PER_MIN`):
 
 | Hunger | Fun | Cleanliness | Energy |
 |---|---|---|---|
-| 1.0 | 0.8 | 0.6 | 0.5 |
+| 0.5 | 0.4 | 0.3 | 0.25 |
 
 - Actions (all clamped to 0–100):
 
@@ -91,7 +91,7 @@ When several conditions apply, the **first match in this order wins**:
 
 | Constant | Value | Meaning |
 |---|---|---|
-| `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate (1.5/min) |
+| `SLEEP_ENERGY_RESTORE_MULT` | 3 | Energy restores at 3× its normal decay rate (0.75/min) |
 | `SLEEP_DECAY_FACTOR` | 0.5 | Other needs decay at half speed while asleep |
 | `AUTO_WAKE_AT` | 100 | Blub wakes when Energy rises to this; put to bed already full, Blub stays asleep |
 

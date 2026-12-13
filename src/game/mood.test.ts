@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HAPPY_AT, LOW_BELOW, SAD_BELOW } from "./config";
-import { getMood } from "./mood";
+import { getMood, isLow } from "./mood";
 import { createPet, type Needs } from "./pet";
 
 const mood = (needs: Partial<Needs>, sleeping = false) => {
@@ -17,6 +17,11 @@ describe("getMood", () => {
     expect(mood({ cleanliness: low, fun: low })).toBe("dirty");
     expect(mood({ fun: low, energy: low })).toBe("bored");
     expect(mood({ energy: low })).toBe("sleepy");
+  });
+
+  it("counts a need as low only below the threshold", () => {
+    expect(isLow(LOW_BELOW - 0.01)).toBe(true);
+    expect(isLow(LOW_BELOW)).toBe(false);
   });
 
   it("splits content from happy, and treats thresholds as not below", () => {

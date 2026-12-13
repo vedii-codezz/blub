@@ -5,10 +5,10 @@ export const SAVE_INTERVAL_MS = 10_000;
 
 /** Points lost per minute while awake. */
 export const DECAY_PER_MIN = {
-  hunger: 1,
-  fun: 0.8,
-  cleanliness: 0.6,
-  energy: 0.5,
+  hunger: 0.5,
+  fun: 0.4,
+  cleanliness: 0.3,
+  energy: 0.25,
 };
 /** Asleep: energy refills at this multiple of its drain... */
 export const SLEEP_ENERGY_RESTORE_MULT = 3;
@@ -19,6 +19,10 @@ export const AUTO_WAKE_AT = 100;
 export const FEED_HUNGER = 30;
 export const PLAY = { fun: 25, energy: -8, cleanliness: -5 };
 export const CLEAN_TO = 100;
+/** Tap-to-pet. */
+export const PET_FUN_GAIN = 5;
+export const PET_COOLDOWN_MS = 10_000;
+export const PET_REACTION_MS = 1000;
 export const FEED_COOLDOWN_MS = 5000;
 /** How long an action pose plays. */
 export const ACTION_MS = 2000;
@@ -115,6 +119,13 @@ export const POSES = {
     scale: [0.75, 1.15],
     roll: Math.PI / 2,
     squash: 0.02,
+  },
+  petted: {
+    ...STILL,
+    periodMs: 400,
+    sway: 0.12,
+    squash: 0.05,
+    flippers: [0.5, 0.5],
   },
   eating: { ...STILL, periodMs: 700, squash: 0.07 },
   playing: {

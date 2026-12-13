@@ -1,4 +1,5 @@
 import { WARN_BELOW } from "../game/config";
+import { isLow } from "../game/mood";
 import type { Needs } from "../game/pet";
 
 const LABELS: Record<keyof Needs, string> = {
@@ -30,18 +31,29 @@ export function createBars(root: HTMLElement): (needs: Needs) => void {
     bar.setAttribute("aria-valuemax", "100");
     const fill = document.createElement("div");
     bar.append(fill);
+    const track = document.createElement("div");
+    track.className = "track";
+    const mark = document.createElement("b");
+    mark.className = "mark";
+    mark.textContent = "!";
+    mark.ariaHidden = "true";
+    track.append(mark, bar);
     if (need === "energy") label.insertAdjacentHTML("afterbegin", BATTERY);
-    row.append(label, bar);
+    row.append(label, track);
     root.append(row);
     const battery = label.querySelector(".battery");
-    return { need, bar, fill, battery };
+    return { need, bar, fill, mark, battery };
   });
 
   return (needs) => {
-    for (const { need, bar, fill, battery } of bars) {
+    for (const { need, bar, fill, mark, battery } of bars) {
       const value = Math.round(needs[need]);
       bar.setAttribute("aria-valuenow", String(value));
       fill.style.width = `${value}%`;
+      // Judged on the unrounded value, so it agrees with Blub's mood.
+      const low = isLow(needs[need]);
+      mark.style.visibility = low ? "visible" : "hidden";
+      bar.setAttribute("aria-valuetext", low ? `${value}, low` : `${value}`);
       // Low also reads without colour: at most one cell is left.
       battery?.classList.toggle("low", value < WARN_BELOW);
       battery?.querySelectorAll(".cell").forEach((cell, i) => {

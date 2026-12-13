@@ -1,7 +1,7 @@
 /** Pixel art and the mood-to-expression table. Pure data: no DOM, no Three.js. */
 import type { Mood } from "../game/mood";
 
-export type Action = "eating" | "playing" | "cleaning";
+export type Action = "eating" | "playing" | "cleaning" | "petted";
 export type ExpressionName = Mood | Action;
 export type Art = readonly string[];
 type Stamp = readonly [x: number, y: number, art: Art];
@@ -80,6 +80,7 @@ export const EXPRESSIONS: Record<ExpressionName, Expression> = {
       ms: 3000,
     },
   },
+  petted: { eyes: joyful, beak: smile, cheeks: bigBlush },
   eating: {
     eyes: joyful,
     beak: gape,

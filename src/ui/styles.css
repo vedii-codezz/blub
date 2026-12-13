@@ -20,7 +20,22 @@ h1 {
   display: grid;
   grid-template-columns: 6.5em 1fr;
   align-items: center;
-  margin-bottom: 6px;
+  /* Leaves room for the "!" above each bar. */
+  margin-top: 14px;
+  margin-bottom: 2px;
+}
+
+.track {
+  position: relative;
+}
+
+.mark {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: #e5484d;
+  font-size: 16px;
+  line-height: 14px;
 }
 
 .battery {
@@ -70,6 +85,12 @@ h1 {
   aspect-ratio: 1;
   margin: 12px 0;
   image-rendering: pixelated;
+  cursor: pointer;
+}
+
+#stage:focus-visible {
+  outline: 3px solid #2b2a3a;
+  outline-offset: 2px;
 }
 
 #actions {

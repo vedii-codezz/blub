@@ -5,6 +5,8 @@ import {
   DEFAULT_NAME,
   FEED_HUNGER,
   OFFLINE_CAP_MS,
+  PET_COOLDOWN_MS,
+  PET_FUN_GAIN,
   PLAY,
   SLEEP_DECAY_FACTOR,
   SLEEP_ENERGY_RESTORE_MULT,
@@ -96,6 +98,15 @@ const awake = (act: (pet: PetState) => PetState) => (pet: PetState) =>
 export const feed = awake((pet) => change(pet, { hunger: FEED_HUNGER }));
 export const play = awake((pet) => change(pet, PLAY));
 export const clean = awake((pet) => setNeed(pet, "cleanliness", CLEAN_TO));
+/**
+ * Tap-to-pet. Returns `pet` itself when ignored: asleep, or `lastPatAt` too
+ * recent. Like the button locks, `lastPatAt` is not saved.
+ */
+export const pat = (pet: PetState, now: number, lastPatAt: number) =>
+  pet.sleeping || now - lastPatAt < PET_COOLDOWN_MS
+    ? pet
+    : change(pet, { fun: PET_FUN_GAIN });
+
 export const toggleSleep = (pet: PetState): PetState => ({
   ...pet,
   sleeping: !pet.sleeping,

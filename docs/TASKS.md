@@ -20,15 +20,15 @@ M0 notes:
 - [x] `Pet` state + `createPet(now)`
 - [x] `tick(pet, now)`: decay needs by elapsed time, clamp 0–100
 - [x] Actions: `feed`, `play`, `clean`, `sleep/wake`
-- [ ] `pet` action (tap-to-pet): Fun boost + cooldown, ignored while sleeping
+- [x] `pat` action (tap-to-pet): Fun boost + cooldown, ignored while sleeping
 - [x] Sleeping: Energy restores at `SLEEP_ENERGY_RESTORE_MULT` (3×), other needs decay at `SLEEP_DECAY_FACTOR` (0.5)
 - [x] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100)
 - [x] `mood.ts`: derive Mood using the priority order in SPEC.md
 - [x] Unit tests: tick, actions, clamping, offline cap, mood priority with live values
-- [ ] Unit test: tap-to-pet cooldown
+- [x] Unit test: tap-to-pet cooldown
 - [x] Debug panel behind `?debug=1`
 
-M1 note: the game was made playable here, so some M4 and M5 items are ticked too. Tap-to-pet was not part of this pass.
+M1 note: the game was made playable here, so some M4 and M5 items are ticked too. Tap-to-pet followed in a second pass.
 
 ## M2 – Blub on screen
 - [x] Three.js scene, camera, render loop (unlit, so no light)
@@ -45,23 +45,24 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [x] Face layer follows penguin anchor position and squash/stretch
 - [x] Draw face sprites: happy, content, sleeping
 - [x] Draw face sprites: hungry, bored, dirty, sleepy, sad
-- [ ] Draw face sprite: petted
+- [x] Draw face sprite: petted
 - [x] Swap face sprite by mood
-- [ ] Temporary "petted" override
+- [x] Temporary "petted" override
 - [x] Pose per mood, plus eating, playing and cleaning poses with reduced-motion fallbacks
 - [x] Trigger the action poses from the actions (Feed, Play, Clean)
 
 ## M4 – UI and feedback
 - [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
 - [x] Pixel battery icon on Energy, red below 20
-- [ ] Four need bars bound to state, with "!" marker + red fill under 20
+- [x] Four need bars bound to state, with "!" marker above the bar under 30
+- [ ] Red bar fill under 20
 - [x] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
 - [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
 - [x] Wire 1 s tick loop to UI and renderer
 - [ ] Feed feedback: food item drop
 - [x] Clean feedback: soap bubbles
 - [ ] Play feedback: toy appears and bounces
-- [ ] Tap-to-pet on canvas (pointer + keyboard) with happy reaction
+- [x] Tap-to-pet on canvas (pointer + keyboard) with happy reaction
 - [ ] Settings modal with Reset
 - [ ] Accessibility pass: 14px min text, aria values, reduced motion, keyboard
 

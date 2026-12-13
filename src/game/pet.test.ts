@@ -6,6 +6,8 @@ import {
   FEED_HUNGER,
   LOW_BELOW,
   OFFLINE_CAP_MS,
+  PET_COOLDOWN_MS,
+  PET_FUN_GAIN,
   PLAY,
   SAD_BELOW,
   SLEEP_DECAY_FACTOR,
@@ -17,6 +19,7 @@ import {
   clean,
   createPet,
   feed,
+  pat,
   play,
   setNeed,
   tick,
@@ -113,6 +116,23 @@ describe("actions", () => {
     expect(asleep.sleeping).toBe(true);
     for (const act of [feed, play, clean]) expect(act(asleep)).toBe(asleep);
     expect(toggleSleep(asleep).sleeping).toBe(false);
+  });
+});
+
+describe("pat", () => {
+  it("adds a little fun, then waits out the cooldown", () => {
+    const once = pat(pet({ fun: 10 }), 1000, -Infinity);
+    expect(once.needs.fun).toBe(10 + PET_FUN_GAIN);
+    expect(pat(once, 1000 + PET_COOLDOWN_MS - 1, 1000)).toBe(once);
+    expect(pat(once, 1000 + PET_COOLDOWN_MS, 1000).needs.fun).toBe(
+      10 + 2 * PET_FUN_GAIN,
+    );
+  });
+
+  it("is ignored while asleep and stays within 100", () => {
+    const asleep = pet({ fun: 10 }, true);
+    expect(pat(asleep, 0, -Infinity)).toBe(asleep);
+    expect(pat(pet(), 0, -Infinity).needs.fun).toBe(100);
   });
 });
 

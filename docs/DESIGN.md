@@ -72,7 +72,8 @@
 | Hunger [#######---]      |
 | Fun    [#####-----]      |
 | Clean  [########--]      |
-| Energy [##--------] !    |  <- low: red + "!" marker
+|                  !       |  <- low: "!" above the bar
+| Energy [##--------]      |
 | +----------------------+ |
 | |                      | |
 | |        .-###-.       | |
@@ -118,10 +119,10 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 ## Components
 | Component | Style |
 |---|---|
-| Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 20: fill turns `#E5484D` **and** a "!" icon appears beside the bar (plus text value for screen readers) |
+| Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 30 (`LOW_BELOW`): a bold `#E5484D` "!" above the right end of the bar, and "low" in the value read to screen readers. Planned: fill turns `#E5484D` below 20 |
 | Action button | Rounded 8px, 2px border, `#FFD166` fill, hard 3px drop shadow, min height 44px; pressed = shadow removed |
 | Modal | White panel, 2px border, dimmed backdrop |
-| Face sprite | Pixel-art sprite per mood and action (see Expressions and poses); plus a short "petted" reaction face (not drawn yet) |
+| Face sprite | Pixel-art sprite per mood and action (see Expressions and poses), including a short "petted" reaction |
 | Ice floe | Small flat 9-sided floe with snow top, ice side and black outline, under Blub |
 | Battery icon | Pixel battery beside the Energy label, four cells. Below 20 the whole icon is `#E5484D` with at most one cell |
 | Ground shadow | Soft dark ellipse under Blub; shrinks slightly when Blub squashes/jumps, stays when idle |
@@ -138,6 +139,7 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | sleepy | Heavy eyelids | Slight slump, slow bob | Slump only |
 | sad | Teary eyes, big blush, tear | Huddled sitting, flippers tucked | Same (already still) |
 | sleeping | Closed eyes | Lying on one side, slow breathing, "z" particles | Still, static "z" |
+| petted (1 s after a tap) | Happy closed eyes, big blush, smile | Quick wiggle, small squash, flippers up | Flippers up, still |
 | eating | Happy closed eyes, open beak | Quick pecking squash, falling crumbs | Static crumbs |
 | playing | Sparkly eyes, smile | Bounce, flippers out, sparkles | Static sparkles |
 | cleaning | Happy closed eyes, smile | Scrubbing sway, rising bubbles | Static bubbles |
@@ -151,7 +153,7 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 ## Motion
 - Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: see the table above.
 - A few 1 px snowflakes fall slowly behind Blub.
-- Tap-to-pet: small squash + happy face for ~1 s.
+- Tap-to-pet (click, tap, Enter or Space on the canvas): happy wiggle for 1 s.
 - Respect `prefers-reduced-motion` (every expression holds a still pose; effects appear without movement; no falling snow).
 
 ## Accessibility

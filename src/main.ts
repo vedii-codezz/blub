@@ -1,6 +1,7 @@
 import {
   ACTION_MS,
   FEED_COOLDOWN_MS,
+  PET_REACTION_MS,
   SAVE_INTERVAL_MS,
   WELCOME_AFTER_MS,
   WELCOME_SHOW_MS,
@@ -10,6 +11,7 @@ import {
   clean,
   createPet,
   feed,
+  pat,
   play,
   setNeed,
   tick,
@@ -92,13 +94,34 @@ const updateButtons = createButtons(element("actions"), (id) => {
   }
   persist();
 });
+const stage = element<HTMLCanvasElement>("stage");
+let lastPatAt = -Infinity;
+const stroke = () => {
+  // A running action pose is not interrupted.
+  if (action && action.pose !== "petted") return;
+  advance();
+  const now = performance.now();
+  const patted = pat(save.pet, now, lastPatAt);
+  if (patted === save.pet) return;
+  save.pet = patted;
+  lastPatAt = now;
+  action = { pose: "petted", until: now + PET_REACTION_MS };
+  persist();
+};
+const strokeByKey = (event: KeyboardEvent) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault(); // Space would scroll the page.
+  stroke();
+};
+stage.addEventListener("click", stroke);
+stage.addEventListener("keydown", strokeByKey);
+
 const debug = new URLSearchParams(location.search).has("debug")
   ? createDebug(element("debug"), (need, value) => {
       save.pet = setNeed(save.pet, need, value);
     })
   : null;
 
-const stage = element<HTMLCanvasElement>("stage");
 const scene = createScene(stage, reducedMotion);
 let shownMood = "";
 
@@ -123,7 +146,7 @@ let frame = requestAnimationFrame(function loop(time) {
   const mood = getMood(save.pet);
   if (mood !== shownMood) {
     shownMood = mood;
-    stage.setAttribute("aria-label", `Blub, a chubby penguin, is ${mood}`);
+    stage.setAttribute("aria-label", `Pet Blub. Blub is ${mood}.`);
   }
   const { sleeping, needs } = save.pet;
   updateBars(needs);
@@ -140,6 +163,8 @@ import.meta.hot?.dispose(() => {
   cancelAnimationFrame(frame);
   clearInterval(saveTimer);
   document.removeEventListener("visibilitychange", persist);
+  stage.removeEventListener("click", stroke);
+  stage.removeEventListener("keydown", strokeByKey);
   debug?.dispose();
   scene.dispose();
 });
