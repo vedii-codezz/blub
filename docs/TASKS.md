@@ -33,15 +33,15 @@ M1 note: the game was made playable here, so some M4 and M5 items are ticked too
 ## M2 – Blub on screen
 - [x] Three.js scene, camera, render loop (unlit, so no light)
 - [x] Low-poly penguin mesh with 1px outline, idle waddle and flipper wiggle, still under reduced motion
-- [x] 64×64 square render target + nearest-neighbor upscale (pixel look)
-- [x] Flat shading: hand-made palette texture, nearest-neighbor
-- [x] Ice floe floor, banded blue-to-lavender sky, falling snow (off under reduced motion)
-- [ ] Soft ground shadow under Blub (reacts to squash)
+- [x] 64×64 square render target + nearest-neighbor upscale (pixel look) (replaced by smooth low-poly in M9)
+- [x] Flat shading: hand-made palette texture, nearest-neighbor (replaced by smooth low-poly in M9)
+- [x] Ice floe floor, banded blue-to-lavender sky, falling snow (off under reduced motion) (replaced by smooth low-poly in M9)
+- [x] Soft ground shadow under Blub (reacts to squash)
 
-M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 for the ~32×32 pixel look.
+M2 note: Blub changed from a blob to a penguin. The pixel look built here was later replaced by smooth low-poly (M9).
 
 ## M3 – Face sprite layer
-- [x] Face billboard sprite in the same scene (shares pixel grid)
+- [x] Face billboard sprite in the same scene (shares pixel grid) (replaced by smooth low-poly in M9)
 - [x] Face layer follows penguin anchor position and squash/stretch
 - [x] Draw face sprites: happy, content, sleeping
 - [x] Draw face sprites: hungry, bored, dirty, sleepy, sad
@@ -52,10 +52,10 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [x] Trigger the action poses from the actions (Feed, Play, Clean)
 
 ## M4 – UI and feedback
-- [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
+- [x] HTML layout and styles per DESIGN.md (full-window canvas, stats panel, action bar)
 - [x] Pixel battery icon on Energy, red below 30
 - [x] Four need bars bound to state, with "!" marker above the bar under 30
-- [ ] Red bar fill under 30
+- [x] Red bar fill under 30
 - [x] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
 - [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
 - [x] Wire 1 s tick loop to UI and renderer
@@ -85,7 +85,7 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [x] Concept: catch falling snacks
 - [x] Spec it in SPEC.md
 - [x] Pure rules in `src/game/snack.ts` and reward, with tests
-- [x] Falling snack sprites; Blub slides on the floe
+- [x] Falling snack sprites; Blub slides on the floe (replaced by smooth low-poly in M9)
 - [x] Button, tap/drag/arrow/Esc controls, count and timer text, reduced motion
 - [ ] Playtest and tune `SNACK`
 
@@ -95,3 +95,14 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [ ] Sign-in / token input UI in Settings
 - [ ] Conflict rule + fallback to LocalStore on error
 - [ ] Update API.md and DATA_MODEL.md
+
+## M9 – Blub world
+- [x] Smooth low-poly Blub with a face decal; pixel pass removed (optional `PIXELATE` flag)
+- [x] Full-window responsive scene, camera for desktop and phone
+- [x] Island, props, clouds, water ring, instanced snow
+- [x] Wandering, tap-to-walk, mood-based movement, with tests
+- [x] Stats panel and round action bar
+- [x] Snack catch in the same scene (rules unchanged)
+- [x] Reduced motion; rendering stops in a hidden tab
+- [ ] Check frame rate on a real phone
+- [ ] Playtest snack catch in the new view

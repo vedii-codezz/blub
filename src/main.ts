@@ -88,7 +88,7 @@ const persist = () => {
 };
 
 const updateBars = createBars(element("bars"));
-const updateButtons = createButtons(element("actions"), (id) => {
+const buttons = createButtons(element("actions"), (id) => {
   advance();
   if (id === "sleep") {
     save.pet = toggleSleep(save.pet);
@@ -104,8 +104,11 @@ const updateButtons = createButtons(element("actions"), (id) => {
   persist();
 });
 const stage = element<HTMLCanvasElement>("stage");
+const scene = createScene(stage, reducedMotion);
 const snackGame = createSnackGame({
-  button: element<HTMLButtonElement>("snack-button"),
+  button: buttons.snack.button,
+  label: buttons.snack.under,
+  toX: scene.snackX,
   canvas: stage,
   status: element("snack-status"),
   timer: element("snack-timer"),
@@ -140,8 +143,14 @@ const strokeByKey = (event: KeyboardEvent) => {
   stroke();
 };
 // A drag can outlast the round; letting go must not count as a tap.
-const tap = () => {
-  if (!snackGame.steered()) stroke();
+const tap = (event: MouseEvent) => {
+  if (snackGame.steered()) return;
+  // Assistive tech clicks without a position: that is a pet.
+  const hit = event.detail ? scene.pick(event.clientX, event.clientY) : "blub";
+  if (hit === "blub") return stroke();
+  const busy = action && action.pose !== "petted";
+  if (hit && !snackGame.active() && !busy && !save.pet.sleeping)
+    scene.walkTo(hit);
 };
 stage.addEventListener("click", tap);
 stage.addEventListener("keydown", strokeByKey);
@@ -152,8 +161,6 @@ const debug = new URLSearchParams(location.search).has("debug")
     })
   : null;
 
-const scene = createScene(stage, reducedMotion);
-
 persist();
 const saveTimer = setInterval(persist, SAVE_INTERVAL_MS);
 document.addEventListener("visibilitychange", persist);
@@ -161,7 +168,8 @@ document.addEventListener("visibilitychange", persist);
 let shownLabel = "";
 
 let previous = performance.now();
-let frame = requestAnimationFrame(function loop(time) {
+let frame = 0;
+function loop(time: number) {
   const frameMs = Math.max(time - previous, 0);
   previous = time;
   if (debug) {
@@ -184,7 +192,8 @@ let frame = requestAnimationFrame(function loop(time) {
   }
   const { sleeping, needs } = save.pet;
   updateBars(needs);
-  updateButtons(
+  buttons.update(
+    needs,
     sleeping,
     (id) =>
       round !== null ||
@@ -193,14 +202,29 @@ let frame = requestAnimationFrame(function loop(time) {
   );
   debug?.update(needs);
   // A steady face during a round, whatever the mood underneath.
-  scene.render(time, action?.pose ?? (round ? "content" : mood), round);
+  scene.render({
+    timeMs: time,
+    expression: action?.pose ?? (round ? "content" : mood),
+    mood,
+    round,
+  });
   frame = requestAnimationFrame(loop);
-});
+}
+// A hidden tab renders nothing; needs catch up from the clock on return.
+const run = () => {
+  cancelAnimationFrame(frame);
+  if (document.hidden) return;
+  previous = performance.now();
+  frame = requestAnimationFrame(loop);
+};
+document.addEventListener("visibilitychange", run);
+run();
 
 import.meta.hot?.dispose(() => {
   cancelAnimationFrame(frame);
   clearInterval(saveTimer);
   document.removeEventListener("visibilitychange", persist);
+  document.removeEventListener("visibilitychange", run);
   stage.removeEventListener("click", tap);
   stage.removeEventListener("keydown", strokeByKey);
   snackGame.dispose();

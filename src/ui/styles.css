@@ -1,61 +1,106 @@
 body {
   margin: 0;
-  background: #fdf3e7;
+  overflow: hidden;
+  background: #dbc9f0;
   color: #2b2a3a;
   font: 16px monospace;
 }
 
-main {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 16px;
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  /* No double-tap zoom delay; pinch-zoom still works. */
+  touch-action: manipulation;
+}
+
+/* Dragging steers during a round, so it must not scroll or zoom the page. */
+#stage.playing {
+  touch-action: none;
+}
+
+#stage:focus-visible {
+  outline: 3px solid #2b2a3a;
+  outline-offset: -6px;
+}
+
+/* The overlay lets taps through to the scene everywhere but its controls. */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+header {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
 }
 
 h1 {
   font-size: 24px;
-  margin: 0 0 12px;
+  margin: 0 0 4px;
+}
+
+#welcome {
+  max-width: calc(100vw - 210px);
+  margin: 0;
+  font-size: 14px;
+}
+
+#bars {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 70%);
+  pointer-events: auto;
 }
 
 .need {
   display: grid;
-  grid-template-columns: 6.5em 1fr;
+  grid-template-columns: 24px 72px 4ch 1ch;
+  gap: 6px;
   align-items: center;
-  /* Leaves room for the "!" above each bar. */
-  margin-top: 14px;
-  margin-bottom: 2px;
+  font-size: 14px;
 }
 
-.track {
-  position: relative;
+.need .icon {
+  width: 24px;
+  height: 16px;
+}
+
+.percent {
+  text-align: right;
 }
 
 .mark {
-  position: absolute;
-  right: 0;
-  bottom: 100%;
   color: #e5484d;
   font-size: 16px;
-  line-height: 14px;
 }
 
-.battery {
-  margin-right: 4px;
-  vertical-align: -2px;
+.need.low .icon,
+.need.low .percent,
+.need.low .cell,
+.under.low {
+  color: #e5484d;
+  fill: #e5484d;
 }
 
 .battery .cell {
   fill: #b5e24a;
 }
 
-.battery.low,
-.battery.low .cell {
-  color: #e5484d;
-  fill: #e5484d;
-}
-
 .bar {
-  height: 14px;
-  border: 2px solid #2b2a3a;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid #2b2a3a;
+  border-radius: 5px;
   background: #ffffff;
 }
 
@@ -79,76 +124,96 @@ h1 {
   background: #b5e24a;
 }
 
-#stage {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  margin: 12px 0;
-  image-rendering: pixelated;
-  cursor: pointer;
+.need.low .bar > div {
+  background: #e5484d;
 }
 
-/* Dragging steers during a round, so it must not scroll the page. */
-#stage.playing {
-  touch-action: none;
-}
-
-#snack-button {
-  width: 100%;
-  margin-top: 12px;
+footer {
+  position: absolute;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 0;
 }
 
 .snack-text {
   display: flex;
-  justify-content: space-between;
-  margin: 8px 0 0;
-}
-
-#stage:focus-visible {
-  outline: 3px solid #2b2a3a;
-  outline-offset: 2px;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 0 8px;
+  font-weight: bold;
 }
 
 #actions {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-@media (max-width: 360px) {
-  #actions {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 2.5vw, 20px);
 }
 
 button {
-  min-height: 44px;
-  border: 2px solid #2b2a3a;
-  border-radius: 8px;
-  background: #ffd166;
+  --size: clamp(48px, min(16vw, 14vh), 72px);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: var(--size);
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
-  font: inherit;
-  box-shadow: 0 3px 0 #2b2a3a;
+  font: bold 14px monospace;
+  pointer-events: auto;
 }
 
-button[aria-disabled="true"] {
+.disc {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size);
+  border: 3px solid #2b2a3a;
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 4px 0 #2b2a3a;
+}
+
+.disc .icon {
+  width: 54%;
+}
+
+.under {
+  min-width: 100%;
+  padding: 1px 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 70%);
+}
+
+button:active:not([aria-disabled="true"]) .disc {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+button[aria-disabled="true"] .disc {
   opacity: 0.5;
 }
 
-#welcome {
-  margin: 0 0 12px;
+button:focus-visible {
+  outline: none;
 }
 
-#welcome:empty {
-  margin: 0;
+button:focus-visible .disc {
+  outline: 3px solid #2b2a3a;
+  outline-offset: 3px;
 }
 
 #debug fieldset {
-  margin-top: 16px;
+  /* Clear of the stats panel on narrow screens. */
+  margin-top: 100px;
+  background: rgb(255 255 255 / 85%);
+  font-size: 14px;
+  pointer-events: auto;
 }
 
 #debug label {
   display: grid;
-  grid-template-columns: 8em 1fr 3em;
-  gap: 8px;
+  grid-template-columns: 7em 7em 3em;
+  gap: 6px;
 }

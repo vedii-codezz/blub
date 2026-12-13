@@ -1,6 +1,6 @@
 <h1 align="center">Blub 🐧</h1>
 
-<p align="center">A tiny pixel-art penguin you feed, play with, clean and tuck in. Lives in your browser.</p>
+<p align="center">A tiny low-poly penguin you feed, play with, clean and tuck in. Lives in your browser.</p>
 
 <p align="center">
   <a href="https://github.com/vedii-codezz/blub/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/vedii-codezz/blub/actions/workflows/deploy.yml/badge.svg?branch=main"></a>
@@ -15,12 +15,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/blub.png" width="420" alt="Blub the penguin, happy and waving on an ice floe, with four full need bars and the action buttons">
+  <img src="docs/media/blub.png" width="720" alt="Blub the penguin on a snowy island with pine trees, a snowman and an igloo, a stats panel and five round action buttons">
 </p>
 
 | Fast asleep | Snack catch |
 | :---: | :---: |
-| <img src="docs/media/sleeping.png" width="260" alt="Blub lying on its side asleep, with floating Z letters"> | <img src="docs/media/snack-catch.png" width="260" alt="A shrimp and a fish falling toward Blub"> |
+| <img src="docs/media/sleeping.png" width="300" alt="Blub lying on its side asleep on the island, with floating z letters"> | <img src="docs/media/snack-catch.png" width="300" alt="A fish and a shrimp falling toward Blub"> |
 
 ## Contents
 
@@ -36,12 +36,13 @@
 ## ✨ Features
 
 - **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain slowly in real time, and Blub's face and pose show how things are going. Blub never dies.
+- **A little world.** Blub waddles around a snowy island; tap the snow to call it over.
 - **Four actions.** Feed, Play, Clean and Sleep.
 - **Tap to pet.** A little extra fun and a happy wiggle.
 - **Snack catch.** A 30-second mini-game with falling fish and shrimp.
 - **Offline catch-up.** Time passes while you are away, up to 8 hours.
 - **Autosave.** Progress stays in your browser. No account, no server.
-- **Gentle on motion.** If your system asks for reduced motion, Blub holds still.
+- **Gentle on motion.** If your system asks for reduced motion, Blub holds still and the snow stops.
 
 ## 🎮 How to play
 
@@ -52,13 +53,14 @@
 | **Clean** | Cleanliness back to 100 |
 | **Sleep** / **Wake** | Energy refills and other needs drain at half speed. Blub wakes at full Energy, after at least 30 seconds |
 | Click or tap Blub | Fun +5, once every 10 seconds |
+| Click or tap the snow | Blub walks there |
 | <kbd>Tab</kbd> to Blub, then <kbd>Enter</kbd> or <kbd>Space</kbd> | The same, from the keyboard |
 
-Feed, Play, Clean and petting wait while Blub sleeps. A **!** above a bar means that need is below 30.
+Feed, Play, Clean and petting wait while Blub sleeps. A **!** and red colour mean that need is below 30.
 
 ### Snack catch
 
-Press **Snack catch** while Blub is awake with at least 30 Energy.
+Press the **Snack catch** button (the basket) while Blub is awake with at least 30 Energy.
 
 - **Move:** tap or drag on the picture, or hold <kbd>←</kbd> <kbd>→</kbd>.
 - **Stop:** press <kbd>Esc</kbd> or **Quit**.
@@ -114,7 +116,7 @@ Import the repository into Vercel. It should detect Vite: check that the build c
 | Area | Choice |
 | --- | --- |
 | Language | TypeScript |
-| Rendering | Three.js, drawn at 64×64 and scaled up |
+| Rendering | Three.js, smooth low-poly with soft shadows |
 | Interface | Plain HTML and CSS, no framework |
 | Build | Vite |
 | Tests | Vitest |
@@ -128,9 +130,9 @@ blub/
 ├─ src/
 │  ├─ main.ts      wires everything together
 │  ├─ game/        rules: needs, moods, snack catch (no DOM, no Three.js)
-│  ├─ render/      penguin, faces, poses, ice floe, snow
+│  ├─ render/      island, penguin, faces, poses, wandering
 │  ├─ storage/     saving and loading
-│  └─ ui/          bars, buttons, mini-game controls, debug panel
+│  └─ ui/          stats panel, action bar, mini-game controls, debug panel
 ├─ docs/           spec, design, architecture, tasks, screenshots
 ├─ .github/        deploy workflow
 └─ index.html
@@ -142,12 +144,11 @@ More detail: [Spec](docs/SPEC.md) · [Design](docs/DESIGN.md) · [Architecture](
 
 The full list is in [TASKS](docs/TASKS.md).
 
-**Done:** the game loop, moods and poses, saving with offline catch-up, petting and snack catch.
+**Done:** the game loop, moods and poses, saving with offline catch-up, petting, snack catch and the island world.
 
 **Next**
 - [ ] Settings with a reset button
 - [ ] Food drop and toy animations
-- [ ] Ground shadow and red bar fill for low needs
 - [ ] Accessibility pass and layout polish
 - [ ] Playtest and tune the numbers
 
@@ -159,6 +160,6 @@ The full list is in [TASKS](docs/TASKS.md).
 
 ## 💛 Credits and License
 
-Blub is an original character. The penguin, snacks, favicon and screenshots were all made for this project. Built with [Three.js](https://threejs.org), [Vite](https://vite.dev), [TypeScript](https://www.typescriptlang.org) and [Vitest](https://vitest.dev), each under its own license.
+Blub is an original character. The penguin, island, props, snacks, icons, favicon and screenshots were all made for this project. Built with [Three.js](https://threejs.org), [Vite](https://vite.dev), [TypeScript](https://www.typescriptlang.org) and [Vitest](https://vitest.dev), each under its own license.
 
 Released under the [MIT License](LICENSE).

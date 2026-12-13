@@ -2,7 +2,7 @@ import { SNACK } from "./config";
 import { isLow } from "./mood";
 import type { PetState } from "./pet";
 
-/** Positions are render pixels from the middle of the screen, y up. */
+/** Positions are snack units from Blub's body centre, y up. */
 export interface Snack {
   x: number;
   y: number;

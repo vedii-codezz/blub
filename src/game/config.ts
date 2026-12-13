@@ -39,18 +39,16 @@ export const START_NEED = 100;
 export const DEFAULT_NAME = "Blub";
 export const NAME_MAX_LENGTH = 20;
 
-/** Low on purpose: Blub comes out about 32 px wide. */
-export const RENDER_SIZE = 64;
-export const CAMERA = { fov: 35, distance: 6, height: 0.3 };
 /** World units. `taper` narrows the top and widens the bottom. */
 export const PENGUIN = {
   radii: [0.95, 0.95, 0.8] as const,
   taper: 0.12,
-  widthSegments: 16,
-  heightSegments: 12,
-  textureSize: [64, 32] as const,
-  /** About one render pixel. */
-  outline: 0.06,
+  widthSegments: 48,
+  heightSegments: 32,
+  textureSize: [512, 256] as const,
+  outline: 0.035,
+  /** Body centre above the ground, standing. */
+  standHeight: 1.1,
   flipper: {
     radii: [0.17, 0.38, 0.22] as const,
     shoulder: [0.86, 0, 0] as const,
@@ -138,16 +136,10 @@ export const POSES = {
   cleaning: { ...STILL, periodMs: 800, sway: 0.1, wave: [0.3, 0.3] },
 } satisfies Record<string, Pose>;
 
-/** Height of the face sprite's top edge above the body centre. */
-export const FACE_TOP = 0.37;
-
-export const FLOE = {
-  radii: [1.55, 0.3, 1.1] as const,
-  segments: 9,
-  /** Where Blub's feet rest. */
-  top: -1.1,
-};
-/** Snack-catch mini-game. Distances are render pixels from the middle, y up. */
+/**
+ * Snack-catch mini-game. Distances are snack units from Blub's body centre, y up
+ * (SNACK_UNIT world units each).
+ */
 export const SNACK = {
   durationMs: 30_000,
   stepMs: 20,
@@ -158,12 +150,12 @@ export const SNACK = {
   /** Never more than range + catchHalf, so every snack can be reached. */
   spawnRange: 17,
   spawnY: 34,
-  /** Pixels per second, rising evenly from the start of the round to its end. */
+  /** Units per second, rising evenly from the start of the round to its end. */
   fallSpeedStart: 40,
   fallSpeedEnd: 110,
   moveSpeed: 40,
   reducedMotionSpeed: 0.6,
-  /** Blub's slide either way. Raised flippers can clip the frame at the ends. */
+  /** Blub's slide either way. */
   range: 12,
   catchTop: 8,
   catchBottom: -4,
@@ -175,11 +167,110 @@ export const SNACK = {
   maxFun: 30,
   energyCost: 8,
 };
-/** World units covered by one render pixel at Blub's depth. */
-export const WORLD_PER_PIXEL =
-  (2 * CAMERA.distance * Math.tan((CAMERA.fov * Math.PI) / 360)) / RENDER_SIZE;
+/** World size of one snack unit. Blub's body is about 32 units wide. */
+export const SNACK_UNIT = 0.059;
 
-export const SNOW = { count: 14, width: 4, height: 4, z: -1, fallMs: 9000 };
+/** Lower the resolution for a chunky pixel look. Off: crisp edges. */
+export const PIXELATE = false;
+export const PIXELATE_RATIO = 0.5;
+export const MAX_PIXEL_RATIO = 2;
+
+/** `halfWidth` and `halfHeight` are what must stay in view around `target`. */
+export const CAMERA = {
+  fov: 35,
+  /** Radians above the horizon. */
+  pitch: 0.5,
+  portraitPitch: 0.72,
+  island: { target: [0, 0.3, 0], halfWidth: 4.4, halfHeight: 3.9 },
+  snack: { target: [0, 1.5, 1], halfWidth: 1.9, halfHeight: 2.8 },
+  /** Time constant of the move between the two views. */
+  easeMs: 250,
+} as const;
+
+export const LIGHT = {
+  hemisphere: 1.75,
+  sun: 1.55,
+  sunPosition: [4, 8, 5] as const,
+  shadowMapSize: 1024,
+  shadowRadius: 4,
+  /** Toon ramp, shadow side to lit side, 0–255. */
+  ramp: [150, 215, 255],
+};
+
+/** Outline widths of props and snacks, in world units. */
+export const PROP_OUTLINE = 0.03;
+export const SNACK_OUTLINE = 0.02;
+/** How far in front of Blub snacks are drawn, so they never clip through. */
+export const SNACK_LIFT = 0.9;
+export const CLOUDS = { opacity: 0.85, driftMs: 9000, drift: 0.6 };
+/** Inner ring, then the fainter outer one. Offsets from the island's radius. */
+export const WATER = [
+  { inner: 0.1, outer: 0.55, opacity: 0.75 },
+  { inner: 0.8, outer: 1.5, opacity: 0.35 },
+];
+
+export const ISLAND = { radius: 4.2, depth: 0.8, segments: 48 };
+
+export type PropKind = "pine" | "snowman" | "igloo" | "ice";
+/** Drawn by the world and walked around by Blub. `radius` is the footprint. */
+export const PROPS: readonly {
+  kind: PropKind;
+  x: number;
+  z: number;
+  radius: number;
+}[] = [
+  { kind: "pine", x: -2.9, z: -1.9, radius: 0.55 },
+  { kind: "pine", x: -1.5, z: -3.1, radius: 0.45 },
+  { kind: "pine", x: 3.3, z: -0.9, radius: 0.45 },
+  { kind: "igloo", x: 1.3, z: -2.6, radius: 1 },
+  { kind: "snowman", x: -3.1, z: 1, radius: 0.45 },
+  { kind: "ice", x: 3, z: 1.8, radius: 0.45 },
+  { kind: "ice", x: -2, z: 2.8, radius: 0.35 },
+];
+
+export const WANDER = {
+  start: [0, 1] as const,
+  /** Where Blub stands for snack catch. */
+  snackZ: 1,
+  /** Kept between Blub's centre and the island's edge. */
+  margin: 0.85,
+  /** Blub's footprint against props. */
+  body: 0.75,
+  /** World units per second at speed 1, and radians per second turning. */
+  speed: 1.1,
+  turnSpeed: 6,
+  moodSpeed: {
+    happy: 1.15,
+    content: 1,
+    hungry: 0.8,
+    dirty: 0.7,
+    bored: 0.7,
+    sleepy: 0.5,
+    sad: 0.4,
+    sleeping: 0,
+  },
+  pauseMs: [1200, 4000] as const,
+  /** Give up on a target that can't be reached. */
+  giveUpMs: 12_000,
+  pickTries: 20,
+  maxFrameMs: 100,
+  /** Waddle: world units per full step cycle, lean and lift. */
+  stride: 0.8,
+  sway: 0.12,
+  bob: 0.1,
+  flipperSwing: 0.3,
+  /** Happy Blub hops now and then. */
+  hop: { everyMs: 5000, ms: 500, height: 0.5 },
+};
+
+export const SNOW = {
+  count: 140,
+  width: 14,
+  height: 8,
+  depth: 10,
+  size: 0.035,
+  fallMs: 9000,
+};
 
 /** DESIGN.md palette values used by the renderer. */
 export const COLORS = {
@@ -198,7 +289,11 @@ export const COLORS = {
   smudge: "#8F7A66",
   crumb: "#FF8C69",
   snow: "#FFFFFF",
+  snowShade: "#E6EEFA",
   ice: "#A9CBEA",
+  water: "#9FD4EE",
+  pine: "#5E9E8A",
+  pineDark: "#4C8273",
 };
-/** Sky bands, top to bottom. */
+/** Sky gradient stops, top to bottom. */
 export const SKY = ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"];

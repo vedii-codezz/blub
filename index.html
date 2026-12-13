@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Blub</title>
     <link
       rel="icon"
@@ -10,23 +13,26 @@
     />
   </head>
   <body>
-    <main>
-      <h1>Blub</h1>
-      <p id="welcome" role="status"></p>
-      <div id="bars"></div>
-      <canvas
-        id="stage"
-        role="button"
-        tabindex="0"
-        aria-label="Pet Blub"
-      ></canvas>
-      <div id="actions"></div>
-      <button id="snack-button" type="button">Snack catch</button>
-      <p class="snack-text">
-        <span id="snack-status" role="status"></span>
-        <span id="snack-timer"></span>
-      </p>
-      <div id="debug"></div>
+    <canvas
+      id="stage"
+      role="button"
+      tabindex="0"
+      aria-label="Pet Blub"
+    ></canvas>
+    <main id="hud">
+      <header>
+        <h1>Blub</h1>
+        <p id="welcome" role="status"></p>
+        <div id="debug"></div>
+      </header>
+      <section id="bars" aria-label="Needs"></section>
+      <footer>
+        <p class="snack-text">
+          <span id="snack-status" role="status"></span>
+          <span id="snack-timer"></span>
+        </p>
+        <nav id="actions" aria-label="Actions"></nav>
+      </footer>
     </main>
     <script type="module" src="./src/main.ts"></script>
   </body>

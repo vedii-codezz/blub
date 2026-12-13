@@ -3,26 +3,27 @@
 ## Decisions
 - Audience: personal / portfolio.
 - Neglect: Blub never dies. Zeroed needs make Blub sad/sulky; care restores it.
-- Render target: 64×64, so the penguin is about 32×32 pixels.
+- Look: smooth low-poly 3D in a full-window canvas (DESIGN.md).
 - Offline catch-up is capped at 8 h.
 
 ## Feature list
 | Feature | MVP | Later |
 |---|---|---|
 | Blub 3D penguin, idle waddle bob and flipper wiggle | ✅ | |
-| Pixel render (64×64 square, nearest-neighbor upscale) | ✅ | |
-| Pixel-art face sprite layer that follows the penguin's bob and squash/stretch | ✅ | |
-| Soft ground shadow under Blub | ✅ | |
-| Snowy ice floe, blue-to-lavender sky, falling snow | ✅ | |
+| Smooth low-poly island world filling the window | ✅ | |
+| Smooth face decal that turns with Blub | ✅ | |
+| Blub wanders on the island; tap the snow to send it somewhere | ✅ | |
+| Soft ground shadows | ✅ | |
+| Props, clouds, water ring, falling snow | ✅ | |
 | Expression and pose per mood (DESIGN.md) | ✅ | |
-| Battery icon on the Energy bar | ✅ | |
+| Battery icon for Energy | ✅ | |
 | Needs: hunger, fun, cleanliness, energy (0–100) | ✅ | |
 | Slow decay over time | ✅ | |
 | Actions: Feed, Play, Clean, Sleep | ✅ | |
 | Action feedback animations: food drop (Feed), soap bubbles (Clean), toy (Play) | ✅ | |
 | Tap-to-pet Blub: small Fun boost + happy reaction | ✅ | |
 | Mood shown on face (derived from needs, priority rule below) | ✅ | |
-| Need bars UI with non-color low-need marker ("!") | ✅ | |
+| Stats panel and action bar, with non-color low-need marker ("!") | ✅ | |
 | Save/load to localStorage | ✅ | |
 | Offline catch-up (decay for time away, capped) | ✅ | |
 | Reset pet | ✅ | |
@@ -40,6 +41,7 @@
 - As a player, I can clean Blub so Cleanliness goes up, and I see soap bubbles.
 - As a player, I can put Blub to sleep so Energy recovers; Blub looks asleep.
 - As a player, I can tap Blub to pet it: small Fun boost and a happy reaction.
+- As a player, I see Blub waddle around, and I can tap the snow to call it over.
 - As a player, I see all four needs as bars, and low needs are flagged with "!" not just color.
 - As a player, I return later and Blub has changed, but not unfairly (capped catch-up).
 - As a player, my pet is still there after reload.
@@ -103,8 +105,8 @@ When several conditions apply, the **first match in this order wins**:
 ## Snack catch (mini-game)
 Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 
-- Starts from the "Snack catch" button. Not while Blub sleeps or Energy is below `LOW_BELOW`.
-- One 30 s round. Fish and shrimp fall, one at a time or two together, every 1.5 s, speeding up from 40 to 110 px/s. Blub slides left and right to catch them; a snack counts only over the middle of the body, never the flippers. Missing costs nothing.
+- Starts from the "Snack catch" button, in the same scene. Not while Blub sleeps or Energy is below `LOW_BELOW`.
+- One 30 s round. Fish and shrimp fall, one at a time or two together, every 1.5 s, speeding up from 40 to 110 snack units/s. Blub slides left and right to catch them; a snack counts only over the middle of the body, never the flippers. Missing costs nothing.
 - Target: a typical player catches 8–12, a skilled one 15 or more. Checked with simulated players only; TODO playtest.
 - Controls: tap or drag on the canvas, or hold the left and right arrow keys. Esc or Quit ends the round.
 - Reward when the round ends or is quit: Fun +2 per catch (at most +30), Energy −8, even with no catches. Hunger is unchanged.

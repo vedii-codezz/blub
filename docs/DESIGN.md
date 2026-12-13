@@ -1,12 +1,13 @@
 # DESIGN
 
 ## Direction
-- Cute, soft, calm. Chunky pixels, rounded UI, pastel colors.
-- Blub is an original chubby penguin: dark gray head and back (3 tones), white face and belly front with a light-gray belly patch, big square black eyes, pink cheeks, small yellow beak and feet, two flipper nubs. Flat shading, thick 1px black outline, about 32×32 pixels.
+- Cute, soft, calm. **Smooth low-poly** 3D: rounded shapes, soft toon shading, soft shadows, a thin dark outline, pastel colours.
+- Blub is an original chubby penguin: dark gray head and back (3 tones), white face and belly front with a light-gray belly patch, big glossy eyes, pink cheeks, small yellow beak and feet, two flippers.
 - Look reference: `docs/reference/penguin.jpeg` (owned by the project author; kept locally, gitignored, not shipped in the app).
-- Low-poly rounded 3D body with a hand-made palette texture (nearest-neighbor), unlit, rendered into a **64×64 square** and upscaled (CSS `image-rendering: pixelated`). The outline is a slightly larger inside-out hull.
-- Face is a **separate pixel-art sprite layer** drawn over the body (not part of its texture), one texel per render pixel. It follows the body's position, squash and tilt but is never scaled, snaps to whole pixels, and stays upright (a quarter turn when Blub lies down). Swapped per expression.
-- UI is flat pixel-styled HTML around the canvas.
+- The body is a tapered sphere with a smooth palette texture, `MeshToonMaterial` with a three-step ramp, and an inside-out hull as outline.
+- The face is a **smooth vector-style decal** on a patch of the body sphere, drawn on a canvas in code. It turns and lies down with Blub. Swapped per expression.
+- Optional chunky look: `PIXELATE` in `config.ts` lowers the render resolution. Off by default.
+- UI is flat HTML over a full-window canvas. Icons are small pixel-style inline SVGs.
 
 ## Palette
 | Role | Hex |
@@ -22,25 +23,31 @@
 | Beak shade | `#C09C30` |
 | UI ink (text, borders) | `#2B2A3A` |
 | Page background | `#FDF3E7` |
-| Sky bands, top (blue) to bottom (lavender) | `#BDD9F7` `#C7D3F5` `#D1CEF2` `#DBC9F0` |
-| Snow: floe top and flakes | `#FFFFFF` |
-| Floe ice side | `#A9CBEA` |
+| Sky gradient, top (blue) to bottom (lavender) | `#BDD9F7` `#C7D3F5` `#D1CEF2` `#DBC9F0` |
+| Snow: island top, props, flakes, clouds | `#FFFFFF` |
+| Snow shade (igloo) | `#E6EEFA` |
+| Ice: island side, ice blocks, igloo seams | `#A9CBEA` |
+| Water ring | `#9FD4EE` |
+| Pine, light and dark | `#5E9E8A` `#4C8273` |
+| Tree trunk | `#8F7A66` (same as smudge) |
+| Carrot nose, scarf | `#FF8C69` `#FCAEEA` |
 | Tear | `#4F9FE8` |
 | Bubble rim | `#6EC6FF` |
 | Smudge | `#8F7A66` |
 | Food crumbs | `#FF8C69` |
 | Sparkle | `#FCD254` |
-| Ground shadow | `#2B2A3A` at ~20% opacity |
+| Outline hull | `#2B2A3A` (UI ink) |
+| Stats panel | `#FFFFFF` at 70% |
 | UI panel | `#FFFFFF` |
 | UI border | `#2B2A3A` |
 | Button accent | `#FFD166` |
 | Need: hunger | `#FF8C69` |
 | Need: fun | `#B79CFF` |
 | Need: cleanliness | `#6EC6FF` |
-| Need: energy | `#B5E24A` (lime; was `#FFD166`, now unique). TODO: judge on screen; if it clashes with the background or the yellow feet, shift toward a warmer yellow-green (hex TODO) |
+| Need: energy | `#B5E24A` (lime; was `#FFD166`, now unique). TODO: judge on screen |
 | Low-need warning | `#E5484D` |
 
-- Each need color is used only for its bar, its own icon (battery) and its own action's effects (bubbles, crumbs). Warning is never color-only (see Components).
+- Each need color is used only for its bar, its own icon (when low: the warning colour) and its own action's effects (bubbles, crumbs). Warning is never color-only (see Components).
 
 ## Typography
 | Use | Font | Fallback |
@@ -49,110 +56,59 @@
 - Sizes: title 24px, label 16px, small text **14px minimum**. Nothing smaller.
 
 ## Layout
-- Single portrait column, max width 480px, centered.
-- Top: header + need bars. Middle: square Blub canvas (full column width, 1:1, upscaled from 64×64). Bottom: four action buttons.
-- Action buttons: one row of four above ~360px wide; 2×2 grid at or below that.
-- Tap targets: buttons and the settings icon at least **44px tall** (and 44px wide).
-- Blub canvas is also a tap target (tap-to-pet).
+- The canvas fills the window (device pixel ratio capped at 2). Perspective camera at a gentle top-down 3/4 angle; it looks further down on tall screens.
+- **Top left:** title, welcome-back line, debug panel.
+- **Top right:** one translucent rounded stats panel with four rows: icon, mini bar, percent, "!" when low.
+- **Bottom:** five round icon buttons in one row (Feed, Play, Clean, Sleep, Snack catch), each with the matching need's percentage under it (hunger, fun, cleanliness, energy). The fifth reads "Snack", or "Quit" during a round.
+- Buttons are 48–72px across, so they fit one row down to 320px wide.
+- Tapping Blub pets it; tapping the snow sends Blub there.
+
+## World
+- A round snowy island floating in the sky, ice sides, a faint double water ring below.
+- Props: three pines, an igloo, a snowman and two ice blocks, listed once in `config.ts` (`PROPS`) for both drawing and walking.
+- Soft clouds that drift, and gentle instanced snow.
+- One hemisphere light and one sun with soft shadows. No post-processing.
 
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Home | Blub + needs + actions (the whole MVP) |
-| Settings modal | Reset pet; later: rename, GitHub sync |
-| Sleep state | Home dimmed, Blub eyes closed, "Wake" replaces "Sleep"; auto-wakes at full Energy, but not before 30 s |
-| Snack catch | Home with falling snacks on the canvas; the fifth button reads "Quit" |
+| Home | Blub on the island + stats panel + action bar |
+| Settings modal | Not built. Reset pet; later: rename, GitHub sync |
+| Sleep state | Blub lies down facing the player with "z" particles, the Sleep button shows a sun ("Wake"); auto-wakes at full Energy, but not before 30 s |
+| Snack catch | Same scene, camera moved in; Blub slides along a line and snacks fall from above |
 
-## Wireframes
-
-**Home** (portrait column, narrow ≤360px: 2×2 buttons as shown)
+## Wireframe
 ```
-+--------------------------+
-| Blub                 [⚙] |
-| Hunger [#######---]      |
-| Fun    [#####-----]      |
-| Clean  [########--]      |
-|                  !       |  <- low: "!" above the bar
-| Energy [##--------]      |
-| +----------------------+ |
-| |                      | |
-| |        .-###-.       | |
-| |       / ■   ■ \      | |
-| |      <(   v   )>     | |
-| |        '-___-'       | |
-| |        (shadow)      | |
-| |      square 1:1      | |
-| +----------------------+ |
-| [Feed] [Play]            |
-| [Clean] [Sleep]          |
-+--------------------------+
-```
-Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44px tall).
-
-**Sleeping**
-```
-+--------------------------+
-| Blub                 [⚙] |
-| (bars dimmed)            |
-| +----------------------+ |
-| |            z Z       | |
-| |                      | |
-| |       .------.       | |
-| |      ( - <    )=     | |
-| |       '------'       | |
-| |        (shadow)      | |
-| +----------------------+ |
-| [Feed] [Play]            |
-| [Clean] [Wake]           |
-+--------------------------+
-```
-
-**Snack catch**
-```
-+--------------------------+
-| Blub                     |
-| (four bars)              |
-| +----------------------+ |
-| |   ><>        @       | |
-| |          ><>         | |
-| |        .-###-.       | |
-| |  <--  (  ■ ■  )  --> | |
-| |        '-___-'       | |
-| +----------------------+ |
-| [Feed] [Play] (dimmed)   |
-| [Clean] [Sleep]          |
-| [         Quit         ] |
-| Snacks: 3         21 s   |
-+--------------------------+
-```
-The "Snack catch" button sits below the four actions, full width, at least 44px tall.
-
-**Settings**
-```
-+----------------------+
-| Settings         [x] |
-| [Reset Blub]         |
-| GitHub sync: TODO    |
-+----------------------+
++--------------------------------------+
+| Blub                  [ fish ### 80%]|
+|                       [ star ##  60%]|
+|        clouds         [ drop ### 90%]|
+|     A    A      .--.  [ batt ##  70%]|
+|    AAA  AAA    (igloo)         A     |
+|   o      .-###-.              AAA    |
+|   8     (  o o  )                    |
+|      []  '-___-'            []       |
+|       (island, water ring)           |
+|   (Feed) (Play) (Clean) (Sleep) (Snack)
+|    80%    60%    90%     70%         |
++--------------------------------------+
 ```
 
 ## Components
 | Component | Style |
 |---|---|
-| Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 30 (`LOW_BELOW`): a bold `#E5484D` "!" above the right end of the bar, and "low" in the value read to screen readers. Planned: fill turns `#E5484D` at the same threshold |
-| Action button | Rounded 8px, 2px border, `#FFD166` fill, hard 3px drop shadow, min height 44px; pressed = shadow removed |
-| Modal | White panel, 2px border, dimmed backdrop |
-| Face sprite | Pixel-art sprite per mood and action (see Expressions and poses), including a short "petted" reaction |
-| Ice floe | Small flat 9-sided floe with snow top, ice side and black outline, under Blub |
-| Battery icon | Pixel battery beside the Energy label, four cells. Below 30 (`LOW_BELOW`, same as the "!") the whole icon is `#E5484D` |
+| Stats panel | Translucent white, rounded 14px. Per need: pixel-style icon, 72×8px bar in its colour, percent. Below 30 (`LOW_BELOW`): icon, percent and bar fill turn `#E5484D`, a bold "!" appears, and "low" is added to the value read to screen readers |
+| Action button | Round `#FFD166` disc, 3px ink border, hard 4px drop shadow, pixel-style icon; pressed = shadow removed; locked = half opacity (`aria-disabled`). Label and need value are its accessible name |
+| Face decal | Vector drawing per mood and action (see Expressions and poses), including a short "petted" reaction |
+| Island | 48-sided disc with a rounded snow lip, ice sides and outline |
+| Battery icon | Energy row icon, four cells that empty with the value |
 | Favicon | 16×16 pixel penguin, inline SVG in `index.html`. Original art made for this project |
-| Ground shadow | Soft dark ellipse under Blub; shrinks slightly when Blub squashes/jumps, stays when idle |
-| Feedback FX | Feed: food item drops onto Blub. Clean: soap bubbles. Play: toy appears and bounces. Sprites in the same pixel grid |
+| Feedback FX | Clean: soap bubbles. Feed: crumbs. Play: sparkles. Planned: food drop and toy |
 
 ## Expressions and poses
 | Mood / action | Face | Pose and effects | Reduced motion |
 |---|---|---|---|
-| happy | Sparkly eyes, small smile | Waddle, one flipper waving | Flipper held up |
+| happy | Sparkly eyes, small smile | Waddle, one flipper waving, an occasional hop | Flipper held up |
 | content | Calm dot eyes, small smile | Waddle, small flipper wiggle | Stands still |
 | hungry | Big eyes, open beak | Tummy shakes in bursts, rumble lines | Rumble lines only |
 | dirty | Dot eyes, smudges | Flippers droop, slow sway | Droop only |
@@ -166,26 +122,35 @@ The "Snack catch" button sits below the four actions, full width, at least 44px 
 | cleaning | Happy closed eyes, smile | Scrubbing sway, rising bubbles | Static bubbles |
 
 - Mood comes from the priority order in SPEC.md. Action expressions override it for 2 s after Feed, Play or Clean.
+- The "Pose and effects" column is how Blub stands. While wandering it waddles instead: see Wandering.
+
+## Wandering
+- Blub picks random spots, waddles there facing its direction of travel, pauses 1.2–4 s and turns to the player.
+- It stays on the island and walks round props (`WANDER` in `config.ts`).
+- Speed follows the mood: happy fastest, then content, hungry, dirty and bored, sleepy, and sad slowest.
+- During an action, petting, sleep or a snack round it doesn't wander; it stops and turns to the player.
 
 ## Snack catch
-- Same 64×64 canvas. Blub slides up to 12 px either way on the floe, with a steady content face whatever the mood.
-- Snacks are original 10×6 pixel art: a fish (outline and belly gray) and a shrimp (outline and cheek pink).
+- Same scene. The camera moves in and Blub stands on a fixed line, facing the player, with a steady content face whatever the mood.
+- `SNACK` distances are unchanged; one snack unit is `SNACK_UNIT` (0.059) world units, so the catch zone covers the same share of Blub's body as before.
+- Snacks are original low-poly models: a gray fish and a pink shrimp.
 - A catch plays the petted wiggle for 0.5 s.
 - Catch count and result are announced to screen readers; the timer is plain text.
-- Reduced motion: snacks fall at 0.6× speed (which makes the game easier), no snow, no wiggle.
+- Reduced motion: snacks fall at 0.6× speed (which makes the game easier), no snow, no wiggle, the camera cuts.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.
 - A locked button is dimmed (`aria-disabled`, so it keeps keyboard focus).
 
 ## Motion
-- Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: see the table above.
-- A few 1 px snowflakes fall slowly behind Blub.
+- Standing still: gentle roll with a small bob and flipper wiggle. Walking: waddle. Action: see the table above.
+- Snow falls and clouds drift slowly.
 - Tap-to-pet (click, tap, Enter or Space on the canvas): happy wiggle for 1 s.
-- Respect `prefers-reduced-motion` (every expression holds a still pose; effects appear without movement; no falling snow).
+- Respect `prefers-reduced-motion`: no wandering, hops, snow or cloud drift; every expression holds a still pose; a tap on the snow moves Blub there at once.
 
 ## Accessibility
 - Real `<button>` elements with labels; keyboard focusable. Tap-to-pet also reachable by keyboard (focusable canvas, Enter/Space).
 - Need bars expose `aria-valuenow`; warning state also announced in text.
 - Mood available as text for screen readers.
-- Min text 14px; min button height 44px; warning not color-only.
+- Min text 14px; min button size 44px; warning not color-only.
+- Keyboard focus rings on the canvas and buttons. Walking to a spot is pointer only (it has no gameplay effect).

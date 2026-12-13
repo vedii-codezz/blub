@@ -1,16 +1,16 @@
 import {
-  BackSide,
   DataTexture,
   Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
-  MeshBasicMaterial,
-  NearestFilter,
   SphereGeometry,
   SRGBColorSpace,
   type BufferGeometry,
   type Material,
 } from "three";
 import { COLORS, PENGUIN } from "../game/config";
+import { outlined, type Bin, type Paint } from "./materials";
 
 type Triple = readonly [number, number, number];
 
@@ -31,30 +31,14 @@ export function bodyColor(x: number, y: number, z: number): string {
     )
       return COLORS.white;
   }
-  if (x < -0.25 && y > 0.6) return COLORS.backLight;
+  if (inEllipse(x, y, [-0.45, 0.68, 0.3, 0.2])) return COLORS.backLight;
   return y < -0.35 ? COLORS.backDark : COLORS.back;
 }
 
-export const rgb = (hex: string) => {
+const rgba = (hex: string) => {
   const value = parseInt(hex.slice(1), 16);
   return [value >> 16, (value >> 8) & 255, value & 255, 255];
 };
-
-/** A scaled mesh with a slightly bigger inside-out hull as its outline. */
-export function outlined(
-  geometry: BufferGeometry,
-  material: Material | Material[],
-  outline: Material,
-  [x, y, z]: Triple,
-): Mesh {
-  const mesh = new Mesh(geometry, material);
-  mesh.scale.set(x, y, z);
-  const hull = new Mesh(geometry, outline);
-  const o = PENGUIN.outline;
-  hull.scale.set((x + o) / x, (y + o) / y, (z + o) / z);
-  mesh.add(hull);
-  return mesh;
-}
 
 /** Equirectangular texture matching SphereGeometry's UVs. */
 function bodyTexture(): DataTexture {
@@ -69,59 +53,60 @@ function bodyTexture(): DataTexture {
         Math.cos(theta),
         Math.sin(phi) * Math.sin(theta),
       );
-      data.set(rgb(hex), (row * width + col) * 4);
+      data.set(rgba(hex), (row * width + col) * 4);
     }
   }
   const texture = new DataTexture(data, width, height);
   texture.colorSpace = SRGBColorSpace;
-  texture.magFilter = texture.minFilter = NearestFilter;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
   texture.needsUpdate = true;
   return texture;
 }
 
-export function createPenguin() {
-  const owned: (BufferGeometry | Material | DataTexture)[] = [];
-  const own = <T extends BufferGeometry | Material | DataTexture>(item: T) => {
-    owned.push(item);
-    return item;
-  };
-  const flat = (color: string) => own(new MeshBasicMaterial({ color }));
-
-  const sphere = () =>
-    own(new SphereGeometry(1, PENGUIN.widthSegments, PENGUIN.heightSegments));
-  const bodyGeometry = sphere();
-  const points = bodyGeometry.attributes.position;
+/** Narrows the top and widens the bottom of a unit sphere (or part of one). */
+export function taper<T extends BufferGeometry>(geometry: T): T {
+  const points = geometry.attributes.position;
   for (let i = 0; i < points.count; i++) {
     const widen = 1 - PENGUIN.taper * points.getY(i);
     points.setX(i, points.getX(i) * widen);
     points.setZ(i, points.getZ(i) * widen);
   }
-  const limbGeometry = sphere();
+  geometry.computeVertexNormals();
+  return geometry;
+}
 
-  const outline = own(
-    new MeshBasicMaterial({ color: COLORS.outline, side: BackSide }),
-  );
+export function createPenguin(bin: Bin, paint: Paint) {
+  const sphere = () =>
+    bin.own(
+      new SphereGeometry(1, PENGUIN.widthSegments, PENGUIN.heightSegments),
+    );
   const part = (geometry: BufferGeometry, material: Material, radii: Triple) =>
-    outlined(geometry, material, outline, radii);
+    outlined(geometry, material, paint.ink, radii, PENGUIN.outline);
 
   const group = new Group();
+  const tilt = new Group();
   const body = new Group();
-  group.add(body);
-  const skin = own(new MeshBasicMaterial({ map: own(bodyTexture()) }));
-  body.add(part(bodyGeometry, skin, PENGUIN.radii));
+  group.add(tilt);
+  tilt.add(body);
+  const skin = paint.toon({ map: bin.own(bodyTexture()) });
+  const trunk: Mesh = part(taper(sphere()), skin, PENGUIN.radii);
+  body.add(trunk);
 
-  const flipperColor = flat(COLORS.backDark);
-  const footColor = flat(COLORS.yellow);
+  const limb = sphere();
+  const flipperColor = paint.color(COLORS.backDark);
+  const footColor = paint.color(COLORS.yellow);
   const { flipper, foot } = PENGUIN;
   const flippers = [-1, 1].map((side) => {
     const shoulder = new Group();
     const [x, y, z] = flipper.shoulder;
     shoulder.position.set(side * x, y, z);
-    const nub = part(limbGeometry, flipperColor, flipper.radii);
+    const nub = part(limb, flipperColor, flipper.radii);
     nub.position.y = -flipper.radii[1] * 0.7;
     shoulder.add(nub);
 
-    const feet = part(limbGeometry, footColor, foot.radii);
+    const feet = part(limb, footColor, foot.radii);
     const [fx, fy, fz] = foot.position;
     feet.position.set(side * fx, fy, fz);
     body.add(shoulder, feet);
@@ -135,12 +120,6 @@ export function createPenguin() {
   };
   flap(0, 0);
 
-  return {
-    group,
-    body,
-    flap,
-    dispose() {
-      for (const item of owned) item.dispose();
-    },
-  };
+  /** `trunk` is where the face decal goes: it shares the body's shape. */
+  return { group, tilt, body, trunk, flap };
 }

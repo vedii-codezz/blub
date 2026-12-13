@@ -1,4 +1,4 @@
-import { RENDER_SIZE, SNACK } from "../game/config";
+import { SNACK } from "../game/config";
 import {
   isOver,
   startRound,
@@ -9,6 +9,10 @@ import {
 
 interface Options {
   button: HTMLButtonElement;
+  /** The text under the button's icon. */
+  label: HTMLElement;
+  /** A pointer position as a snack-rules x. */
+  toX: (clientX: number, clientY: number) => number;
   canvas: HTMLCanvasElement;
   /** Live region: catch count and result. */
   status: HTMLElement;
@@ -23,7 +27,13 @@ interface Options {
 
 /** Controls and timing for one round of snack catch. */
 export function createSnackGame(options: Options) {
-  const { button, canvas, status, timer } = options;
+  const { button, label, canvas, status, timer } = options;
+  const name = (text: string, spoken: string) => {
+    label.textContent = text;
+    button.ariaLabel = spoken;
+    button.title = spoken;
+  };
+  name("Snack", "Snack catch");
   let round: Round | null = null;
   let pending = 0;
   const input: SnackInput = { dir: 0, target: null };
@@ -34,7 +44,7 @@ export function createSnackGame(options: Options) {
     const { caught } = round;
     round = null;
     canvas.classList.remove("playing");
-    button.textContent = "Snack catch";
+    name("Snack", "Snack catch");
     timer.textContent = "";
     status.textContent = `Round over: you caught ${caught} ${caught === 1 ? "snack" : "snacks"}.`;
     options.onEnd(caught);
@@ -48,7 +58,7 @@ export function createSnackGame(options: Options) {
     input.dir = 0;
     input.target = null;
     canvas.classList.add("playing");
-    button.textContent = "Quit";
+    name("Quit", "Quit snack catch");
     status.textContent = "Snacks: 0";
     canvas.focus();
     options.onStart();
@@ -58,8 +68,7 @@ export function createSnackGame(options: Options) {
     if (event.type === "pointerdown") steering = round !== null;
     if (!round || (event.type === "pointermove" && !event.buttons)) return;
     if (event.type === "pointerdown") canvas.setPointerCapture(event.pointerId);
-    const box = canvas.getBoundingClientRect();
-    input.target = ((event.clientX - box.left) / box.width - 0.5) * RENDER_SIZE;
+    input.target = options.toX(event.clientX, event.clientY);
   };
 
   const arrows: Record<string, -1 | 1> = { ArrowLeft: -1, ArrowRight: 1 };

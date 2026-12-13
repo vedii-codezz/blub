@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## Project
-Blub: browser virtual pet. Original chubby pixel-art penguin character (look: `docs/DESIGN.md`). Pixelated 3D look via Three.js. See [README](README.md) and `docs/`.
+Blub: browser virtual pet. Original chubby penguin character (look: `docs/DESIGN.md`). Smooth low-poly 3D via Three.js. See [README](README.md) and `docs/`.
 
 ## Source of truth
 - Features/scope: `docs/SPEC.md`. Don't build out-of-scope items.
