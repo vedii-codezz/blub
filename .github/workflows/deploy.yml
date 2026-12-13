@@ -26,6 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          VITE_BASE: /blub/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

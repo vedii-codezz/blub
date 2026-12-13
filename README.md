@@ -91,19 +91,23 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173/blub/.
+Then open http://localhost:5173/.
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Type-check and build into `dist/` |
-| `npm run preview` | Serve the build at http://localhost:4173/blub/ |
+| `npm run preview` | Serve the build at http://localhost:4173/ |
 | `npm test` | Run the tests (Vitest) |
 | `npm run lint` | ESLint and Prettier check |
 
 Add `?debug=1` to the address for need sliders and a time speed-up. It changes your real save.
 
-**Deploying:** a push to `main` runs lint, tests and the build, then publishes to GitHub Pages. The repository needs **Settings > Pages > Source: GitHub Actions**. If you rename the repository, change `base` in `vite.config.ts`.
+**Deploying:** a push to `main` runs lint, tests and the build, then publishes to GitHub Pages. The repository needs **Settings > Pages > Source: GitHub Actions**. The workflow builds with `VITE_BASE=/blub/`; if you rename the repository, change it there.
+
+### Deploy to Vercel
+
+Import the repository into Vercel. It should detect Vite: check that the build command is `npm run build` and the output directory is `dist`. Leave `VITE_BASE` unset so the site is served at `/`.
 
 ## 🧰 Tech stack
 
@@ -115,7 +119,7 @@ Add `?debug=1` to the address for need sliders and a time speed-up. It changes y
 | Build | Vite |
 | Tests | Vitest |
 | Saving | Browser `localStorage` |
-| Hosting | GitHub Pages |
+| Hosting | GitHub Pages or Vercel |
 
 ## 📁 Project structure
 
