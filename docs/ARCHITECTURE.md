@@ -16,8 +16,9 @@ Static, client-only web app. No backend. All state lives in the browser; later o
 - Penguin: group (position, heading) → tilt (lie down, waddle) → body (squash, turn). Poses come from `pose.ts`, data in `config.ts`.
 - Face: a canvas-drawn decal on a sphere patch that is a child of the body mesh. Particles are camera-facing sprites.
 - Wandering (`wander.ts`) is pure: time and random are passed in. Island size and props come from `config.ts`, shared with the world builder.
-- The camera fits a width and height around a target; it eases to a closer view for snack catch.
-- Input: a raycast decides whether a tap hit Blub (pet), the snow (walk there) or nothing. Snack pointer positions are projected onto the snack line.
+- `camera.ts` is pure: it picks the view from Blub's position, the aspect ratio and the share of the screen the action bar covers, and eases to a head-on view for snack catch.
+- The island is domed; `groundHeight` places Blub and the props on it.
+- Input: a raycast decides whether a tap hit Blub (pet), the floor mesh (walk there) or nothing. Snack pointer positions are projected onto the snack line.
 - Rendering stops while the tab is hidden.
 - Everything created is registered in one bin and disposed together.
 
@@ -64,7 +65,8 @@ virtual-pet/
 │  │  ├─ snack.ts      snack-catch rules (time and random passed in)
 │  │  └─ *.test.ts
 │  ├─ render/
-│  │  ├─ scene.ts      camera, lights, per-frame update, picking
+│  │  ├─ scene.ts      lights, per-frame update, picking
+│  │  ├─ camera.ts     where the camera sits (pure)
 │  │  ├─ world.ts      sky, island, water, props, clouds, snow
 │  │  ├─ materials.ts  toon paint, outlines, disposal bin
 │  │  ├─ penguin.ts    penguin meshes and body texture

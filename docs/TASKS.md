@@ -99,6 +99,7 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 ## M9 – Blub world
 - [x] Smooth low-poly Blub with a face decal; pixel pass removed (optional `PIXELATE` flag)
 - [x] Full-window responsive scene, camera for desktop and phone
+- [x] Low third-person follow camera on a domed island (replaced the top-down view), with tests
 - [x] Island, props, clouds, water ring, instanced snow
 - [x] Wandering, tap-to-walk, mood-based movement, with tests
 - [x] Stats panel and round action bar

@@ -9,6 +9,7 @@ import {
   Group,
   IcosahedronGeometry,
   InstancedMesh,
+  LatheGeometry,
   LinearFilter,
   Matrix4,
   Mesh,
@@ -17,8 +18,10 @@ import {
   SphereGeometry,
   SRGBColorSpace,
   TorusGeometry,
+  Vector2,
 } from "three";
 import {
+  CAMERA,
   CLOUDS,
   COLORS,
   ISLAND,
@@ -30,6 +33,7 @@ import {
   type PropKind,
 } from "../game/config";
 import { outlined, type Bin, type Paint } from "./materials";
+import { groundHeight } from "./wander";
 
 /** A smooth vertical gradient, stretched over the viewport. */
 export function createSky(bin: Bin) {
@@ -46,32 +50,51 @@ export function createSky(bin: Bin) {
   return texture;
 }
 
+/** `group` holds everything; `floor` is the snow that taps land on. */
 export function createWorld(bin: Bin, paint: Paint) {
   const world = new Group();
-  const { radius, depth, segments } = ISLAND;
+  const { radius, drop, depth, segments } = ISLAND;
 
   const ice = paint.color(COLORS.ice);
   const snow = paint.color(COLORS.snow);
-  const slab = bin.own(new CylinderGeometry(1, 0.86, 1, segments));
-  // CylinderGeometry groups: side, top, bottom.
-  const island = outlined(
-    slab,
-    [ice, snow, ice],
+  // Lathe profiles run from the bottom up, so their normals face outwards.
+  const lathe = (points: [number, number][]) =>
+    bin.own(
+      new LatheGeometry(
+        points.map(([r, y]) => new Vector2(r, y)),
+        segments,
+      ),
+    );
+  const floor = outlined(
+    lathe(
+      Array.from({ length: 25 }, (_, i) => {
+        const r = radius * (1 - i / 24);
+        return [r, groundHeight(r, 0)];
+      }),
+    ),
+    snow,
     paint.ink,
-    [radius, depth, radius],
+    [1, 1, 1],
     PROP_OUTLINE,
   );
-  island.position.y = -depth / 2;
-  island.castShadow = false;
-  island.receiveShadow = true;
+  floor.castShadow = false;
+  floor.receiveShadow = true;
+  const side = new Mesh(
+    lathe([
+      [0, -drop - depth],
+      [radius * 0.82, -drop - depth],
+      [radius, -drop],
+    ]),
+    ice,
+  );
   const lip = new Mesh(
-    bin.own(new TorusGeometry(radius, 0.16, 10, segments * 2)),
+    bin.own(new TorusGeometry(radius, 0.14, 10, segments * 2)),
     snow,
   );
   lip.rotation.x = Math.PI / 2;
-  lip.position.y = -0.08;
+  lip.position.y = -drop - 0.06;
   lip.receiveShadow = true;
-  world.add(island, lip);
+  world.add(floor, side, lip);
 
   for (const { inner, outer, opacity } of WATER) {
     const water = new Mesh(
@@ -86,7 +109,7 @@ export function createWorld(bin: Bin, paint: Paint) {
       ),
     );
     water.rotation.x = -Math.PI / 2;
-    water.position.y = -depth * 0.8;
+    water.position.y = -drop - depth * 0.8;
     world.add(water);
   }
 
@@ -150,7 +173,8 @@ export function createWorld(bin: Bin, paint: Paint) {
   };
   for (const { kind, x, z, radius: r } of PROPS) {
     const prop = new Group();
-    prop.position.set(x, 0, z);
+    // Sunk a little, so nothing floats on the slope.
+    prop.position.set(x, groundHeight(x, z) - 0.08, z);
     for (const [geometry, material, scale, position] of build[kind](r)) {
       // Flat doors and tiny features would look blobby with an outline.
       const mesh = outlined(
@@ -179,7 +203,7 @@ export function createWorld(bin: Bin, paint: Paint) {
     }
     world.add(prop);
   }
-  return world;
+  return { group: world, floor };
 }
 
 /** Soft puffs drifting behind the island. */
@@ -193,14 +217,19 @@ export function createClouds(bin: Bin) {
       depthWrite: false,
     }),
   );
+  // Degrees round from the camera (180 is straight behind Blub), distance,
+  // height and size.
   const clouds = [
-    [-6.5, 1.5, -6, 1],
-    [6, 2.5, -8, 1.3],
-    [0.5, 3.5, -13, 1.6],
-    [-9, -1, -1, 0.8],
-    [8.5, -0.5, 1, 0.9],
-    [-3, 6, -14, 1.2],
-  ].map(([x, y, z, size]) => {
+    [150, 16, 1.5, 1.3],
+    [197, 20, 4.5, 1.6],
+    [232, 17, 1, 1.2],
+    [120, 14, 3.5, 1],
+    [175, 26, 8, 2],
+    [265, 15, 2.5, 0.9],
+  ].map(([degrees, distance, y, size]) => {
+    const angle = CAMERA.yaw + (degrees * Math.PI) / 180;
+    const x = Math.sin(angle) * distance;
+    const z = Math.cos(angle) * distance;
     const cloud = new Group();
     for (const [dx, dy, r] of [
       [-0.9, 0, 0.6],
@@ -229,8 +258,14 @@ export function createClouds(bin: Bin) {
   };
 }
 
+/** A repeatable 0–1 value per flake, without the rows a fixed step leaves. */
+const scatter = (i: number, salt: number) => {
+  const v = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
 export function createSnow(bin: Bin) {
-  const flake = bin.own(new IcosahedronGeometry(SNOW.size, 0));
+  const flake = bin.own(new IcosahedronGeometry(SNOW.size, 1));
   const material = bin.own(new MeshBasicMaterial({ color: COLORS.snow }));
   const mesh = bin.own(new InstancedMesh(flake, material, SNOW.count));
   mesh.frustumCulled = false;
@@ -238,13 +273,16 @@ export function createSnow(bin: Bin) {
   return {
     mesh,
     update(timeMs: number) {
-      const { count, width, height, depth, fallMs } = SNOW;
+      const { count, width, height, depth, back, fallMs } = SNOW;
+      const awayX = -Math.sin(CAMERA.yaw) * back;
+      const awayZ = -Math.cos(CAMERA.yaw) * back;
       for (let i = 0; i < count; i++) {
-        // Irrational steps scatter the flakes without random state.
-        const x = (((i * 0.618) % 1) - 0.5) * width;
-        const z = (((i * 0.755) % 1) - 0.5) * depth;
-        const fallen = (timeMs / fallMs + i * 0.414) % 1;
-        matrix.makeTranslation(x, (1 - fallen) * height - 0.5, z);
+        const fallen = (timeMs / fallMs + scatter(i, 3)) % 1;
+        matrix.makeTranslation(
+          awayX + (scatter(i, 1) - 0.5) * width,
+          (1 - fallen) * height - 0.5,
+          awayZ + (scatter(i, 2) - 0.5) * depth,
+        );
         mesh.setMatrixAt(i, matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;

@@ -15,12 +15,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/blub.png" width="720" alt="Blub the penguin on a snowy island with pine trees, a snowman and an igloo, a stats panel and five round action buttons">
+  <img src="docs/media/blub.png" width="720" alt="Blub the penguin seen from the front and side on a snowy hill, with pine trees, a snowman and an igloo behind, a stats panel and five round action buttons">
 </p>
 
-| Fast asleep | Snack catch |
-| :---: | :---: |
-| <img src="docs/media/sleeping.png" width="300" alt="Blub lying on its side asleep on the island, with floating z letters"> | <img src="docs/media/snack-catch.png" width="300" alt="A fish and a shrimp falling toward Blub"> |
+| On a phone | Fast asleep | Snack catch |
+| :---: | :---: | :---: |
+| <img src="docs/media/phone.png" width="230" alt="Blub filling much of a phone screen, above the action buttons"> | <img src="docs/media/sleeping.png" width="230" alt="Blub lying on its side asleep, with floating z letters"> | <img src="docs/media/snack-catch.png" width="230" alt="A fish and a shrimp falling toward Blub"> |
 
 ## Contents
 
@@ -36,7 +36,7 @@
 ## ✨ Features
 
 - **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain slowly in real time, and Blub's face and pose show how things are going. Blub never dies.
-- **A little world.** Blub waddles around a snowy island; tap the snow to call it over.
+- **A little world.** Blub waddles around a snowy island while the camera follows; tap the snow to call it over.
 - **Four actions.** Feed, Play, Clean and Sleep.
 - **Tap to pet.** A little extra fun and a happy wiggle.
 - **Snack catch.** A 30-second mini-game with falling fish and shrimp.

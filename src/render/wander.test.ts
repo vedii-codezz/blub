@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROPS, WANDER } from "../game/config";
+import { CAMERA, PROPS, WANDER } from "../game/config";
 import {
   createWalker,
   isFree,
@@ -53,8 +53,17 @@ describe("walking", () => {
   });
 
   it("reaches a tapped spot, going round props on the way", () => {
-    const behindSnowman = { x: -3, z: -0.4 };
-    let walker = sendTo(createWalker([-1.6, 1.6]), behindSnowman);
+    // Straight through the snowman, from one side of it to the other.
+    const snowman = PROPS.find((p) => p.kind === "snowman")!;
+    const around = (by: number) => {
+      const angle = Math.atan2(snowman.z, snowman.x) + by;
+      return nearestFree({
+        x: 2.4 * Math.cos(angle),
+        z: 2.4 * Math.sin(angle),
+      });
+    };
+    const from = around(-0.6);
+    let walker = sendTo(createWalker([from.x, from.z]), around(0.6));
     const goal = walker.target!;
     expect(isFree(walker)).toBe(true);
     for (let i = 0; i < 300 && walker.target; i++) {
@@ -62,6 +71,14 @@ describe("walking", () => {
       expect(isFree(walker)).toBe(true);
     }
     expect(Math.hypot(walker.x - goal.x, walker.z - goal.z)).toBeLessThan(0.1);
+  });
+
+  it("keeps every prop behind or beside Blub", () => {
+    for (const prop of PROPS) {
+      const toward =
+        prop.x * Math.sin(CAMERA.yaw) + prop.z * Math.cos(CAMERA.yaw);
+      expect(toward).toBeLessThan(0.7);
+    }
   });
 
   it("faces where it is going", () => {

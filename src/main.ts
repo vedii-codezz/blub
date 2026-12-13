@@ -104,7 +104,11 @@ const buttons = createButtons(element("actions"), (id) => {
   persist();
 });
 const stage = element<HTMLCanvasElement>("stage");
-const scene = createScene(stage, reducedMotion);
+const scene = createScene(
+  stage,
+  document.querySelector<HTMLElement>("#hud footer")!,
+  reducedMotion,
+);
 const snackGame = createSnackGame({
   button: buttons.snack.button,
   label: buttons.snack.under,

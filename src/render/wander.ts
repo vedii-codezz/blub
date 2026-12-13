@@ -17,6 +17,10 @@ export interface Walker extends Point {
 
 export const walkRadius = ISLAND.radius - WANDER.margin;
 
+/** Height of the domed snow at a spot. */
+export const groundHeight = (x: number, z: number) =>
+  -ISLAND.drop * ((x * x + z * z) / ISLAND.radius ** 2);
+
 export const createWalker = (
   [x, z]: readonly [number, number] = WANDER.start,
 ): Walker => ({

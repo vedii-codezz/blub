@@ -56,17 +56,24 @@
 - Sizes: title 24px, label 16px, small text **14px minimum**. Nothing smaller.
 
 ## Layout
-- The canvas fills the window (device pixel ratio capped at 2). Perspective camera at a gentle top-down 3/4 angle; it looks further down on tall screens.
+- The canvas fills the window (device pixel ratio capped at 2). The camera is described under Camera.
 - **Top left:** title, welcome-back line, debug panel.
 - **Top right:** one translucent rounded stats panel with four rows: icon, mini bar, percent, "!" when low.
 - **Bottom:** five round icon buttons in one row (Feed, Play, Clean, Sleep, Snack catch), each with the matching need's percentage under it (hunger, fun, cleanliness, energy). The fifth reads "Snack", or "Quit" during a round.
 - Buttons are 48–72px across, so they fit one row down to 320px wide.
 - Tapping Blub pets it; tapping the snow sends Blub there.
 
+## Camera
+- Low third-person view, near eye level: 12° above the horizon and 30° round to one side, so Blub is seen from the front and side with sky and clouds behind.
+- Blub fills about 40% of the screen height on a phone and 30% on desktop, at the island centre. Tall screens use a wider lens and another distance, not another angle.
+- The camera trails Blub softly. On wide screens it follows only part of the way, within limits; on phones it keeps Blub centred, because Blub nearly fills the width.
+- Walking towards the camera, Blub comes closer and bigger, up to a limit.
+- Blub's feet always stay above the action bar. Numbers are `CAMERA` in `config.ts`.
+
 ## World
-- A round snowy island floating in the sky, ice sides, a faint double water ring below.
-- Props: three pines, an igloo, a snowman and two ice blocks, listed once in `config.ts` (`PROPS`) for both drawing and walking.
-- Soft clouds that drift, and gentle instanced snow.
+- A snowy island floating in the sky, gently domed so its far edge makes a curved horizon, with ice sides and a faint double water ring below.
+- Props: three pines, an igloo, a snowman and two ice blocks, all at the back and sides (`PROPS` in `config.ts`, used for both drawing and walking).
+- Soft clouds that drift, and gentle instanced snow behind Blub.
 - One hemisphere light and one sun with soft shadows. No post-processing.
 
 ## Key screens
@@ -75,20 +82,20 @@
 | Home | Blub on the island + stats panel + action bar |
 | Settings modal | Not built. Reset pet; later: rename, GitHub sync |
 | Sleep state | Blub lies down facing the player with "z" particles, the Sleep button shows a sun ("Wake"); auto-wakes at full Energy, but not before 30 s |
-| Snack catch | Same scene, camera moved in; Blub slides along a line and snacks fall from above |
+| Snack catch | Same scene, camera swung round to face Blub head-on; Blub slides along a line and snacks fall from above |
 
 ## Wireframe
 ```
 +--------------------------------------+
 | Blub                  [ fish ### 80%]|
-|                       [ star ##  60%]|
-|        clouds         [ drop ### 90%]|
-|     A    A      .--.  [ batt ##  70%]|
-|    AAA  AAA    (igloo)         A     |
-|   o      .-###-.              AAA    |
-|   8     (  o o  )                    |
-|      []  '-___-'            []       |
-|       (island, water ring)           |
+|            clouds     [ star ##  60%]|
+|   clouds              [ drop ### 90%]|
+|                       [ batt ##  70%]|
+|      A       .-###-.     A  A        |
+| 8   AAA     (   o o )   AAAAAA       |
+|      |  (igl '-___-' )   |  |        |
+|   .--------- horizon ----------.     |
+| [] '                            ' [] |
 |   (Feed) (Play) (Clean) (Sleep) (Snack)
 |    80%    60%    90%     70%         |
 +--------------------------------------+
@@ -100,7 +107,7 @@
 | Stats panel | Translucent white, rounded 14px. Per need: pixel-style icon, 72×8px bar in its colour, percent. Below 30 (`LOW_BELOW`): icon, percent and bar fill turn `#E5484D`, a bold "!" appears, and "low" is added to the value read to screen readers |
 | Action button | Round `#FFD166` disc, 3px ink border, hard 4px drop shadow, pixel-style icon; pressed = shadow removed; locked = half opacity (`aria-disabled`). Label and need value are its accessible name |
 | Face decal | Vector drawing per mood and action (see Expressions and poses), including a short "petted" reaction |
-| Island | 48-sided disc with a rounded snow lip, ice sides and outline |
+| Island | 64-sided snow dome with a rounded lip, ice sides and outline |
 | Battery icon | Energy row icon, four cells that empty with the value |
 | Favicon | 16×16 pixel penguin, inline SVG in `index.html`. Original art made for this project |
 | Feedback FX | Clean: soap bubbles. Feed: crumbs. Play: sparkles. Planned: food drop and toy |
@@ -131,7 +138,7 @@
 - During an action, petting, sleep or a snack round it doesn't wander; it stops and turns to the player.
 
 ## Snack catch
-- Same scene. The camera moves in and Blub stands on a fixed line, facing the player, with a steady content face whatever the mood.
+- Same scene. The camera swings head-on and Blub stands on a fixed line, facing it, with a steady content face whatever the mood.
 - `SNACK` distances are unchanged; one snack unit is `SNACK_UNIT` (0.059) world units, so the catch zone covers the same share of Blub's body as before.
 - Snacks are original low-poly models: a gray fish and a pink shrimp.
 - A catch plays the petted wiggle for 0.5 s.

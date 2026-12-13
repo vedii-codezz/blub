@@ -175,17 +175,42 @@ export const PIXELATE = false;
 export const PIXELATE_RATIO = 0.5;
 export const MAX_PIXEL_RATIO = 2;
 
-/** `halfWidth` and `halfHeight` are what must stay in view around `target`. */
+/**
+ * A low third-person camera, to one side of Blub. Each lens gives the field of
+ * view, the share of the screen height Blub fills at the island centre, and how
+ * far Blub may come towards the camera before it backs away.
+ */
 export const CAMERA = {
-  fov: 35,
-  /** Radians above the horizon. */
-  pitch: 0.5,
-  portraitPitch: 0.72,
-  island: { target: [0, 0.3, 0], halfWidth: 4.4, halfHeight: 3.9 },
-  snack: { target: [0, 1.5, 1], halfWidth: 1.9, halfHeight: 2.8 },
+  /** Radians above the horizon, and round from the front. */
+  pitch: (12 * Math.PI) / 180,
+  yaw: (30 * Math.PI) / 180,
+  landscape: { fov: 35, share: 0.29, closer: 2 },
+  portrait: { fov: 45, share: 0.34, closer: 0.7 },
+  /** Feet to crown, in world units. */
+  blubHeight: 2.1,
+  /** How far the toes reach towards the camera from Blub's middle. */
+  footReach: 0.8,
+  /** How much of Blub's offset the camera follows, and its limits. */
+  follow: {
+    amount: 0.6,
+    side: 2.2,
+    depth: 1.2,
+    easeMs: 900,
+    /** Room kept either side of Blub's middle. */
+    blubHalfWidth: 1.25,
+  },
+  /** Space between Blub's feet and the action bar, as a share of the height. */
+  barGap: 0.04,
+  /** However tall the bar, the feet are placed no higher than this share. */
+  maxFeet: 0.4,
+  /** Nearest and farthest distances drawn. */
+  near: 0.1,
+  far: 100,
+  /** What snack catch must keep in view. */
+  snack: { halfWidth: 1.9, height: 3.4 },
   /** Time constant of the move between the two views. */
   easeMs: 250,
-} as const;
+};
 
 export const LIGHT = {
   hemisphere: 1.75,
@@ -209,31 +234,41 @@ export const WATER = [
   { inner: 0.8, outer: 1.5, opacity: 0.35 },
 ];
 
-export const ISLAND = { radius: 4.2, depth: 0.8, segments: 48 };
+/** A gently domed island: the rim is `drop` below the middle. */
+export const ISLAND = { radius: 5.2, drop: 0.9, depth: 0.9, segments: 64 };
+
+/** A spot `degrees` round from the camera: 180 is the back, 90 and 270 sides. */
+const around = (degrees: number, distance: number) => {
+  const angle = CAMERA.yaw + (degrees * Math.PI) / 180;
+  return { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance };
+};
 
 export type PropKind = "pine" | "snowman" | "igloo" | "ice";
-/** Drawn by the world and walked around by Blub. `radius` is the footprint. */
+/**
+ * Drawn by the world and walked around by Blub. `radius` is the footprint. All
+ * at the back and sides, so nothing stands between Blub and the camera.
+ */
 export const PROPS: readonly {
   kind: PropKind;
   x: number;
   z: number;
   radius: number;
 }[] = [
-  { kind: "pine", x: -2.9, z: -1.9, radius: 0.55 },
-  { kind: "pine", x: -1.5, z: -3.1, radius: 0.45 },
-  { kind: "pine", x: 3.3, z: -0.9, radius: 0.45 },
-  { kind: "igloo", x: 1.3, z: -2.6, radius: 1 },
-  { kind: "snowman", x: -3.1, z: 1, radius: 0.45 },
-  { kind: "ice", x: 3, z: 1.8, radius: 0.45 },
-  { kind: "ice", x: -2, z: 2.8, radius: 0.35 },
+  { kind: "pine", ...around(158, 4.4), radius: 0.55 },
+  { kind: "pine", ...around(137, 4.2), radius: 0.45 },
+  { kind: "pine", ...around(232, 4.5), radius: 0.45 },
+  { kind: "igloo", ...around(200, 4), radius: 1 },
+  { kind: "snowman", ...around(262, 3.9), radius: 0.45 },
+  { kind: "ice", ...around(96, 4), radius: 0.45 },
+  { kind: "ice", ...around(278, 4.3), radius: 0.35 },
 ];
 
 export const WANDER = {
-  start: [0, 1] as const,
+  start: [0, 0] as const,
   /** Where Blub stands for snack catch. */
   snackZ: 1,
   /** Kept between Blub's centre and the island's edge. */
-  margin: 0.85,
+  margin: 1.8,
   /** Blub's footprint against props. */
   body: 0.75,
   /** World units per second at speed 1, and radians per second turning. */
@@ -263,12 +298,14 @@ export const WANDER = {
   hop: { everyMs: 5000, ms: 500, height: 0.5 },
 };
 
+/** The box is centred `back` from the middle, away from the camera. */
 export const SNOW = {
-  count: 140,
-  width: 14,
+  count: 110,
+  width: 16,
   height: 8,
-  depth: 10,
-  size: 0.035,
+  depth: 9,
+  back: 3,
+  size: 0.03,
   fallMs: 9000,
 };
 

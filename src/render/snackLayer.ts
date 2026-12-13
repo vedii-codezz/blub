@@ -16,6 +16,7 @@ import {
 } from "../game/config";
 import type { Snack } from "../game/snack";
 import { outlined, type Bin, type Paint } from "./materials";
+import { groundHeight } from "./wander";
 
 /** Fish and shrimp, each about 10 × 6 snack units. */
 export function createSnackLayer(bin: Bin, paint: Paint) {
@@ -99,4 +100,5 @@ export function createSnackLayer(bin: Bin, paint: Paint) {
 }
 
 /** World height of a snack-rules y. */
-export const snackHeight = (y: number) => PENGUIN.standHeight + y * SNACK_UNIT;
+export const snackHeight = (y: number) =>
+  groundHeight(0, WANDER.snackZ) + PENGUIN.standHeight + y * SNACK_UNIT;

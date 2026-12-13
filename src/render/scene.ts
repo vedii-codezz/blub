@@ -26,6 +26,7 @@ import {
 } from "../game/config";
 import type { Mood } from "../game/mood";
 import type { Snack } from "../game/snack";
+import { followFocus, followView, snackView } from "./camera";
 import type { ExpressionName } from "./expressions";
 import { createFace } from "./face";
 import { createBin, createPaint } from "./materials";
@@ -34,6 +35,7 @@ import { poseAt } from "./pose";
 import { createSnackLayer } from "./snackLayer";
 import {
   createWalker,
+  groundHeight,
   hopHeight,
   sendTo,
   stepWalker,
@@ -52,7 +54,12 @@ export interface Frame {
   round: { x: number; snacks: readonly Snack[] } | null;
 }
 
-export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
+export function createScene(
+  canvas: HTMLCanvasElement,
+  /** The bottom controls, which the camera keeps Blub above. */
+  bar: HTMLElement,
+  reducedMotion: boolean,
+) {
   const bin = createBin();
   const paint = createPaint(bin);
   const renderer = bin.own(new WebGLRenderer({ canvas, antialias: !PIXELATE }));
@@ -62,7 +69,12 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
 
   const scene = new Scene();
   scene.background = createSky(bin);
-  const camera = new PerspectiveCamera(CAMERA.fov, 1, 0.1, 100);
+  const camera = new PerspectiveCamera(
+    CAMERA.landscape.fov,
+    1,
+    CAMERA.near,
+    CAMERA.far,
+  );
 
   const sun = bin.own(new DirectionalLight(COLORS.white, LIGHT.sun));
   sun.position.set(...LIGHT.sunPosition);
@@ -89,7 +101,13 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
   penguin.trunk.add(face.decal);
   const snacks = createSnackLayer(bin, paint);
   const snow = reducedMotion ? null : createSnow(bin);
-  scene.add(world, clouds.group, penguin.group, face.particles, snacks.group);
+  scene.add(
+    world.group,
+    clouds.group,
+    penguin.group,
+    face.particles,
+    snacks.group,
+  );
   if (snow) scene.add(snow.mesh);
 
   let walker: Walker = createWalker();
@@ -101,31 +119,29 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
   /** Waddle phase while walking. */
   let stride = 0;
 
-  const target = new Vector3();
+  /** Share of the height the action bar covers. */
+  let covered = 0;
+  let focus: Point | null = null;
   const aim = () => {
-    const { island, snack, pitch, fov } = CAMERA;
-    const mix = (a: number, b: number) => a + (b - a) * zoom;
-    target.set(
-      mix(island.target[0], snack.target[0]),
-      mix(island.target[1], snack.target[1]),
-      mix(island.target[2], snack.target[2]),
-    );
-    // Looks further down on tall screens, so the island fills more of them.
-    const tilt = camera.aspect < 1 ? CAMERA.portraitPitch : pitch;
-    // Far enough for both the width and the height to fit.
-    const tan = Math.tan((fov * Math.PI) / 360);
-    const distance = Math.max(
-      mix(island.halfHeight, snack.halfHeight) / tan,
-      mix(island.halfWidth, snack.halfWidth) / (tan * camera.aspect),
-    );
-    camera.position
-      .set(0, Math.sin(tilt), Math.cos(tilt))
-      .multiplyScalar(distance)
-      .add(target);
-    camera.lookAt(target);
+    const view = followView(focus ?? walker, camera.aspect, covered);
+    if (zoom > 0) {
+      const snack = snackView(camera.aspect, covered);
+      view.position.lerp(snack.position, zoom);
+      view.target.lerp(snack.target, zoom);
+    }
+    camera.position.copy(view.position);
+    camera.lookAt(view.target);
+    if (camera.fov !== view.fov) {
+      camera.fov = view.fov;
+      camera.updateProjectionMatrix();
+    }
     camera.updateMatrixWorld();
   };
 
+  const measureBar = () => {
+    const { clientHeight } = canvas;
+    if (clientHeight) covered = (clientHeight - bar.offsetTop) / clientHeight;
+  };
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
@@ -135,10 +151,15 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
+    measureBar();
+    focus = null;
     aim();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  // The bar grows when the snack count and timer appear.
+  const barObserver = new ResizeObserver(measureBar);
+  barObserver.observe(bar);
   resize();
   // Moving to a screen with another pixel density doesn't resize the canvas.
   addEventListener("resize", resize);
@@ -154,7 +175,6 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     raycaster.setFromCamera(pointer, camera);
     return raycaster;
   };
-  const ground = new Plane(new Vector3(0, 1, 0), 0);
   const snackPlane = new Plane(new Vector3(0, 0, 1), -WANDER.snackZ);
   const hit = new Vector3();
 
@@ -163,11 +183,8 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     pick(clientX: number, clientY: number): "blub" | Point | null {
       const ray = cast(clientX, clientY);
       if (ray.intersectObject(penguin.group).length) return "blub";
-      if (ray.intersectObjects(world.children).length === 0) return null;
-      if (!ray.ray.intersectPlane(ground, hit)) return null;
-      return Math.hypot(hit.x, hit.z) <= ISLAND.radius
-        ? { x: hit.x, z: hit.z }
-        : null;
+      const [floor] = ray.intersectObject(world.floor, false);
+      return floor ? { x: floor.point.x, z: floor.point.z } : null;
     },
     walkTo(point: Point) {
       walker = sendTo(walker, point);
@@ -193,10 +210,7 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
       const eased = reducedMotion
         ? goal
         : zoom + (goal - zoom) * (1 - Math.exp(-frameMs / CAMERA.easeMs));
-      if (eased !== zoom) {
-        zoom = Math.abs(goal - eased) < 0.001 ? goal : eased;
-        aim();
-      }
+      zoom = Math.abs(goal - eased) < 0.001 ? goal : eased;
 
       // Blub only wanders when nothing else is going on.
       const free = !round && expression === mood && mood !== "sleeping";
@@ -245,7 +259,11 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
       const height = lying
         ? PENGUIN.radii[0] * sx + PENGUIN.outline
         : PENGUIN.standHeight + lift;
-      penguin.group.position.set(walker.x + shake, height, walker.z);
+      penguin.group.position.set(
+        walker.x + shake,
+        groundHeight(walker.x, walker.z) + height,
+        walker.z,
+      );
       penguin.group.rotation.y = walker.heading;
       penguin.tilt.rotation.z = roll;
       penguin.body.position.y = lying ? 0 : (sy - 1) * PENGUIN.standHeight;
@@ -253,6 +271,14 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
       penguin.body.rotation.y = turn;
       penguin.flap(left, right);
 
+      // Reduced motion cuts to Blub instead of gliding after it.
+      focus = followFocus(
+        reducedMotion ? null : focus,
+        walker,
+        camera.aspect,
+        frameMs,
+      );
+      aim();
       face.particles.position.copy(penguin.group.position);
       face.particles.quaternion.copy(camera.quaternion);
       face.update(t);
@@ -263,6 +289,7 @@ export function createScene(canvas: HTMLCanvasElement, reducedMotion: boolean) {
     },
     dispose() {
       observer.disconnect();
+      barObserver.disconnect();
       removeEventListener("resize", resize);
       bin.dispose();
     },
