@@ -11,8 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vedii-codezz.github.io/blub/"><b>▶ Play now</b></a><br>
-  <sub>The link goes live once GitHub Pages has published its first build.</sub>
+  <a href="https://vedii-codezz.github.io/blub/"><b>▶ Play now</b></a>
 </p>
 
 <p align="center">
