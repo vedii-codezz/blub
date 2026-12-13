@@ -119,12 +119,12 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 ## Components
 | Component | Style |
 |---|---|
-| Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 30 (`LOW_BELOW`): a bold `#E5484D` "!" above the right end of the bar, and "low" in the value read to screen readers. Planned: fill turns `#E5484D` below 20 |
+| Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 30 (`LOW_BELOW`): a bold `#E5484D` "!" above the right end of the bar, and "low" in the value read to screen readers. Planned: fill turns `#E5484D` at the same threshold |
 | Action button | Rounded 8px, 2px border, `#FFD166` fill, hard 3px drop shadow, min height 44px; pressed = shadow removed |
 | Modal | White panel, 2px border, dimmed backdrop |
 | Face sprite | Pixel-art sprite per mood and action (see Expressions and poses), including a short "petted" reaction |
 | Ice floe | Small flat 9-sided floe with snow top, ice side and black outline, under Blub |
-| Battery icon | Pixel battery beside the Energy label, four cells. Below 20 the whole icon is `#E5484D` with at most one cell |
+| Battery icon | Pixel battery beside the Energy label, four cells. Below 30 (`LOW_BELOW`, same as the "!") the whole icon is `#E5484D` |
 | Ground shadow | Soft dark ellipse under Blub; shrinks slightly when Blub squashes/jumps, stays when idle |
 | Feedback FX | Feed: food item drops onto Blub. Clean: soap bubbles. Play: toy appears and bounces. Sprites in the same pixel grid |
 

@@ -63,8 +63,6 @@ export const PENGUIN = {
 export const SAD_BELOW = 20;
 export const LOW_BELOW = 30;
 export const HAPPY_AT = 70;
-/** A need bar or icon warns below this. */
-export const WARN_BELOW = 20;
 
 export interface Pose {
   periodMs: number;

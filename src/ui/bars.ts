@@ -1,4 +1,3 @@
-import { WARN_BELOW } from "../game/config";
 import { isLow } from "../game/mood";
 import type { Needs } from "../game/pet";
 
@@ -54,8 +53,7 @@ export function createBars(root: HTMLElement): (needs: Needs) => void {
       const low = isLow(needs[need]);
       mark.style.visibility = low ? "visible" : "hidden";
       bar.setAttribute("aria-valuetext", low ? `${value}, low` : `${value}`);
-      // Low also reads without colour: at most one cell is left.
-      battery?.classList.toggle("low", value < WARN_BELOW);
+      battery?.classList.toggle("low", low);
       battery?.querySelectorAll(".cell").forEach((cell, i) => {
         cell.setAttribute("visibility", value > i * 25 ? "visible" : "hidden");
       });

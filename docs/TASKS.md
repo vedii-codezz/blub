@@ -53,9 +53,9 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 
 ## M4 – UI and feedback
 - [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
-- [x] Pixel battery icon on Energy, red below 20
+- [x] Pixel battery icon on Energy, red below 30
 - [x] Four need bars bound to state, with "!" marker above the bar under 30
-- [ ] Red bar fill under 20
+- [ ] Red bar fill under 30
 - [x] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
 - [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md
 - [x] Wire 1 s tick loop to UI and renderer
