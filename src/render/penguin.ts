@@ -35,6 +35,27 @@ export function bodyColor(x: number, y: number, z: number): string {
   return y < -0.35 ? COLORS.backDark : COLORS.back;
 }
 
+export const rgb = (hex: string) => {
+  const value = parseInt(hex.slice(1), 16);
+  return [value >> 16, (value >> 8) & 255, value & 255, 255];
+};
+
+/** A scaled mesh with a slightly bigger inside-out hull as its outline. */
+export function outlined(
+  geometry: BufferGeometry,
+  material: Material | Material[],
+  outline: Material,
+  [x, y, z]: Triple,
+): Mesh {
+  const mesh = new Mesh(geometry, material);
+  mesh.scale.set(x, y, z);
+  const hull = new Mesh(geometry, outline);
+  const o = PENGUIN.outline;
+  hull.scale.set((x + o) / x, (y + o) / y, (z + o) / z);
+  mesh.add(hull);
+  return mesh;
+}
+
 /** Equirectangular texture matching SphereGeometry's UVs. */
 function bodyTexture(): DataTexture {
   const [width, height] = PENGUIN.textureSize;
@@ -48,11 +69,7 @@ function bodyTexture(): DataTexture {
         Math.cos(theta),
         Math.sin(phi) * Math.sin(theta),
       );
-      const rgb = parseInt(hex.slice(1), 16);
-      data.set(
-        [rgb >> 16, (rgb >> 8) & 255, rgb & 255, 255],
-        (row * width + col) * 4,
-      );
+      data.set(rgb(hex), (row * width + col) * 4);
     }
   }
   const texture = new DataTexture(data, width, height);
@@ -84,24 +101,14 @@ export function createPenguin() {
   const outline = own(
     new MeshBasicMaterial({ color: COLORS.outline, side: BackSide }),
   );
-  /** A scaled mesh with a slightly bigger inside-out hull as its outline. */
-  const part = (
-    geometry: BufferGeometry,
-    material: Material,
-    [x, y, z]: Triple,
-  ) => {
-    const mesh = new Mesh(geometry, material);
-    mesh.scale.set(x, y, z);
-    const hull = new Mesh(geometry, outline);
-    const o = PENGUIN.outline;
-    hull.scale.set((x + o) / x, (y + o) / y, (z + o) / z);
-    mesh.add(hull);
-    return mesh;
-  };
+  const part = (geometry: BufferGeometry, material: Material, radii: Triple) =>
+    outlined(geometry, material, outline, radii);
 
   const group = new Group();
+  const body = new Group();
+  group.add(body);
   const skin = own(new MeshBasicMaterial({ map: own(bodyTexture()) }));
-  group.add(part(bodyGeometry, skin, PENGUIN.radii));
+  body.add(part(bodyGeometry, skin, PENGUIN.radii));
 
   const flipperColor = flat(COLORS.backDark);
   const footColor = flat(COLORS.yellow);
@@ -117,19 +124,20 @@ export function createPenguin() {
     const feet = part(limbGeometry, footColor, foot.radii);
     const [fx, fy, fz] = foot.position;
     feet.position.set(side * fx, fy, fz);
-    group.add(shoulder, feet);
+    body.add(shoulder, feet);
     return { side, shoulder };
   });
 
-  /** `lift` raises both flippers, in radians. */
-  const flap = (lift: number) => {
+  /** Raises the flippers, in radians. */
+  const flap = (left: number, right: number) => {
     for (const { side, shoulder } of flippers)
-      shoulder.rotation.z = side * (flipper.spread + lift);
+      shoulder.rotation.z = side * (flipper.spread + (side < 0 ? left : right));
   };
-  flap(0);
+  flap(0, 0);
 
   return {
     group,
+    body,
     flap,
     dispose() {
       for (const item of owned) item.dispose();

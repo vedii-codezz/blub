@@ -1,51 +1,86 @@
+import { Group, type CanvasTexture, type Sprite } from "three";
+import { FACE_TOP, PENGUIN } from "../game/config";
 import {
-  CanvasTexture,
-  NearestFilter,
-  Sprite,
-  SpriteMaterial,
-  SRGBColorSpace,
-} from "three";
-import { CAMERA, COLORS, FACE, PENGUIN, RENDER_SIZE } from "../game/config";
+  composeFace,
+  EXPRESSIONS,
+  FACE_SIZE,
+  type ExpressionName,
+} from "./expressions";
+import { PIXEL, pixelSprite, pixelTexture, place } from "./sprites";
 
-/** Placeholder face drawn in code; real per-mood sprites come in M3. */
-function drawFace(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = FACE.width;
-  canvas.height = FACE.height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvas;
-  ctx.fillStyle = COLORS.outline;
-  ctx.fillRect(3, 0, 4, 4); // eyes
-  ctx.fillRect(13, 0, 4, 4);
-  ctx.fillStyle = COLORS.cheek;
-  ctx.fillRect(1, 5, 3, 2);
-  ctx.fillRect(16, 5, 3, 2);
-  ctx.fillStyle = COLORS.yellow;
-  ctx.fillRect(8, 4, 4, 1); // beak
-  ctx.fillStyle = COLORS.yellowDark;
-  ctx.fillRect(8, 5, 4, 1);
-  return canvas;
-}
+const names = Object.keys(EXPRESSIONS) as ExpressionName[];
 
+/** The face billboard plus the current expression's particles. */
 export function createFace() {
-  const texture = new CanvasTexture(drawFace());
-  texture.colorSpace = SRGBColorSpace;
-  texture.magFilter = texture.minFilter = NearestFilter;
-  texture.generateMipmaps = false;
-  const material = new SpriteMaterial({ map: texture });
-  const sprite = new Sprite(material);
-  const z = PENGUIN.radii[2] * (1 + PENGUIN.taper) + PENGUIN.outline;
-  // World size of one render pixel at the sprite's depth: one texel, one pixel.
-  const pixel =
-    (2 * (CAMERA.distance - z) * Math.tan((CAMERA.fov * Math.PI) / 360)) /
-    RENDER_SIZE;
-  sprite.scale.set(FACE.width * pixel, FACE.height * pixel, 1);
-  sprite.position.set(0, FACE.y, z);
+  const faces = new Map<ExpressionName, CanvasTexture>(
+    names.map((n) => [n, pixelTexture(composeFace(EXPRESSIONS[n]))]),
+  );
+  const fxArt = new Map<ExpressionName, CanvasTexture>();
+  for (const name of names) {
+    const { fx } = EXPRESSIONS[name];
+    if (fx) fxArt.set(name, pixelTexture(fx.art));
+  }
+
+  const group = new Group();
+  const face = pixelSprite(faces.get("happy")!);
+  group.add(face.sprite);
+  let shown: ExpressionName = "happy";
+  let particles: { sprite: Sprite; dispose(): void }[] = [];
+
+  const clear = () => {
+    for (const p of particles) {
+      group.remove(p.sprite);
+      p.dispose();
+    }
+    particles = [];
+  };
+
   return {
-    sprite,
+    group,
+    show(name: ExpressionName) {
+      if (name === shown) return;
+      shown = name;
+      face.material.map = faces.get(name)!;
+      clear();
+      const map = fxArt.get(name);
+      if (!map) return;
+      particles = EXPRESSIONS[name].fx!.at.map(() => {
+        const { sprite, material } = pixelSprite(map);
+        group.add(sprite);
+        return { sprite, dispose: () => material.dispose() };
+      });
+    },
+    /** `body` is the penguin's transform; `t = 0` keeps particles still. */
+    update(
+      body: { x: number; y: number; roll: number; turn: number; sy: number },
+      t: number,
+    ) {
+      // The face keeps its size: only its centre follows the body.
+      const up = FACE_TOP * body.sy - (FACE_SIZE / 2) * PIXEL;
+      const side = Math.sin(body.turn) * PENGUIN.radii[2];
+      // Billboards ignore parent rotation; a quarter turn keeps texels square.
+      face.material.rotation = Math.abs(body.roll) > 1 ? Math.PI / 2 : 0;
+      place(
+        face.sprite,
+        body.x + side - Math.sin(body.roll) * up,
+        body.y + Math.cos(body.roll) * up,
+      );
+      const { fx } = EXPRESSIONS[shown];
+      particles.forEach(({ sprite }, i) => {
+        if (!fx) return;
+        const step = t ? (t / fx.ms + i / particles.length) % 1 : 0;
+        const [x, y] = fx.at[i];
+        place(
+          sprite,
+          (x + fx.drift[0] * step) * PIXEL,
+          (y + fx.drift[1] * step) * PIXEL,
+        );
+      });
+    },
     dispose() {
-      texture.dispose();
-      material.dispose();
+      clear();
+      face.material.dispose();
+      for (const map of [...faces.values(), ...fxArt.values()]) map.dispose();
     },
   };
 }

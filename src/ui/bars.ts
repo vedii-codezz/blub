@@ -1,3 +1,4 @@
+import { WARN_BELOW } from "../game/config";
 import type { Needs } from "../game/pet";
 
 const LABELS: Record<keyof Needs, string> = {
@@ -6,6 +7,13 @@ const LABELS: Record<keyof Needs, string> = {
   cleanliness: "Clean",
   energy: "Energy",
 };
+
+/** 12×7 pixel grid: shell, nub and four cells. */
+const BATTERY = `<svg class="battery" viewBox="0 0 12 7" width="24" height="14"
+  shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+  <path d="M0 0h11v2h1v3h-1v2H0zM1 1v5h9V1z" fill-rule="evenodd"/>
+  ${[2, 4, 6, 8].map((x) => `<rect class="cell" x="${x}" y="2" width="1" height="3"/>`).join("")}
+</svg>`;
 
 /** Builds the four read-only bars and returns an updater. */
 export function createBars(root: HTMLElement): (needs: Needs) => void {
@@ -22,16 +30,23 @@ export function createBars(root: HTMLElement): (needs: Needs) => void {
     bar.setAttribute("aria-valuemax", "100");
     const fill = document.createElement("div");
     bar.append(fill);
+    if (need === "energy") label.insertAdjacentHTML("afterbegin", BATTERY);
     row.append(label, bar);
     root.append(row);
-    return { need, bar, fill };
+    const battery = label.querySelector(".battery");
+    return { need, bar, fill, battery };
   });
 
   return (needs) => {
-    for (const { need, bar, fill } of bars) {
+    for (const { need, bar, fill, battery } of bars) {
       const value = Math.round(needs[need]);
       bar.setAttribute("aria-valuenow", String(value));
       fill.style.width = `${value}%`;
+      // Low also reads without colour: at most one cell is left.
+      battery?.classList.toggle("low", value < WARN_BELOW);
+      battery?.querySelectorAll(".cell").forEach((cell, i) => {
+        cell.setAttribute("visibility", value > i * 25 ? "visible" : "hidden");
+      });
     }
   };
 }

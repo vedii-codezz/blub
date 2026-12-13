@@ -12,10 +12,11 @@ Static, client-only web app. No backend. All state lives in the browser; later o
 
 ## Rendering approach
 - Scene renders into a **64×64** square render target; the canvas shows it upscaled with nearest-neighbor. The target is the 64×64 WebGL drawing buffer itself, scaled by CSS.
-- Penguin = low-poly unlit meshes (body with palette texture, flippers, feet), each with an inside-out outline hull. Idle waddle; squash on actions and tap-to-pet (later).
-- Face = **separate pixel-art sprite layer**, not a mesh texture. Each frame it follows the penguin's position (later squash/stretch) and stays upright. Sprite swaps by mood.
+- Penguin = low-poly unlit meshes (body with palette texture, flippers, feet), each with an inside-out outline hull. One pose per mood and action (`pose.ts`, data in `config.ts`).
+- Face = **separate pixel-art sprite layer**, not a mesh texture. Each frame it follows the penguin's position, squash and tilt without being scaled, snapped to whole pixels. Sprite swaps by mood; faces are string-art in `expressions.ts`.
 - Decided: face is a billboard sprite in the same scene, so it shares the penguin's 64×64 pixel grid and avoids shimmer. No 2D overlay.
-- Ground shadow: ellipse under the penguin, scaled with squash.
+- Backdrop: banded sky texture, outlined ice floe, 1 px snow points (none under reduced motion).
+- Ground shadow (not built): ellipse under the penguin, scaled with squash.
 - Feedback FX (food, soap bubbles, toy) are small sprites in the same pass, spawned by action events.
 - Input: pointer/keyboard on the canvas triggers tap-to-pet (game logic enforces cooldown).
 
@@ -66,8 +67,12 @@ virtual-pet/
 │  ├─ render/
 │  │  ├─ scene.ts      camera, lights, loop
 │  │  ├─ penguin.ts    penguin meshes, palette texture, outline
-│  │  ├─ face.ts       face sprite layer (follows penguin)
-│  │  ├─ fx.ts         shadow + feedback sprites
+│  │  ├─ face.ts       face sprite layer (follows penguin) + particles
+│  │  ├─ expressions.ts  pixel art and expression table (pure)
+│  │  ├─ pose.ts       body transform over time (pure)
+│  │  ├─ sprites.ts    pixel textures, pixel-aligned sprites
+│  │  ├─ backdrop.ts   sky, ice floe, snow
+│  │  ├─ fx.ts         shadow + feedback sprites (not built)
 │  │  └─ pixelate.ts   64×64 render target + upscale
 │  ├─ storage/
 │  │  ├─ store.ts      SaveStore interface

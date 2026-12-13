@@ -5,7 +5,7 @@
 - Blub is an original chubby penguin: dark gray head and back (3 tones), white face and belly front with a light-gray belly patch, big square black eyes, pink cheeks, small yellow beak and feet, two flipper nubs. Flat shading, thick 1px black outline, about 32×32 pixels.
 - Look reference: `docs/reference/penguin.jpeg` (owned by the project author; kept locally, gitignored, not shipped in the app).
 - Low-poly rounded 3D body with a hand-made palette texture (nearest-neighbor), unlit, rendered into a **64×64 square** and upscaled (CSS `image-rendering: pixelated`). The outline is a slightly larger inside-out hull.
-- Face is a **separate pixel-art sprite layer** drawn over the body (not part of its texture), one texel per render pixel. It follows the body's position (later squash/stretch) and stays upright. Swapped per mood.
+- Face is a **separate pixel-art sprite layer** drawn over the body (not part of its texture), one texel per render pixel. It follows the body's position, squash and tilt but is never scaled, snaps to whole pixels, and stays upright (a quarter turn when Blub lies down). Swapped per expression.
 - UI is flat pixel-styled HTML around the canvas.
 
 ## Palette
@@ -21,9 +21,15 @@
 | Beak and feet | `#FCD254` |
 | Beak shade | `#C09C30` |
 | UI ink (text, borders) | `#2B2A3A` |
-| Background top | `#FDF3E7` |
-| Background bottom | `#FBD9E4` |
-| Floor | `#F3C8A8` |
+| Page background | `#FDF3E7` |
+| Sky bands, top (blue) to bottom (lavender) | `#BDD9F7` `#C7D3F5` `#D1CEF2` `#DBC9F0` |
+| Snow: floe top and flakes | `#FFFFFF` |
+| Floe ice side | `#A9CBEA` |
+| Tear | `#4F9FE8` |
+| Bubble rim | `#6EC6FF` |
+| Smudge | `#8F7A66` |
+| Food crumbs | `#FF8C69` |
+| Sparkle | `#FCD254` |
 | Ground shadow | `#2B2A3A` at ~20% opacity |
 | UI panel | `#FFFFFF` |
 | UI border | `#2B2A3A` |
@@ -34,7 +40,7 @@
 | Need: energy | `#B5E24A` (lime; was `#FFD166`, now unique). TODO: judge on screen; if it clashes with the background or the yellow feet, shift toward a warmer yellow-green (hex TODO) |
 | Low-need warning | `#E5484D` |
 
-- Each need color is used only for its bar. Warning is never color-only (see Components).
+- Each need color is used only for its bar, its own icon (battery) and its own action's effects (bubbles, crumbs). Warning is never color-only (see Components).
 
 ## Typography
 | Use | Font | Fallback |
@@ -89,10 +95,10 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | (bars dimmed)            |
 | +----------------------+ |
 | |            z Z       | |
-| |        .-###-.       | |
-| |       / -   - \      | |
-| |      <(   v   )>     | |
-| |        '-___-'       | |
+| |                      | |
+| |       .------.       | |
+| |      ( - <    )=     | |
+| |       '------'       | |
 | |        (shadow)      | |
 | +----------------------+ |
 | [Feed] [Play]            |
@@ -115,14 +121,34 @@ Wider than ~360px: one row of four, `[Feed] [Play] [Clean] [Sleep]` (each ≥44p
 | Need bar | 10 chunky segments, 2px border `#2B2A3A`, fill in its need color. Below 20: fill turns `#E5484D` **and** a "!" icon appears beside the bar (plus text value for screen readers) |
 | Action button | Rounded 8px, 2px border, `#FFD166` fill, hard 3px drop shadow, min height 44px; pressed = shadow removed |
 | Modal | White panel, 2px border, dimmed backdrop |
-| Face sprite | Pixel-art sprite per mood: happy, content, hungry, bored, dirty, sleepy, sad, sleeping; plus a short "petted" reaction face |
+| Face sprite | Pixel-art sprite per mood and action (see Expressions and poses); plus a short "petted" reaction face (not drawn yet) |
+| Ice floe | Small flat 9-sided floe with snow top, ice side and black outline, under Blub |
+| Battery icon | Pixel battery beside the Energy label, four cells. Below 20 the whole icon is `#E5484D` with at most one cell |
 | Ground shadow | Soft dark ellipse under Blub; shrinks slightly when Blub squashes/jumps, stays when idle |
 | Feedback FX | Feed: food item drops onto Blub. Clean: soap bubbles. Play: toy appears and bounces. Sprites in the same pixel grid |
 
+## Expressions and poses
+| Mood / action | Face | Pose and effects | Reduced motion |
+|---|---|---|---|
+| happy | Sparkly eyes, small smile | Waddle, one flipper waving | Flipper held up |
+| content | Calm dot eyes, small smile | Waddle, small flipper wiggle | Stands still |
+| hungry | Big eyes, open beak | Tummy shakes in bursts, rumble lines | Rumble lines only |
+| dirty | Dot eyes, smudges | Flippers droop, slow sway | Droop only |
+| bored | Half-closed eyes | Turned away | Same (already still) |
+| sleepy | Heavy eyelids | Slight slump, slow bob | Slump only |
+| sad | Teary eyes, big blush, tear | Huddled sitting, flippers tucked | Same (already still) |
+| sleeping | Closed eyes | Lying on one side, slow breathing, "z" particles | Still, static "z" |
+| eating | Happy closed eyes, open beak | Quick pecking squash, falling crumbs | Static crumbs |
+| playing | Sparkly eyes, smile | Bounce, flippers out, sparkles | Static sparkles |
+| cleaning | Happy closed eyes, smile | Scrubbing sway, rising bubbles | Static bubbles |
+
+- Mood comes from the priority order in SPEC.md. Action expressions override it while an action runs (not wired until actions exist).
+
 ## Motion
-- Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: quick squash-and-stretch bounce.
+- Idle: waddle (side-to-side roll with a 1–2 px bob) and a small flipper wiggle. Action: see the table above.
+- A few 1 px snowflakes fall slowly behind Blub.
 - Tap-to-pet: small squash + happy face for ~1 s.
-- Respect `prefers-reduced-motion` (Blub stands still; FX appear without movement).
+- Respect `prefers-reduced-motion` (every expression holds a still pose; effects appear without movement; no falling snow).
 
 ## Accessibility
 - Real `<button>` elements with labels; keyboard focusable. Tap-to-pet also reachable by keyboard (focusable canvas, Enter/Space).

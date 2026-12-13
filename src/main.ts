@@ -1,4 +1,5 @@
 import { MAX_FRAME_MS, SAVE_INTERVAL_MS, TICK_MS } from "./game/config";
+import { getMood } from "./game/mood";
 import { createPet, tick } from "./game/pet";
 import { createScene } from "./render/scene";
 import { LocalStore } from "./storage/localStore";
@@ -31,7 +32,9 @@ updateBars(save.pet.needs);
 void store.save(save);
 const saveTimer = setInterval(() => void store.save(save), SAVE_INTERVAL_MS);
 
-const scene = createScene(element("stage"), reducedMotion);
+const stage = element<HTMLCanvasElement>("stage");
+const scene = createScene(stage, reducedMotion);
+let shownMood = "";
 
 let previous = performance.now();
 let pending = 0;
@@ -43,7 +46,12 @@ let frame = requestAnimationFrame(function loop(time) {
     save.pet = tick(save.pet, Date.now());
     updateBars(save.pet.needs);
   }
-  scene.render(time);
+  const mood = getMood(save.pet);
+  if (mood !== shownMood) {
+    shownMood = mood;
+    stage.setAttribute("aria-label", `Blub, a chubby penguin, is ${mood}`);
+  }
+  scene.render(time, mood);
   frame = requestAnimationFrame(loop);
 });
 

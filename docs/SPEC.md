@@ -12,6 +12,9 @@
 | Pixel render (64×64 square, nearest-neighbor upscale) | ✅ | |
 | Pixel-art face sprite layer that follows the penguin's bob and squash/stretch | ✅ | |
 | Soft ground shadow under Blub | ✅ | |
+| Snowy ice floe, blue-to-lavender sky, falling snow | ✅ | |
+| Expression and pose per mood (DESIGN.md) | ✅ | |
+| Battery icon on the Energy bar | ✅ | |
 | Needs: hunger, fun, cleanliness, energy (0–100) | ✅ | |
 | Slow decay over time | ✅ | |
 | Actions: Feed, Play, Clean, Sleep | ✅ | |
@@ -57,13 +60,13 @@ When several conditions apply, the **first match in this order wins**:
 
 - Rows 7 and 8 are mutually exclusive by definition, so their order never conflicts.
 - Tap-to-pet "happy reaction" is a short temporary face override (~1 s), not a mood; it never changes the derived mood.
-- Thresholds live in one place: `src/game/config.ts`. All values TODO until playtest:
+- Thresholds live in one place: `src/game/config.ts`. Current values are drafts, TODO until playtest:
 
 | Constant | Placeholder |
 |---|---|
-| `SAD_BELOW` | TODO (draft 20) |
-| `LOW_BELOW` | TODO (draft 40) |
-| `HAPPY_AT` | TODO (draft 70) |
+| `SAD_BELOW` | 20 (draft) |
+| `LOW_BELOW` | 40 (draft) |
+| `HAPPY_AT` | 70 (draft) |
 
 ## Gameplay rules
 - Tap-to-pet: Fun + `PET_FUN_GAIN` (TODO), with a cooldown `PET_COOLDOWN_MS` (TODO) so it can't be spammed. Blocked while sleeping.

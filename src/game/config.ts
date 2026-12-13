@@ -31,17 +31,88 @@ export const PENGUIN = {
     position: [0.42, -0.95, 0.5] as const,
   },
 };
-/** Radians and world units. */
-export const WADDLE = {
+/** Mood thresholds (docs/SPEC.md). Drafts until playtest. */
+export const SAD_BELOW = 20;
+export const LOW_BELOW = 40;
+export const HAPPY_AT = 70;
+/** A need bar or icon warns below this. */
+export const WARN_BELOW = 20;
+
+export interface Pose {
+  periodMs: number;
+  /** Body width and height. */
+  scale: readonly [number, number];
+  /** Base lean, and how far it swings either side. Radians. */
+  roll: number;
+  sway: number;
+  /** Radians away from the camera. */
+  turn: number;
+  /** World units. */
+  bob: number;
+  shake: number;
+  /** Shakes per cycle. */
+  shakeRate: number;
+  /** Squash-and-stretch fraction. */
+  squash: number;
+  /** Left and right flipper lift, and extra lift while waving. Radians. */
+  flippers: readonly [number, number];
+  wave: readonly [number, number];
+  flapRate: number;
+}
+
+const STAND: Pose = {
   periodMs: 2400,
-  height: 0.09,
-  roll: 0.06,
-  flipper: 0.14,
-  /** Flipper flaps per waddle cycle. */
+  scale: [1, 1],
+  roll: 0,
+  sway: 0.06,
+  turn: 0,
+  bob: 0.09,
+  shake: 0,
+  shakeRate: 16,
+  squash: 0,
+  flippers: [0, 0],
+  wave: [0.14, 0.14],
   flapRate: 4,
 };
-/** Size of the face sprite in render pixels, and its height above centre. */
-export const FACE = { width: 20, height: 10, y: 0.12 };
+const STILL: Pose = { ...STAND, sway: 0, bob: 0, wave: [0, 0] };
+
+/** One pose per mood and action. */
+export const POSES = {
+  happy: { ...STAND, flippers: [0, 1.3], wave: [0.14, 0.6] },
+  content: STAND,
+  hungry: { ...STILL, shake: 0.06 },
+  dirty: { ...STAND, sway: 0.03, bob: 0, flippers: [-0.4, -0.4], wave: [0, 0] },
+  bored: { ...STILL, turn: 0.3 },
+  sleepy: { ...STILL, periodMs: 4800, bob: 0.06, scale: [1.02, 0.96] },
+  sad: { ...STILL, scale: [1.08, 0.8], flippers: [-0.5, -0.5] },
+  sleeping: {
+    ...STILL,
+    periodMs: 4000,
+    scale: [0.75, 1.15],
+    roll: Math.PI / 2,
+    squash: 0.02,
+  },
+  eating: { ...STILL, periodMs: 700, squash: 0.07 },
+  playing: {
+    ...STILL,
+    periodMs: 900,
+    bob: 0.35,
+    squash: 0.1,
+    flippers: [0.9, 0.9],
+  },
+  cleaning: { ...STILL, periodMs: 800, sway: 0.1, wave: [0.3, 0.3] },
+} satisfies Record<string, Pose>;
+
+/** Height of the face sprite's top edge above the body centre. */
+export const FACE_TOP = 0.37;
+
+export const FLOE = {
+  radii: [1.55, 0.3, 1.1] as const,
+  segments: 9,
+  /** Where Blub's feet rest. */
+  top: -1.1,
+};
+export const SNOW = { count: 14, width: 4, height: 4, z: -1, fallMs: 9000 };
 
 /** DESIGN.md palette values used by the renderer. */
 export const COLORS = {
@@ -54,5 +125,13 @@ export const COLORS = {
   cheek: "#FCAEEA",
   yellow: "#FCD254",
   yellowDark: "#C09C30",
-  background: "#FDF3E7",
+  ink: "#2B2A3A",
+  tear: "#4F9FE8",
+  bubble: "#6EC6FF",
+  smudge: "#8F7A66",
+  crumb: "#FF8C69",
+  snow: "#FFFFFF",
+  ice: "#A9CBEA",
 };
+/** Sky bands, top to bottom. */
+export const SKY = ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"];

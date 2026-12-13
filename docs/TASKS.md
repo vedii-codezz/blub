@@ -23,7 +23,7 @@ M0 notes:
 - [ ] `pet` action (tap-to-pet): Fun boost + cooldown, ignored while sleeping
 - [ ] Sleeping: Energy restores at `SLEEP_ENERGY_RESTORE_MULT` (3×), other needs decay at `SLEEP_DECAY_FACTOR` (0.3)
 - [ ] Auto-wake when Energy reaches `AUTO_WAKE_AT` (100)
-- [ ] `mood.ts`: derive Mood using the priority order in SPEC.md
+- [x] `mood.ts`: derive Mood using the priority order in SPEC.md
 - [ ] Unit tests: tick, actions, tap-to-pet cooldown, clamping, mood priority (multiple low needs)
 
 ## M2 – Blub on screen
@@ -31,21 +31,25 @@ M0 notes:
 - [x] Low-poly penguin mesh with 1px outline, idle waddle and flipper wiggle, still under reduced motion
 - [x] 64×64 square render target + nearest-neighbor upscale (pixel look)
 - [x] Flat shading: hand-made palette texture, nearest-neighbor
-- [ ] Floor and gradient background
+- [x] Ice floe floor, banded blue-to-lavender sky, falling snow (off under reduced motion)
 - [ ] Soft ground shadow under Blub (reacts to squash)
 
 M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 for the ~32×32 pixel look.
 
 ## M3 – Face sprite layer
-- [ ] Face billboard sprite in the same scene (shares pixel grid)
-- [ ] Face layer follows penguin anchor position and squash/stretch
-- [ ] Draw face sprites: happy, content, sleeping
-- [ ] Draw face sprites: hungry, bored, dirty, sleepy, sad, petted
-- [ ] Swap face sprite by mood; temporary "petted" override
-- [ ] Squash-and-stretch reaction on actions
+- [x] Face billboard sprite in the same scene (shares pixel grid)
+- [x] Face layer follows penguin anchor position and squash/stretch
+- [x] Draw face sprites: happy, content, sleeping
+- [x] Draw face sprites: hungry, bored, dirty, sleepy, sad
+- [ ] Draw face sprite: petted
+- [x] Swap face sprite by mood
+- [ ] Temporary "petted" override
+- [x] Pose per mood, plus eating, playing and cleaning poses with reduced-motion fallbacks
+- [ ] Trigger the action poses from the actions (needs M1/M4)
 
 ## M4 – UI and feedback
 - [ ] HTML layout and styles per DESIGN.md (portrait column, square canvas)
+- [x] Pixel battery icon on Energy, red below 20
 - [ ] Four need bars bound to state, with "!" marker + red fill under 20
 - [ ] Four action buttons, ≥44px tall (Sleep toggles to Wake); row of four above ~360px, 2×2 grid below
 - [ ] Judge Energy lime `#B5E24A` against the background and yellow feet on screen; adjust to warmer yellow-green if clashing, update DESIGN.md

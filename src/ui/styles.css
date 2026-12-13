@@ -18,9 +18,24 @@ h1 {
 
 .need {
   display: grid;
-  grid-template-columns: 5em 1fr;
+  grid-template-columns: 6.5em 1fr;
   align-items: center;
   margin-bottom: 6px;
+}
+
+.battery {
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
+.battery .cell {
+  fill: #b5e24a;
+}
+
+.battery.low,
+.battery.low .cell {
+  color: #e5484d;
+  fill: #e5484d;
 }
 
 .bar {
