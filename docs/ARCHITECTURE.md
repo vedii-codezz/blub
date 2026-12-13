@@ -11,7 +11,7 @@ Static, client-only web app. No backend. All state lives in the browser; later o
 ```
 
 ## Rendering approach
-- Scene renders into a **192×192** square render target; the canvas shows it upscaled with nearest-neighbor.
+- Scene renders into a **192×192** square render target; the canvas shows it upscaled with nearest-neighbor. The target is the 192×192 WebGL drawing buffer itself, scaled by CSS.
 - Blob = 3D mesh with vertex squish (idle, actions, tap-to-pet).
 - Face = **separate pixel-art sprite layer**, not a mesh texture. Each frame it reads the blob's anchor position and squash/stretch scale and applies them to the sprite. Sprite swaps by mood.
 - Decided: face is a billboard sprite in the same scene, so it shares the blob's 192×192 pixel grid and avoids shimmer. No 2D overlay.
@@ -72,6 +72,7 @@ virtual-pet/
 │  ├─ storage/
 │  │  ├─ store.ts      SaveStore interface
 │  │  ├─ localStore.ts
+│  │  ├─ localStore.test.ts
 │  │  └─ gistStore.ts  (later)
 │  └─ ui/              bars, buttons, modal, styles.css
 ├─ index.html

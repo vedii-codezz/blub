@@ -3,10 +3,17 @@
 Each task = one sitting. MVP is M0–M5.
 
 ## M0 – Scaffold
-- [ ] `npm create vite` with vanilla TypeScript; commit
-- [ ] Add Three.js and Vitest; `npm run dev/build/test` work
-- [ ] Fill README setup section
-- [ ] Add `.gitignore` and `git init`
+- [x] `npm create vite` with vanilla TypeScript; commit
+- [x] Add Three.js and Vitest; `npm run dev/build/test` work
+- [x] Fill README setup section
+- [x] Add `.gitignore` and `git init`
+
+M0 notes:
+- The M0 request said `src/core` for state and config; ARCHITECTURE.md and AGENTS.md say `src/game/`. Used `src/game/`.
+- Scaffold written by hand instead of `npm create vite` (the repo already had files and `git init`).
+- The low-res target is the 192×192 WebGL drawing buffer scaled by CSS; no separate `WebGLRenderTarget`.
+- The type for the DATA_MODEL `Pet` entity is named `PetState`.
+- Placeholders pulled forward from later milestones (their boxes stay unticked): `config.ts` and state (M1, only values M0 uses), blob and face sprite (M2/M3), bars and disabled buttons (M4), `LocalStore` with load validation and save every 10 s (M5; no offline catch-up).
 
 ## M1 – Game logic (no UI)
 - [ ] `config.ts`: decay rates, action gains, mood thresholds (`SAD_BELOW`, `LOW_BELOW`, `HAPPY_AT`), pet constants (placeholders)

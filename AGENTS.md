@@ -9,13 +9,14 @@ Blub: browser virtual pet. Original amoeba-blob character. Pixelated 3D look via
 - Work from `docs/TASKS.md`; tick boxes when done.
 - If code and docs disagree, update the doc in the same change.
 
-## Commands (valid after M0; TODO verify)
+## Commands
 | Command | Purpose |
 |---|---|
 | `npm install` | Install deps |
 | `npm run dev` | Dev server |
 | `npm run build` | Production build |
 | `npm test` | Vitest |
+| `npm run lint` | ESLint + Prettier check |
 
 ## Conventions
 - TypeScript strict. No `any` without a comment.

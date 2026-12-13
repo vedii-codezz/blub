@@ -34,10 +34,13 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
 - [DATA_MODEL](docs/DATA_MODEL.md) · [API](docs/API.md) · [TASKS](docs/TASKS.md) · [AGENTS](AGENTS.md)
 
 ## Setup
-TODO: filled in by task M0 (scaffold). Expected:
+Needs Node.js (developed on 26).
 ```
 npm install
-npm run dev
+npm run dev     # dev server
+npm run build   # type-check + production build in dist/
+npm test        # Vitest
+npm run lint    # ESLint + Prettier check
 ```
 
 ## License

@@ -1,0 +1,84 @@
+body {
+  margin: 0;
+  background: #fdf3e7;
+  color: #2b2a3a;
+  font: 16px monospace;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+
+.need {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.bar {
+  height: 14px;
+  border: 2px solid #2b2a3a;
+  background: #ffffff;
+}
+
+.bar > div {
+  height: 100%;
+}
+
+.hunger > div {
+  background: #ff8c69;
+}
+
+.fun > div {
+  background: #b79cff;
+}
+
+.cleanliness > div {
+  background: #6ec6ff;
+}
+
+.energy > div {
+  background: #b5e24a;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 12px 0;
+  image-rendering: pixelated;
+}
+
+#actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 360px) {
+  #actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+button {
+  min-height: 44px;
+  border: 2px solid #2b2a3a;
+  border-radius: 8px;
+  background: #ffd166;
+  color: inherit;
+  font: inherit;
+  box-shadow: 0 3px 0 #2b2a3a;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
