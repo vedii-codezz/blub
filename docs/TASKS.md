@@ -73,7 +73,7 @@ M2 note: Blub changed from a blob to a penguin; render size went from 192 to 64 
 - [x] Offline catch-up with 8 h cap
 - [x] Test: save → reload → same state
 - [ ] Playtest and tune decay rates, thresholds, pet gain, sleep constants
-- [ ] Deploy static build (TODO host choice)
+- [x] Deploy static build: GitHub Pages through GitHub Actions (live once merged to `main` and Pages is enabled)
 
 ## M6 – Later: polish
 - [ ] Rename Blub

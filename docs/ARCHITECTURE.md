@@ -39,7 +39,7 @@ Static, client-only web app. No backend. All state lives in the browser; later o
 | Vitest | Fast unit tests for pure game logic |
 | localStorage | Simplest MVP persistence |
 | GitHub Gist API (later) | Free private JSON storage without own backend |
-| Static hosting, e.g. GitHub Pages (TODO confirm) | Free, no server needed |
+| GitHub Pages, deployed by GitHub Actions | Free, no server needed |
 
 No UI framework: UI is four buttons and four bars.
 
@@ -82,6 +82,7 @@ virtual-pet/
 │  │  ├─ localStore.test.ts
 │  │  └─ gistStore.ts  (later)
 │  └─ ui/              bars, buttons, snack-game controls, debug panel, modal (not built), styles.css
+├─ .github/workflows/  deploy.yml (GitHub Pages)
 ├─ index.html
 ├─ package.json
 └─ vite.config.ts

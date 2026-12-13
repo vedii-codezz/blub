@@ -1,5 +1,7 @@
 # Blub
 
+**Play it:** https://vedii-codezz.github.io/blub/
+
 A cozy virtual pet in your browser. Blub is an original chubby pixel-art penguin with an expressive face. Feed it, play with it, clean it, put it to bed.
 
 ## Overview
@@ -37,11 +39,19 @@ Details: [ARCHITECTURE](docs/ARCHITECTURE.md).
 Needs Node.js (developed on 26).
 ```
 npm install
-npm run dev     # dev server
+npm run dev     # dev server at http://localhost:5173/blub/
 npm run build   # type-check + production build in dist/
+npm run preview # serve dist/ at http://localhost:4173/blub/
 npm test        # Vitest
 npm run lint    # ESLint + Prettier check
 ```
+
+## Deploy
+A push to `main` runs lint, tests and the build, then publishes `dist/` to GitHub Pages (`.github/workflows/deploy.yml`).
+
+Before the first run, set **Settings > Pages > Source: GitHub Actions** in the repository. The live URL works after the first successful run.
+
+The `/blub/` path comes from `base` in `vite.config.ts`; change it if the repository is renamed.
 
 ## License
 TODO.

@@ -145,6 +145,7 @@ The "Snack catch" button sits below the four actions, full width, at least 44px 
 | Face sprite | Pixel-art sprite per mood and action (see Expressions and poses), including a short "petted" reaction |
 | Ice floe | Small flat 9-sided floe with snow top, ice side and black outline, under Blub |
 | Battery icon | Pixel battery beside the Energy label, four cells. Below 30 (`LOW_BELOW`, same as the "!") the whole icon is `#E5484D` |
+| Favicon | 16×16 pixel penguin, inline SVG in `index.html`. Original art made for this project |
 | Ground shadow | Soft dark ellipse under Blub; shrinks slightly when Blub squashes/jumps, stays when idle |
 | Feedback FX | Feed: food item drops onto Blub. Clean: soap bubbles. Play: toy appears and bounces. Sprites in the same pixel grid |
 

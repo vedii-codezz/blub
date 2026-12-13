@@ -1,4 +1,4 @@
 import { defineConfig } from "vite";
 
-// Relative asset paths so the build works from any static host subfolder.
-export default defineConfig({ base: "./" });
+// The GitHub Pages path (the repo name). Dev and preview serve under it too.
+export default defineConfig({ base: "/blub/" });

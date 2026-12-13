@@ -15,6 +15,7 @@ Blub: browser virtual pet. Original chubby pixel-art penguin character (look: `d
 | `npm install` | Install deps |
 | `npm run dev` | Dev server |
 | `npm run build` | Production build |
+| `npm run preview` | Serve the build locally |
 | `npm test` | Vitest |
 | `npm run lint` | ESLint + Prettier check |
 
