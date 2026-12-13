@@ -1,8 +1,7 @@
 /** How each activity looks: face, pose and body movement. Pure. */
-import { COMPANION } from "../game/config";
+import { CAMERA, COMPANION } from "../game/config";
 import type { ExpressionName } from "../render/expressions";
-import type { Dir } from "./path";
-import type { Roam } from "./roam";
+import type { Dir, Roam } from "./roam";
 
 export interface Look {
   /** Face and base pose, from the game's own expressions. */
@@ -25,13 +24,15 @@ export interface Look {
   puff: number | null;
 }
 
-// Screen right is +x and down the screen is towards the viewer.
+// Screen right is +x. Blub is seen side on or from the front, never behind.
 const HEADINGS: Record<Dir, number> = {
   right: COMPANION.profile,
   left: -COMPANION.profile,
-  down: 0,
-  up: Math.PI,
+  front: 0,
 };
+
+/** The highest hop that stays inside the strip, in world units. */
+const HOP = (COMPANION.roam.bottomStrip - 1) * CAMERA.blubHeight;
 
 /** Eases round the short way while turning on the spot. */
 function headingOf({ dir, from, wait }: Roam) {
@@ -94,11 +95,11 @@ export function lookOf(
       return { ...look, name: "happy", lean: swing(t, 500) * 0.3 };
     case "spin":
       return { ...look, heading: part * Math.PI * 6, raise: 0.7 };
-    case "flap":
+    case "hop":
       return {
         ...look,
         name: "playing",
-        hop: Math.abs(swing(t, 700)) * 0.5,
+        hop: Math.sin(Math.min(part, 1) * Math.PI) * HOP,
         raise: Math.abs(swing(t, 250)),
       };
     case "slide":
@@ -125,7 +126,7 @@ export function lookOf(
     case "chase":
       return { ...look, name: "playing" };
     case "peek": {
-      if (state.route.length) return look;
+      if (state.target !== null) return look;
       // Lean into the screen, bobbing out and back.
       const inward = state.x < size ? 1 : -1;
       const out = 0.5 + swing(t, 2600) / 2;
@@ -149,7 +150,7 @@ export function lookOf(
         name: "playing",
         heading: swing(t, 1400) * 0.8,
         lean: swing(t, 700) * 0.35,
-        hop: Math.abs(swing(t, 700)) * 0.2,
+        hop: Math.abs(swing(t, 700)) * HOP * 0.5,
       };
     case "nap":
       return t < COMPANION.yawnMs
@@ -161,7 +162,7 @@ export function lookOf(
       return {
         ...look,
         name: part < 0.45 ? "hungry" : "petted",
-        hop: part < 0.6 ? Math.sin((part / 0.6) * Math.PI) * 0.7 : 0,
+        hop: part < 0.6 ? Math.sin((part / 0.6) * Math.PI) * HOP : 0,
         raise: part < 0.45 ? 1 : 0.3,
       };
     case "dizzy":
@@ -180,8 +181,8 @@ export function lookOf(
         lean: state.swing,
         raise: COMPANION.dangleRaise,
         dangle: 1,
-        // Room under the feet for them to hang.
-        hop: 0.3,
+        // Room under the feet for them to hang, none left on landing.
+        hop: Math.min((state.h / size) * CAMERA.blubHeight, 0.3),
       };
     default:
       return look;

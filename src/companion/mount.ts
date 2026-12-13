@@ -6,7 +6,6 @@ import css from "./companion.css?inline";
 import { localPlace, type PlaceStore } from "./place";
 import {
   createRoam,
-  depthAt,
   drag,
   drop,
   grab,
@@ -121,28 +120,21 @@ export function mountBlub({
     };
   };
 
-  const at = (x: number, y: number): Roam =>
-    createRoam([x, y], performance.now(), Math.random, world());
+  const at = (x: number): Roam =>
+    createRoam(x, performance.now(), Math.random, world());
   const inset = COMPANION.margin + size / 2;
-  let roam = at(
-    position === "bottom-left" ? inset : area().width - inset,
-    area().height,
-  );
+  let roam = at(position === "bottom-left" ? inset : area().width - inset);
 
   // Only the place is kept, so another tab or page can carry on from it.
   const remember = () => {
-    const { width, height } = area();
-    const share = (v: number, of: number) =>
-      Math.max(0, Math.min(v / Math.max(of, 1), 1));
-    if (persist)
-      void store.save({ x: share(roam.x, width), y: share(roam.y, height) });
+    const share = roam.x / Math.max(area().width, 1);
+    if (persist) void store.save({ x: Math.max(0, Math.min(share, 1)) });
   };
   const recall = async () => {
     if (!persist) return;
     const place = await store.load();
     if (!place || roam.activity === "held") return;
-    const { width, height } = area();
-    roam = at(place.x * width, place.y * height);
+    roam = at(place.x * area().width);
   };
 
   // Picking up, clicking and double clicking.
@@ -213,17 +205,17 @@ export function mountBlub({
     const around = world();
     roam = step(roam, now, frameMs, Math.random, around);
     const look = lookOf(roam, size, around.motion, now);
-    const depth = depthAt(roam.y, around);
-    view.render(look, depth);
+    view.render(look);
 
     const box = area();
     const x = box.left + roam.x;
-    const feet = box.top + roam.y - roam.h - size * COMPANION.floorPad;
-    canvas.style.transform = `translate(${x - side / 2}px, ${feet + size * COMPANION.floorPad - side}px)`;
+    const feet = box.top + roam.y - roam.h;
+    const top = feet + size * COMPANION.floorPad - side;
+    canvas.style.transform = `translate(${x - side / 2}px, ${top}px)`;
     const flat = look.name === "sleeping" || Math.abs(look.pitch) > 1;
     const [wide, tall] = COMPANION.hit[flat ? "lying" : "up"];
-    const width = size * depth * wide;
-    const height = size * depth * tall;
+    const width = size * wide;
+    const height = size * tall;
     hit.style.width = `${width}px`;
     hit.style.height = `${height}px`;
     hit.style.transform = `translate(${x - width / 2}px, ${feet - height}px)`;

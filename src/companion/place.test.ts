@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { parsePlace } from "./place";
 
 describe("saved place", () => {
-  it("accepts shares of the area and nothing else", () => {
-    expect(parsePlace({ x: 0.5, y: 1 })).toEqual({ x: 0.5, y: 1 });
-    for (const bad of [null, {}, { x: 2, y: 0 }, { x: "0", y: 0 }])
+  it("accepts a share of the width and nothing else", () => {
+    // Older saves also had a height, which is ignored now.
+    expect(parsePlace({ x: 0.5, y: 0.2 })).toEqual({ x: 0.5 });
+    for (const bad of [null, {}, { x: 2 }, { x: "0" }])
       expect(parsePlace(bad)).toBeNull();
   });
 });

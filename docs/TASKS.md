@@ -113,7 +113,7 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [x] Rework into a roaming mascot: care game, popover and pet save removed from the companion
 - [x] Behaviour picker with weights and cooldowns, roaming and bounds, with tests
 - [x] Tricks, click, double-click, drag with bounce and dizziness, silliness level
-- [x] Straight horizontal and vertical walking only, with turns at corners; no diagonals
+- [x] Confined to a bottom strip: left and right only (replaced free roaming), checked frame by frame
 - [x] Checked in Chromium on sample pages (hostile CSS, strict CSP, reduced motion)
 - [ ] Try the popup's "Show on this site" from the toolbar in real Chrome
 - [ ] Check on real sites, a touch screen and a screen reader

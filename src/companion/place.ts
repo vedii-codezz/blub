@@ -1,7 +1,6 @@
-/** Where Blub was last, as shares of the area. The only thing a page keeps. */
+/** Where Blub was last, as a share of the width. All that a page keeps. */
 export interface Place {
   x: number;
-  y: number;
 }
 
 export interface PlaceStore {
@@ -15,7 +14,7 @@ const share = (v: unknown) => typeof v === "number" && v >= 0 && v <= 1;
 
 export function parsePlace(value: unknown): Place | null {
   const v = value as Partial<Place> | null;
-  return v && share(v.x) && share(v.y) ? { x: v.x!, y: v.y! } : null;
+  return v && share(v.x) ? { x: v.x! } : null;
 }
 
 // Storage errors must never break the page: Blub just starts in its corner.

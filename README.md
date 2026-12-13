@@ -85,13 +85,13 @@ Blub shows the **first** mood in this list that applies.
 
 ## 🧷 Blub companion
 
-A small mascot Blub for other pages. No needs to look after: it just wanders over the whole window in straight lines (across, or up and down, never diagonally), waddling, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
+A small mascot Blub for other pages. No needs to look after: it lives in a thin strip along the bottom of the window, waddling left and right, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
 
 | Do this | Blub |
 | --- | --- |
 | Click (or <kbd>Enter</kbd> when focused) | jumps in surprise and giggles |
 | Double-click | does a random trick |
-| Drag | dangles, then drops where you let go and bounces |
+| Drag | dangles, then falls straight back down to the strip and bounces |
 | Shake while dragging | gets dizzy |
 
 If your system asks for reduced motion it stays put, with an occasional quiet moment.
@@ -117,7 +117,7 @@ import { mountBlub } from "./blub.mjs";
 
 const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" });
 // blub.setSilliness("low"); blub.destroy();
-// Pass `container: element` to keep Blub inside that element's box.
+// Pass `container: element` to keep Blub along the bottom of that element.
 ```
 
 ### Chrome extension

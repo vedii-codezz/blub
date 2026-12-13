@@ -61,8 +61,7 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   let ratio = 0;
 
   return {
-    /** `depth` shrinks Blub toward its feet. */
-    render(look: Look, depth: number) {
+    render(look: Look) {
       const wanted = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
       if (wanted !== ratio) {
         ratio = wanted;
@@ -81,18 +80,14 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
       posePenguin(penguin, { ...stance, x: 0, floor: 0, z: 0, hop });
       penguin.dangle(dangle);
       penguin.paddle(arms);
-      penguin.group.scale.setScalar(depth);
-      penguin.group.position.multiplyScalar(depth);
       face.particles.position.copy(penguin.group.position);
-      face.particles.scale.setScalar(depth);
       face.update(look.t);
       // In front of the beak, whichever way Blub faces.
       puff.group.position.copy(penguin.group.position).add({
-        x: Math.sin(look.heading) * depth,
+        x: Math.sin(look.heading),
         y: 0,
-        z: Math.cos(look.heading) * depth,
+        z: Math.cos(look.heading),
       });
-      puff.group.scale.setScalar(depth);
       puff.update(sneeze);
       renderer.render(scene, camera);
     },

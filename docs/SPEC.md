@@ -34,7 +34,7 @@
 | GitHub Gist sync (token sign-in, local fallback) | | ✅ |
 | Sound effects / music | | ✅ |
 | Mobile polish / PWA install | | ✅ |
-| Companion: roaming mascot widget, no care game (rules below) | | ✅ |
+| Companion: bottom-strip mascot widget, no care game (rules below) | | ✅ |
 | Companion: Chrome extension | | ✅ |
 
 ## User stories
@@ -137,12 +137,11 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 A mascot, not the pet: no needs, decay or pet save. The website game is unchanged.
 
 - `mountBlub({ container?, size = 96, position = "bottom-right", silliness = "normal", persist = true })`; `blub.js` is the script-tag version.
-- Roams the whole window (or `container`) in straight horizontal or vertical legs only, never diagonally. A trip is one leg, or an L with a rest at the corner. About 70% stay on the current row; vertical legs are shorter.
-- Turns on the spot (0.3 s) before each leg, walks it at a constant speed, one waddle step per fixed distance. Side profile going left or right, back going up, front coming down; a little smaller higher up.
-- The same holds for tricks that travel: wobble, belly slide, peek and chase (across first, then up or down). Only dragging is free.
-- Stays in bounds; only a peek goes partly past a side edge. If the window shrinks, Blub is pulled back one axis at a time.
-- Tricks, weighted and with cooldowns: wobble, spin, flap, belly slide, faceplant, chase the cursor, peek, sneeze, dance, yawn and nap, look around.
-- Click: surprised jump, then a giggle. Double-click: a random trick. Drag: dangles, drops where released and bounces; shaking it makes it dizzy.
+- Lives in a strip along the bottom of the window (or `container`), 1.2 × Blub's height, 8 px above the edge. Walks only left and right, with turns, pauses and one constant speed per walk.
+- Side profile when walking; front when idle or doing tricks (a spin turns all the way round). Turns on the spot (0.3 s) before setting off; one waddle step per fixed distance.
+- Stays in the strip through resizing and scrolling; only a peek goes partly past a side edge. Hops stay inside the strip.
+- Tricks, weighted and with cooldowns: wobble, spin, hop, belly slide, faceplant, chase the cursor (sideways, only while it is near the bottom), peek, sneeze, dance, yawn and nap, look around.
+- Click: surprised jump, then a giggle. Double-click: a random trick. Drag: follows the pointer, then falls straight down into the strip and bounces; shaking it makes it dizzy.
 - Silliness (low/normal/high) changes how often tricks happen.
 - Reduced motion: no walking or bouncing; only an occasional gentle idle in place.
-- Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): popup to hide per site or everywhere, pick size S/M/L and silliness. Blub's position carries over between tabs. No network, no remote code, no analytics.
+- Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): popup to hide per site or everywhere, pick size S/M/L and silliness. Blub's place along the strip carries over between tabs. No network, no remote code, no analytics.

@@ -99,7 +99,7 @@ No pet data. `Save` is the website game's only.
 
 | Key | Value | Where |
 |---|---|---|
-| `blub.companion.place` | `{ x, y }`, each 0–1: shares of the area | `localStorage` (script) or `chrome.storage.local` (extension) |
+| `blub.companion.place` | `{ x }`, 0–1: share of the width | `localStorage` (script) or `chrome.storage.local` (extension) |
 | `blub.companion.prefs` | `{ hidden: boolean, hiddenSites: string[], size: "s" \| "m" \| "l", silliness: "low" \| "normal" \| "high" }` | extension only |
 
 `hiddenSites` holds hostnames. Anything invalid falls back to shown, size `m`, silliness `normal`.

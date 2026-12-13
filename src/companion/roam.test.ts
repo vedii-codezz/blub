@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COMPANION } from "../game/config";
+import { CAMERA, COMPANION } from "../game/config";
 import { lookOf } from "./act";
-import { chaseLeg, legs, planTrip, type Point } from "./path";
 import {
   pickTrick,
   shaken,
@@ -16,6 +15,7 @@ import {
   grab,
   jump,
   step,
+  stripFloor,
   surprise,
   type Roam,
   type World,
@@ -25,7 +25,7 @@ const world: World = {
   width: 900,
   height: 600,
   size: 96,
-  cursor: [300, 200],
+  cursor: [300, 560],
   motion: true,
   silliness: "normal",
 };
@@ -33,7 +33,7 @@ const seeded =
   (seed = 1) =>
   () =>
     (seed = (seed * 16807) % 2147483647) / 2147483647;
-const all = { motion: true, hasCursor: true };
+const all = { motion: true, canChase: true };
 const names = Object.keys(COMPANION.tricks) as Trick[];
 
 /** Runs `frames` of 33 ms from `state`, returning every step. */
@@ -49,14 +49,14 @@ function run(
     seen.push((state = step(state, from + i * 33, 33, rand, w)));
   return seen;
 }
-const start = (w = world) => createRoam([800, 600], 0, seeded(7), w);
+const start = (w = world) => createRoam(800, 0, seeded(7), w);
 const inside = (s: Roam, w: World) => {
   const side = w.size * (s.out ? COMPANION.peekAt : 0.5);
   expect(s.x).toBeGreaterThanOrEqual(side);
   expect(s.x).toBeLessThanOrEqual(w.width - side);
-  expect(s.y).toBeGreaterThanOrEqual(w.size);
-  expect(s.y).toBeLessThanOrEqual(w.height);
+  expect(s.y).toBe(stripFloor(w));
 };
+const airborne = (s: Roam) => s.activity === "held" || s.activity === "fall";
 
 describe("behaviour picker", () => {
   it("picks in proportion to the weights", () => {
@@ -95,14 +95,14 @@ describe("behaviour picker", () => {
     expect(pickTrick(busy, 0, seeded(), all)).toBeNull();
   });
 
-  it("skips the chase without a cursor, and lively tricks without motion", () => {
+  it("skips the chase when it cannot, and lively tricks without motion", () => {
     const rand = seeded();
     for (let i = 0; i < 500; i++) {
       expect(
-        pickTrick({}, 0, rand, { motion: true, hasCursor: false })!.name,
+        pickTrick({}, 0, rand, { motion: true, canChase: false })!.name,
       ).not.toBe("chase");
       expect(["nap", "look"]).toContain(
-        pickTrick({}, 0, rand, { motion: false, hasCursor: true })!.name,
+        pickTrick({}, 0, rand, { motion: false, canChase: true })!.name,
       );
     }
   });
@@ -144,28 +144,41 @@ describe("behaviour picker", () => {
   });
 });
 
-describe("roaming", () => {
-  it("roams the whole area, stays in bounds and does every trick", () => {
+describe("roaming the strip", () => {
+  it("covers the width, never leaves the floor, and does every trick", () => {
     const seen = run(start(), 60_000);
-    const cells = new Set<string>();
+    const thirds = new Set<number>();
     for (const s of seen) {
       inside(s, world);
-      cells.add(`${Math.floor(s.x / 300)},${Math.floor((s.y - 1) / 200)}`);
+      expect(s.h).toBe(0);
+      thirds.add(Math.floor(s.x / 300));
     }
-    expect(cells.size).toBe(9);
+    expect([...thirds].sort()).toEqual([0, 1, 2]);
     const done = new Set(seen.map((s) => s.activity));
     for (const name of names) expect(done).toContain(name);
   });
 
-  it("is back inside a shrunken window within a second", () => {
+  it("never hops out of the strip", () => {
+    const room = (COMPANION.roam.bottomStrip - 1) * world.size;
+    const silly: World = { ...world, silliness: "high" };
+    for (const s of run(start(silly), 30_000, silly, seeded(4))) {
+      if (airborne(s)) continue;
+      for (const state of [s, jump(s)]) {
+        const { hop } = lookOf(state, world.size, true, 0);
+        expect((hop * world.size) / CAMERA.blubHeight).toBeLessThanOrEqual(
+          room + 1e-9,
+        );
+      }
+    }
+  });
+
+  it("follows the floor and the sides when the window changes", () => {
     const small = { ...world, width: 400, height: 300 };
     for (const [i, s] of run(start(), 3000).entries()) {
       if (i % 50) continue;
-      // Both axes may need pulling in: one frame each.
-      const after = run(s, 30, small, seeded(i + 1), i * 33).slice(2);
-      for (const a of after) {
+      for (const a of run(s, 30, small, seeded(i + 1), i * 33).slice(1)) {
         inside(a, small);
-        for (const p of a.route) expect(p[1]).toBeLessThanOrEqual(small.height);
+        if (a.target !== null) expect(a.target).toBeLessThanOrEqual(400);
       }
     }
   });
@@ -179,17 +192,19 @@ describe("roaming", () => {
     );
   });
 
-  it("is dragged anywhere, then bounces where it was let go", () => {
-    let s = drag(grab(start()), [200, 150], 0, 33, world);
-    expect(s).toMatchObject({ x: 200, activity: "held" });
-    expect(s.h).toBeGreaterThan(0);
-    const seen = run(drop(s, 0), 60);
+  it("falls straight back to the floor and bounces inside the strip", () => {
+    let s = drag(grab(start()), [200, 100], 0, 33, world);
+    expect(s).toMatchObject({ x: 200, y: stripFloor(world) });
+    expect(s.h).toBeGreaterThan(300);
+    const seen = run(drop(s, 0), 120);
     const landed = seen.findIndex((f) => f.activity !== "fall");
+    for (const f of seen.slice(0, landed)) expect(f.x).toBe(200);
     const heights = seen.slice(0, landed).map((f) => f.h);
-    // Touches down, comes back up, settles.
-    const touch = heights.indexOf(0);
-    expect(touch).toBeGreaterThan(0);
-    expect(Math.max(...heights.slice(touch))).toBeGreaterThan(0);
+    const after = heights.slice(heights.indexOf(0));
+    expect(Math.max(...after)).toBeGreaterThan(0);
+    expect(Math.max(...after)).toBeLessThanOrEqual(
+      (COMPANION.roam.bottomStrip - 1) * world.size,
+    );
     s = seen[landed];
     expect(s).toMatchObject({ x: 200, h: 0, activity: "idle" });
   });
@@ -198,7 +213,7 @@ describe("roaming", () => {
     let s = grab(start());
     for (let i = 0; i < 16; i++)
       s = drag(s, [i % 2 ? 200 : 500, 300], i * 50, 50, world);
-    const seen = run(drop(s, 800), 60);
+    const seen = run(drop(s, 800), 90);
     expect(seen.map((f) => f.activity)).toContain("dizzy");
   });
 
@@ -209,84 +224,24 @@ describe("roaming", () => {
     expect(names).toContain(surprise(jumping, 0, seeded(), world).activity);
   });
 
-  it("faces the way of the leg: side, back or front", () => {
-    const facing = (dir: Roam["dir"]) =>
-      lookOf({ ...start(), activity: "walk", dir }, 96, true, 0).heading;
-    expect(facing("right")).toBe(COMPANION.profile);
-    expect(facing("left")).toBe(-COMPANION.profile);
-    expect(facing("down")).toBe(0);
-    expect(facing("up")).toBe(Math.PI);
-  });
-});
-
-describe("straight legs", () => {
-  const axisAligned = (from: Point, route: readonly Point[]) => {
-    for (const to of route) {
-      expect(to[0] === from[0] || to[1] === from[1]).toBe(true);
-      from = to;
-    }
-  };
-
-  it("makes one leg along a row or column, else an L", () => {
-    expect(legs([1, 2], [9, 2], false)).toEqual([[9, 2]]);
-    expect(legs([1, 2], [1, 8], true)).toEqual([[1, 8]]);
-    expect(legs([1, 2], [9, 8], true)).toEqual([
-      [9, 2],
-      [9, 8],
-    ]);
-    expect(legs([1, 2], [9, 8], false)).toEqual([
-      [1, 8],
-      [9, 8],
-    ]);
+  it("chases sideways, and only a low cursor", () => {
+    const chasing: Roam = { ...start(), activity: "chase", ms: 60_000 };
+    const moved = run(chasing, 60).at(-1)!;
+    expect(moved.x).toBeLessThan(chasing.x);
+    expect(moved.y).toBe(chasing.y);
+    const high: World = { ...world, cursor: [300, 50] };
+    expect(run(moved, 1, high).at(-1)!.activity).toBe("idle");
+    for (const s of run(start(high), 30_000, high, seeded(9)))
+      expect(s.activity).not.toBe("chase");
   });
 
-  it("plans mostly level trips, with short, in-bounds climbs", () => {
-    const rand = seeded(11);
-    let level = 0;
-    for (let i = 0; i < 5000; i++) {
-      const from: Point = [48 + rand() * 804, 96 + rand() * 504];
-      const route = planTrip(from, world, rand);
-      axisAligned(from, route);
-      for (const [x, y] of route) {
-        expect(x).toBeGreaterThanOrEqual(48);
-        expect(x).toBeLessThanOrEqual(852);
-        expect(y).toBeGreaterThanOrEqual(96);
-        expect(y).toBeLessThanOrEqual(600);
-        expect(Math.abs(y - from[1])).toBeLessThanOrEqual(
-          COMPANION.trips.rise[1] * world.height,
-        );
-      }
-      if (route.every((p) => p[1] === from[1])) level++;
-    }
-    expect(level / 5000).toBeCloseTo(COMPANION.trips.horizontal, 1);
-  });
-
-  it("chases across first, then up or down", () => {
-    expect(chaseLeg([100, 100], [300, 400], 20)).toEqual([300, 100]);
-    expect(chaseLeg([290, 100], [300, 400], 20)).toEqual([290, 400]);
-    expect(chaseLeg([290, 390], [300, 400], 20)).toBeNull();
-  });
-
-  it("never moves on both axes at once, whatever it is doing", () => {
-    const rand = seeded(2);
-    const done = new Set<string>();
-    let s = start();
-    let w: World = { ...world, silliness: "high" };
-    for (let i = 1; i < 60_000; i++) {
-      // A wandering cursor and a window that keeps changing size.
-      if (i % 40 === 0)
-        w = { ...w, cursor: [rand() * w.width, rand() * w.height] };
-      if (i % 700 === 0)
-        w = { ...w, width: 300 + rand() * 600, height: 250 + rand() * 350 };
-      const before = s;
-      s = step(s, i * 33, 33, rand, w);
-      expect(s.x === before.x || s.y === before.y).toBe(true);
-      axisAligned([s.x, s.y], s.route.slice(0, 1));
-      axisAligned(s.route[0] ?? [s.x, s.y], s.route.slice(1));
-      if (s.moving) done.add(s.activity);
-    }
-    for (const name of ["walk", "wobble", "slide", "peek", "chase"])
-      expect(done).toContain(name);
+  it("faces its way when walking, and the front otherwise", () => {
+    const facing = (state: Partial<Roam>) =>
+      lookOf({ ...start(), ...state }, 96, true, 0).heading;
+    expect(facing({ activity: "walk", dir: "right" })).toBe(COMPANION.profile);
+    expect(facing({ activity: "walk", dir: "left" })).toBe(-COMPANION.profile);
+    for (const activity of ["idle", "hop", "nap"] as const)
+      expect(facing({ activity })).toBe(0);
   });
 
   it("takes one waddle step per fixed distance", () => {
@@ -297,26 +252,23 @@ describe("straight legs", () => {
     }
   });
 
-  it("turns on the spot before each leg, then keeps one speed", () => {
+  it("turns on the spot before setting off, then keeps one speed", () => {
     const seen = run(start(), 20_000);
     const frames = COMPANION.turnMs / 33;
     let still = 0;
     let speed = 0;
     for (let i = 1; i < seen.length; i++) {
       const [a, b] = [seen[i - 1], seen[i]];
-      const moved = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
-      if (b.activity !== "walk") {
-        still = speed = 0;
-      } else if (!moved) {
+      const moved = Math.abs(b.x - a.x);
+      if (b.activity !== "walk") still = speed = 0;
+      else if (!moved) {
         still++;
         speed = 0;
       } else {
-        if (still && b.dir !== a.from)
-          expect(still).toBeGreaterThan(frames - 2);
-        // The last step of a leg may be short.
-        if (speed && b.dir === a.dir && b.route.length === a.route.length)
-          expect(moved).toBeCloseTo(speed);
-        speed = b.route.length === a.route.length ? moved : 0;
+        if (still) expect(still).toBeGreaterThan(frames - 2);
+        // The last step may be short.
+        if (speed && b.target !== null) expect(moved).toBeCloseTo(speed);
+        speed = b.target === null ? 0 : moved;
         still = 0;
       }
     }

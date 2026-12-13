@@ -146,9 +146,10 @@
 - Reduced motion: snacks fall at 0.6× speed (which makes the game easier), no snow, no wiggle, the camera cuts.
 
 ## Companion
-- Blub alone on a transparent canvas, same model and faces. Height 96px by default; S/M/L are 64/96/128; 75% of that at the top of the window.
-- Walking is straight across or straight up and down. Left or right: side profile (turned just enough to show an eye), flippers swinging fore and aft. Up: back, getting smaller. Down: front, getting bigger.
-- A 0.3 s turn on the spot comes before each leg; a short rest at the corner of an L. Constant speed, one step per 0.22 Blub-heights.
+- Blub alone on a transparent canvas, same model and faces. Height 96px by default; S/M/L are 64/96/128.
+- A strip along the bottom, 1.2 × Blub's height and 8 px above the edge. Blub is never drawn from behind except mid-spin.
+- Walking: side profile (turned just enough to show an eye), flippers swinging fore and aft. Idle and tricks: front.
+- A 0.3 s turn on the spot before setting off. Constant speed, one step per 0.22 Blub-heights.
 - Numbers (weights, cooldowns, speeds) are `COMPANION` in `config.ts`.
 
 | Action | Face | Movement |
@@ -156,7 +157,7 @@
 | walk, peek | content | waddle; peek leans in from the edge |
 | idle, wobble | happy | wobble sways more |
 | spin | content | three turns |
-| flap, dance, chase | playing (sparkles) | hops and flaps |
+| hop, dance, chase | playing (sparkles) | one small hop; sways; runs after the cursor |
 | belly slide | petted | tipped forward, fast |
 | faceplant | sad, then content | face down, gets up |
 | sneeze | sleepy, then hungry (open mouth) | dip and a snow puff |
@@ -164,7 +165,7 @@
 | look around | bored | turns side to side |
 | click | hungry (surprise), then petted | jump, giggle |
 | dizzy | playing (sparkles) | sways |
-| held, falling | content | feet dangle, flippers up, bounce |
+| held, falling | content | feet dangle, flippers up, falls straight, small bounce |
 
 Surprise and sneeze borrow the hungry face, so its belly rumble marks show briefly.
 

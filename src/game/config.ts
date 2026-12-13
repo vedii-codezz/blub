@@ -349,32 +349,22 @@ export const COMPANION = {
   pitch: 0.14,
   fps: 30,
   maxFrameMs: 100,
-  /** Gap from the edges when first shown. */
+  /** Gap from the side edge when first shown. */
   margin: 16,
-  /** Walking speed in Blub-heights per second, the same along every leg. */
-  speed: 0.7,
-  /** Size at the top of the screen; the bottom is 1. */
-  depthTop: 0.75,
   /**
-   * Walks: the share that stay on one row, then for the rest how often it is
-   * straight up or down, how often it heads down, and how far (share of height).
+   * The strip Blub lives in, along the bottom: its height in Blub-heights (what
+   * is above 1 is room to hop) and its gap from the edge in pixels.
    */
-  trips: {
-    horizontal: 0.7,
-    verticalOnly: 0.3,
-    toBottom: 0.3,
-    rise: [0.15, 0.3],
-  },
-  /** Turning on the spot before a leg, and the rest at a corner before that. */
+  roam: { bottomStrip: 1.2, bottomMargin: 8 },
+  /** Walking speed in Blub-heights per second. */
+  speed: 0.7,
+  /** Turning on the spot before setting off. */
   turnMs: 300,
-  cornerMs: 250,
   /** Sideways heading: a profile, a touch toward the viewer so an eye shows. */
   profile: 1.35,
   /** Distance per waddle step, in Blub-heights, and the flippers' swing. */
   stepLength: 0.22,
   armSwing: 1,
-  /** A chase ignores offsets smaller than this, in Blub-heights. */
-  chaseSlack: 0.25,
   pauseMs: [800, 3500],
   /** Time between tricks, multiplied per silliness level. */
   trickGapMs: [4000, 9000],
@@ -383,7 +373,7 @@ export const COMPANION = {
   tricks: {
     wobble: { weight: 10, cooldownMs: 20_000, ms: [3000, 6000] },
     spin: { weight: 8, cooldownMs: 25_000, ms: [1200, 1800] },
-    flap: { weight: 10, cooldownMs: 15_000, ms: [1400, 2100] },
+    hop: { weight: 10, cooldownMs: 15_000, ms: [700, 700] },
     slide: { weight: 8, cooldownMs: 30_000, ms: [6000, 6000] },
     faceplant: { weight: 5, cooldownMs: 45_000, ms: [2800, 3200] },
     chase: { weight: 8, cooldownMs: 40_000, ms: [3000, 6000] },
@@ -402,9 +392,10 @@ export const COMPANION = {
   chaseSpeed: 1.8,
   /** How near the cursor a chase stops, and a peek's centre from the edge. */
   chaseStop: 0.8,
+  /** A cursor this close to the floor, in Blub-heights, can be chased. */
+  chaseNear: 2.5,
   peekAt: 0.1,
-  /** Lift while held and falling physics, in Blub-heights. */
-  lift: 0.6,
+  /** Falling physics, in Blub-heights. */
   gravity: 14,
   bounce: 0.4,
   restSpeed: 1,

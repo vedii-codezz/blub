@@ -26,7 +26,7 @@ export function pickTrick(
   readyAt: ReadyAt,
   now: number,
   rand: () => number,
-  { motion, hasCursor }: { motion: boolean; hasCursor: boolean },
+  { motion, canChase }: { motion: boolean; canChase: boolean },
 ) {
   const open = Object.entries(COMPANION.tricks)
     .map(([name, trick]) => ({ name: name as Trick, ...trick }))
@@ -34,7 +34,7 @@ export function pickTrick(
       (t) =>
         (readyAt[t.name] ?? 0) <= now &&
         (motion || "gentle" in t) &&
-        (hasCursor || t.name !== "chase"),
+        (canChase || t.name !== "chase"),
     );
   const chosen = weighted(open, rand);
   if (!chosen) return null;
