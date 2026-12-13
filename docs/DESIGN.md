@@ -3,7 +3,7 @@
 ## Direction
 - Cute, soft, calm. Chunky pixels, rounded UI, pastel colors.
 - Blub is an original chubby penguin: dark gray head and back (3 tones), white face and belly front with a light-gray belly patch, big square black eyes, pink cheeks, small yellow beak and feet, two flipper nubs. Flat shading, thick 1px black outline, about 32×32 pixels.
-- Look reference: `docs/penguin.jpeg` (owned by the project author; reference only, not shipped in the app).
+- Look reference: `docs/reference/penguin.jpeg` (owned by the project author; kept locally, gitignored, not shipped in the app).
 - Low-poly rounded 3D body with a hand-made palette texture (nearest-neighbor), unlit, rendered into a **64×64 square** and upscaled (CSS `image-rendering: pixelated`). The outline is a slightly larger inside-out hull.
 - Face is a **separate pixel-art sprite layer** drawn over the body (not part of its texture), one texel per render pixel. It follows the body's position (later squash/stretch) and stays upright. Swapped per mood.
 - UI is flat pixel-styled HTML around the canvas.

@@ -3,6 +3,7 @@
 ## Decisions
 - Audience: personal / portfolio.
 - Neglect: Blub never dies. Zeroed needs make Blub sad/sulky; care restores it.
+- Render target: 64×64, so the penguin is about 32×32 pixels.
 
 ## Feature list
 | Feature | MVP | Later |
@@ -83,7 +84,6 @@ When several conditions apply, the **first match in this order wins**:
 - Single pet per browser; one save slot.
 - Desktop + mobile browsers (modern evergreen), WebGL required.
 - Content = no need < `LOW_BELOW` but not all ≥ `HAPPY_AT`; happy = all ≥ `HAPPY_AT` (confirmed).
-- Render target is 64×64, so the penguin is about 32×32 pixels.
 
 ## Out of scope
 - Native apps, app stores.
