@@ -1,5 +1,12 @@
 import type { Silliness } from "../src/companion/behaviour";
-import { loadPrefs, PREFS_KEY, setSite, type Prefs, type Size } from "./prefs";
+import {
+  CHATTY,
+  loadPrefs,
+  PREFS_KEY,
+  setSite,
+  type Prefs,
+  type Size,
+} from "./prefs";
 
 const find = <T extends HTMLElement>(selector: string) =>
   document.querySelector(selector) as T;
@@ -10,6 +17,7 @@ const radios = (name: string) => [
 ];
 const sizes = radios("size");
 const levels = radios("silliness");
+const chatty = find<HTMLInputElement>("#chatty");
 
 async function start() {
   let prefs = await loadPrefs();
@@ -23,6 +31,10 @@ async function start() {
     here.disabled = !url || prefs.hidden;
     for (const input of sizes) input.checked = input.value === prefs.size;
     for (const input of levels) input.checked = input.value === prefs.silliness;
+    chatty.value = String(CHATTY.indexOf(prefs.chatty));
+    const name = prefs.chatty[0].toUpperCase() + prefs.chatty.slice(1);
+    chatty.ariaValueText = name;
+    find("#chatty-name").textContent = name;
   };
   const change = (next: Prefs) => {
     prefs = next;
@@ -44,6 +56,9 @@ async function start() {
     input.addEventListener("change", () =>
       change({ ...prefs, silliness: input.value as Silliness }),
     );
+  chatty.addEventListener("input", () =>
+    change({ ...prefs, chatty: CHATTY[Number(chatty.value)] }),
+  );
   show();
 }
 

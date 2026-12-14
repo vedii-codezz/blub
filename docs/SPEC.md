@@ -143,5 +143,6 @@ A mascot, not the pet: no needs, decay or pet save. The website game is unchange
 - Tricks, weighted and with cooldowns: wobble, spin, hop, belly slide, faceplant, chase the cursor (sideways, only while it is near the bottom), peek, sneeze, dance, yawn and nap, look around.
 - Click: surprised jump, then a giggle. Double-click: a random trick. Drag: follows the pointer, then falls straight down into the strip and bounces; shaking it makes it dizzy.
 - Silliness (low/normal/high) changes how often tricks happen.
+- Speech bubbles above Blub, one at a time, 2.5–4 s. Chatty: Off / Rarely (default) / Often. Unprompted lines come 12–35 s apart (Often: 0.4 ×), starting with whatever Blub does next. Clicks, double-clicks, landing and dizziness are answered at once. None while dragged; Off means none at all; under reduced motion only clicks and double-clicks are answered. A line matches the action and is not one of the last three.
 - Reduced motion: no walking or bouncing; only an occasional gentle idle in place.
 - Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): popup to hide per site or everywhere, pick size S/M/L and silliness. Blub's place along the strip carries over between tabs. No network, no remote code, no analytics.

@@ -1,11 +1,13 @@
 /** How each activity looks: face, pose and body movement. Pure. */
-import { CAMERA, COMPANION } from "../game/config";
+import { CAMERA, COMPANION, POSES } from "../game/config";
 import type { ExpressionName } from "../render/expressions";
 import type { Dir, Roam } from "./roam";
 
 export interface Look {
   /** Face and base pose, from the game's own expressions. */
   name: ExpressionName;
+  /** A different face over that pose. */
+  face?: ExpressionName;
   /** Time in the pose. 0 holds it still. */
   t: number;
   heading: number;
@@ -98,8 +100,9 @@ export function lookOf(
     case "hop":
       return {
         ...look,
-        name: "playing",
-        hop: Math.sin(Math.min(part, 1) * Math.PI) * HOP,
+        // The face only: the "playing" pose would bounce on top of the hop.
+        face: "playing",
+        hop: Math.sin(Math.min(part, 1) * Math.PI) * HOP - POSES.content.bob,
         raise: Math.abs(swing(t, 250)),
       };
     case "slide":
@@ -147,10 +150,10 @@ export function lookOf(
     case "dance":
       return {
         ...look,
-        name: "playing",
+        face: "playing",
         heading: swing(t, 1400) * 0.8,
         lean: swing(t, 700) * 0.35,
-        hop: Math.abs(swing(t, 700)) * HOP * 0.5,
+        hop: Math.abs(swing(t, 700)) * (HOP - POSES.content.bob) * 0.5,
       };
     case "nap":
       return t < COMPANION.yawnMs

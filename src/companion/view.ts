@@ -57,7 +57,7 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   scene.add(penguin.group, face.particles, puff.group);
   face.particles.quaternion.copy(camera.quaternion);
 
-  let shown = "";
+  let shown: Look["name"] | null = null;
   let ratio = 0;
 
   return {
@@ -72,11 +72,11 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
           false,
         );
       }
-      if (look.name !== shown) {
-        shown = look.name;
-        face.show(look.name);
+      const { hop, puff: sneeze, dangle, arms, face: over, ...stance } = look;
+      if ((over ?? look.name) !== shown) {
+        shown = over ?? look.name;
+        face.show(shown);
       }
-      const { hop, puff: sneeze, dangle, arms, ...stance } = look;
       posePenguin(penguin, { ...stance, x: 0, floor: 0, z: 0, hop });
       penguin.dangle(dangle);
       penguin.paddle(arms);

@@ -29,6 +29,11 @@
         margin: 0;
         white-space: nowrap;
       }
+      input[type="range"] {
+        width: 100%;
+        margin: 0;
+        accent-color: #2b2a3a;
+      }
     </style>
   </head>
   <body>
@@ -48,6 +53,8 @@
       >
       <label><input type="radio" name="silliness" value="high" /> High</label>
     </fieldset>
+    <label for="chatty">Chatty: <span id="chatty-name"></span></label>
+    <input type="range" id="chatty" min="0" max="2" step="1" />
     <script src="popup.js"></script>
   </body>
 </html>

@@ -30,9 +30,12 @@ function apply(prefs: Prefs) {
   if (wanted !== size) {
     size = wanted;
     blub?.destroy();
-    blub = wanted ? mountBlub({ size: wanted, store }) : null;
+    blub = wanted
+      ? mountBlub({ size: wanted, store, chatty: prefs.chatty })
+      : null;
   }
   blub?.setSilliness(prefs.silliness);
+  blub?.setChatty(prefs.chatty);
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {

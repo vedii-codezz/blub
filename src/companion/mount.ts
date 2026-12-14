@@ -2,6 +2,14 @@
 import { COMPANION } from "../game/config";
 import { lookOf } from "./act";
 import type { Silliness } from "./behaviour";
+import { createBubble } from "./bubble";
+import {
+  chat,
+  createChatter,
+  setLevel,
+  type ChatEvent,
+  type Chatty,
+} from "./chatter";
 import css from "./companion.css?inline";
 import { localPlace, type PlaceStore } from "./place";
 import {
@@ -26,6 +34,8 @@ export interface MountOptions {
   /** The corner Blub starts in, the first time. */
   position?: "bottom-right" | "bottom-left";
   silliness?: Silliness;
+  /** How often it says things. */
+  chatty?: Chatty;
   /** Remember where Blub was. */
   persist?: boolean;
   /** Where that is kept. Default: this site's localStorage. */
@@ -34,6 +44,7 @@ export interface MountOptions {
 
 export interface Companion {
   setSilliness(level: Silliness): void;
+  setChatty(level: Chatty): void;
   destroy(): void;
 }
 
@@ -58,13 +69,18 @@ const HOST_STYLE = [
   .map((rule) => `${rule} !important`)
   .join(";");
 
-const NONE: Companion = { setSilliness() {}, destroy() {} };
+const NONE: Companion = {
+  setSilliness() {},
+  setChatty() {},
+  destroy() {},
+};
 
 export function mountBlub({
   container,
   size = COMPANION.size,
   position = "bottom-right",
   silliness = "normal",
+  chatty = "rarely",
   persist = true,
   store = localPlace,
 }: MountOptions = {}): Companion {
@@ -91,7 +107,8 @@ export function mountBlub({
   } catch {
     return NONE; // No WebGL: leave the page alone.
   }
-  root.append(canvas, hit);
+  const bubble = createBubble();
+  root.append(canvas, hit, bubble.element);
   document.documentElement.append(host);
 
   const listeners = new AbortController();
@@ -125,6 +142,16 @@ export function mountBlub({
   const inset = COMPANION.margin + size / 2;
   let roam = at(position === "bottom-left" ? inset : area().width - inset);
 
+  let talk = chatty;
+  let chatter = createChatter(performance.now(), Math.random, talk);
+  const hear = (event?: ChatEvent) => {
+    chatter = chat(chatter, roam, performance.now(), Math.random, {
+      level: talk,
+      motion: !still.matches,
+      event,
+    });
+  };
+
   // Only the place is kept, so another tab or page can carry on from it.
   const remember = () => {
     const share = roam.x / Math.max(area().width, 1);
@@ -157,6 +184,7 @@ export function mountBlub({
       );
       if (moved <= COMPANION.dragPx) return;
       roam = grab(roam);
+      hear();
       dragged = true;
     }
     const box = area();
@@ -180,9 +208,11 @@ export function mountBlub({
   hit.addEventListener("click", () => {
     if (dragged) return void (dragged = false);
     roam = jump(roam);
+    hear("click");
   });
   hit.addEventListener("dblclick", () => {
     roam = surprise(roam, performance.now(), Math.random, world());
+    hear("trick");
   });
 
   addEventListener(
@@ -205,6 +235,11 @@ export function mountBlub({
     const around = world();
     roam = step(roam, now, frameMs, Math.random, around);
     const look = lookOf(roam, size, around.motion, now);
+    hear();
+    const { said } = chatter;
+    // A line's own face only while standing or walking: tricks have theirs.
+    if (roam.activity === "idle" || roam.activity === "walk")
+      look.face = said?.face;
     view.render(look);
 
     const box = area();
@@ -219,6 +254,17 @@ export function mountBlub({
     hit.style.width = `${width}px`;
     hit.style.height = `${height}px`;
     hit.style.transform = `translate(${x - width / 2}px, ${feet - height}px)`;
+
+    const viewW = document.documentElement.clientWidth;
+    const onScreen =
+      x >= 0 && x <= viewW && feet >= 0 && feet - size <= innerHeight;
+    bubble.update(onScreen ? (said?.text ?? null) : null, {
+      x,
+      head: feet - size * COMPANION.roam.bottomStrip,
+      feet,
+      viewW,
+      viewH: innerHeight,
+    });
   };
   const run = () => {
     cancelAnimationFrame(frame);
@@ -243,6 +289,11 @@ export function mountBlub({
   return {
     setSilliness(next) {
       level = next;
+    },
+    setChatty(next) {
+      if (next === talk) return;
+      talk = next;
+      chatter = setLevel(chatter, performance.now(), Math.random, talk);
     },
     destroy() {
       if (gone) return;

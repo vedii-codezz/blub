@@ -94,7 +94,9 @@ A small mascot Blub for other pages. No needs to look after: it lives in a thin 
 | Drag | dangles, then falls straight back down to the strip and bounces |
 | Shake while dragging | gets dizzy |
 
-If your system asks for reduced motion it stays put, with an occasional quiet moment.
+Now and then Blub says something silly in a speech bubble, to match what it is doing. The lines are in [`src/companion/phrases.ts`](src/companion/phrases.ts).
+
+If your system asks for reduced motion it stays put, with an occasional quiet moment, and only speaks when clicked.
 
 It comes as a script for your own site and as a Chrome extension. Build either one from this repository (`npm install` first).
 
@@ -110,13 +112,13 @@ This writes `dist-widget/blub.js` (script tag) and `dist-widget/blub.mjs` (ES mo
 <script src="/blub.js" data-size="96" data-silliness="normal"></script>
 ```
 
-`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
+`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-chatty` is `off`, `rarely` (default) or `often`, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
 
 ```js
 import { mountBlub } from "./blub.mjs";
 
 const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" });
-// blub.setSilliness("low"); blub.destroy();
+// blub.setSilliness("low"); blub.setChatty("off"); blub.destroy();
 // Pass `container: element` to keep Blub along the bottom of that element.
 ```
 
@@ -133,7 +135,7 @@ Then in Chrome:
 3. Choose **Load unpacked** and pick the `dist-extension` folder (or press reload on it after rebuilding).
 4. Reload any tabs that were already open.
 
-The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L) and silliness. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
+The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L), silliness and how chatty Blub is. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
 
 Chrome will warn that the extension can "read and change all your data on all websites": that is what putting Blub on every page requires. It cannot appear on `chrome://` pages or the Chrome Web Store.
 

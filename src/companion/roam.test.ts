@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAMERA, COMPANION } from "../game/config";
+import { CAMERA, COMPANION, POSES } from "../game/config";
 import { lookOf } from "./act";
 import {
   pickTrick,
@@ -165,8 +165,10 @@ describe("roaming the strip", () => {
       if (airborne(s)) continue;
       // The click jump is highest 30% of the way through.
       for (const state of [s, { ...jump(s), t: COMPANION.jumpMs * 0.3 }]) {
-        const { hop } = lookOf(state, world.size, true, 0);
-        expect((hop * world.size) / CAMERA.blubHeight).toBeLessThanOrEqual(
+        const look = lookOf(state, world.size, true, 0);
+        // The pose bounces too.
+        const lift = POSES[look.name].bob + look.hop;
+        expect((lift * world.size) / CAMERA.blubHeight).toBeLessThanOrEqual(
           room + 1e-9,
         );
       }

@@ -115,6 +115,7 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [x] Tricks, click, double-click, drag with bounce and dizziness, silliness level
 - [x] Confined to a bottom strip: left and right only (replaced free roaming), checked frame by frame
 - [x] Checked in Chromium on sample pages (hostile CSS, strict CSP, reduced motion)
+- [x] Speech bubbles with lines per action, Chatty setting, with tests
 - [ ] Try the popup's "Show on this site" from the toolbar in real Chrome
 - [ ] Check on real sites, a touch screen and a screen reader
 - [ ] Watch it for a while and tune weights and speeds

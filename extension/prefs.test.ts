@@ -10,7 +10,9 @@ describe("extension settings", () => {
         hiddenSites: [],
         size: "m",
         silliness: "normal",
+        chatty: "rarely",
       });
+    expect(parsePrefs({ chatty: "off" }).chatty).toBe("off");
     expect(parsePrefs({ silliness: "high" }).silliness).toBe("high");
   });
 

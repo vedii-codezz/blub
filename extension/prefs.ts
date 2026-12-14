@@ -1,5 +1,6 @@
 /** Where, how big and how silly Blub is. */
 import type { Silliness } from "../src/companion/behaviour";
+import type { Chatty } from "../src/companion/chatter";
 import { COMPANION } from "../src/game/config";
 
 export type Size = keyof typeof COMPANION.sizes;
@@ -9,7 +10,11 @@ export interface Prefs {
   hiddenSites: string[];
   size: Size;
   silliness: Silliness;
+  chatty: Chatty;
 }
+
+/** In the order of the popup slider. */
+export const CHATTY: readonly Chatty[] = ["off", "rarely", "often"];
 
 export const PREFS_KEY = "blub.companion.prefs";
 
@@ -25,6 +30,7 @@ export function parsePrefs(value: unknown): Prefs {
       v.silliness && Object.hasOwn(COMPANION.silliness, v.silliness)
         ? v.silliness
         : "normal",
+    chatty: CHATTY.includes(v.chatty!) ? v.chatty! : "rarely",
   };
 }
 

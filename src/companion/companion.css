@@ -30,3 +30,55 @@ canvas {
   outline: 3px solid #2b2a3a;
   outline-offset: 2px;
 }
+
+.bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 6px 10px;
+  border: 2px solid #2b2a3a;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgb(43 42 58 / 25%);
+  color: #2b2a3a;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fade),
+    visibility var(--fade);
+}
+
+.bubble.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail);
+  bottom: -7px;
+  width: 8px;
+  height: 8px;
+  border: solid #2b2a3a;
+  border-width: 0 2px 2px 0;
+  background: #ffffff;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.bubble.below::after {
+  top: -7px;
+  bottom: auto;
+  border-width: 2px 0 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    transition: none;
+  }
+}

@@ -152,6 +152,8 @@
 - A 0.3 s turn on the spot before setting off. Constant speed, one step per 0.22 Blub-heights.
 - Numbers (weights, cooldowns, speeds) are `COMPANION` in `config.ts`.
 
+**Speech bubble:** white, 2px UI-ink border and text, 14px corners, soft shadow (UI ink at 25%), 600 14px system font, at most 220px wide. A tail points at Blub; it leans to one side and mirrors or flips to stay on screen; fades in and out (no fade under reduced motion). While Blub stands or walks, a line may bring its own face.
+
 | Action | Face | Movement |
 |---|---|---|
 | walk, peek | content | waddle; peek leans in from the edge |

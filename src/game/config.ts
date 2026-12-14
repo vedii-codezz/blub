@@ -395,6 +395,22 @@ export const COMPANION = {
   /** A cursor this close to the floor, in Blub-heights, can be chased. */
   chaseNear: 2.5,
   peekAt: 0.1,
+  /** Speech bubbles. `gapTimes` scales the gap per "Chatty" level. */
+  bubble: {
+    minGapMs: 12_000,
+    maxGapMs: 35_000,
+    showMs: [2500, 4000],
+    fadeMs: 250,
+    gapTimes: { rarely: 1, often: 0.4 },
+    font: "600 14px/1.3 system-ui, sans-serif",
+    maxWidth: 220,
+    /** Pixels kept clear of the viewport edges, and between tail and head. */
+    inset: 6,
+    tailGap: 9,
+    tailEdge: 16,
+    /** Where the tail sits along the bubble, when there is room. */
+    lean: 0.3,
+  },
   /** Falling physics, in Blub-heights. */
   gravity: 14,
   bounce: 0.4,
