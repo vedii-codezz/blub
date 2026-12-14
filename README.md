@@ -17,12 +17,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/blub.png" width="720" alt="Blub, a round 3D penguin, waving on a snowy island with pine trees, a snowman and an igloo; need bars at the top right and five round buttons along the bottom">
+  <img src="docs/media/blub.jpg" width="720" alt="Blub, a round 3D penguin, waving on pale snow among blue fir trees, a golden tree and daisies, under a powder-blue winter backdrop; need bars at the top right and five round buttons along the bottom">
 </p>
 
 | Fast asleep | Snack catch |
 | :---: | :---: |
-| <img src="docs/media/sleeping.png" width="400" alt="Blub lying on its side asleep on the island, with z letters floating above"> | <img src="docs/media/snack-catch.png" width="400" alt="A shrimp falling toward Blub, with the snack count and the seconds left"> |
+| <img src="docs/media/sleeping.jpg" width="400" alt="Blub asleep on its side under a blue blanket, head on a cream pillow, with z letters floating above"> | <img src="docs/media/snack-catch.jpg" width="400" alt="A fish falling toward Blub, with the snack count and the seconds left"> |
 
 ## Contents
 
@@ -39,7 +39,7 @@
 
 ## ✨ Features
 
-- **A 3D island.** A smooth low-poly world that fills the window. Blub waddles around while the camera follows.
+- **A cosy winter world.** Pale snow, fir trees with gold stars, a golden tree, swaying daisies and little gifts against a powder-blue paper backdrop. Blub waddles around while the camera follows. The earlier island-in-the-sky look is one setting away (`THEME` in [config.ts](src/game/config.ts)).
 - **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain in real time, and Blub's face and pose show it. Blub never dies.
 - **Care and play.** Feed, Play, Clean, Sleep, tap to pet, and a 30-second snack catch.
 - **Bedtime.** A pillow pops in and a scalloped blanket covers a sleeping Blub, rising and falling as it breathes.
@@ -241,6 +241,7 @@ More detail: [Spec](docs/SPEC.md) · [Design](docs/DESIGN.md) · [Architecture](
 
 **Done**
 - [x] 3D island world
+- [x] Cosy winter look, with the classic look kept as a theme
 - [x] Companion widget and Chrome extension
 - [x] Speech bubbles
 - [x] Cursor pointing

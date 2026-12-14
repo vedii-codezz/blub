@@ -77,12 +77,16 @@ virtual-pet/
 │  │  ├─ mood.ts       mood derivation (priority order in SPEC)
 │  │  ├─ snack.ts      snack-catch rules (time and random passed in)
 │  │  ├─ toys.ts       which toy is out, and the bedtime progress (pure)
+│  │  ├─ scenery.ts    seeded places for the small scenery (pure)
 │  │  └─ *.test.ts
 │  ├─ render/
 │  │  ├─ scene.ts      lights, per-frame update, picking
 │  │  ├─ animate.ts    applies a pose to the penguin
 │  │  ├─ camera.ts     where the camera sits (pure)
-│  │  ├─ world.ts      sky, island, water, props, clouds, snow
+│  │  ├─ world.ts      sky, snow, and the classic island, props and clouds
+│  │  ├─ cozy.ts       the cozy ground, trees, daisies and gold
+│  │  ├─ cozyShapes.ts merged vertex-coloured trees and gifts
+│  │  ├─ backdrop.ts   paper prints drawn on a canvas, drifting behind
 │  │  ├─ materials.ts  toon paint, outlines, disposal bin
 │  │  ├─ penguin.ts    penguin meshes and body texture
 │  │  ├─ face.ts       face decal and particles

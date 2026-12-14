@@ -1,6 +1,7 @@
-/** The island in the sky: ground, water ring, props, clouds and snow. */
+/** The sky, the snow, and the classic look: an island with props and clouds. */
 import {
   CircleGeometry,
+  Color,
   ConeGeometry,
   CylinderGeometry,
   DataTexture,
@@ -27,11 +28,15 @@ import {
   ISLAND,
   PROP_OUTLINE,
   PROPS,
+  SCENERY,
   SKY,
   SNOW,
+  THEME,
   WATER,
   type PropKind,
+  type Theme,
 } from "../game/config";
+import { createCozy } from "./cozy";
 import { outlined, type Bin, type Paint } from "./materials";
 import { groundHeight } from "./wander";
 
@@ -50,8 +55,7 @@ export function createSky(bin: Bin) {
   return texture;
 }
 
-/** `group` holds everything; `floor` is the snow that taps land on. */
-export function createWorld(bin: Bin, paint: Paint) {
+function createIsland(bin: Bin, paint: Paint) {
   const world = new Group();
   const { radius, drop, depth, segments } = ISLAND;
 
@@ -140,7 +144,7 @@ export function createWorld(bin: Bin, paint: Paint) {
     scale: [number, number, number],
     position: [number, number, number],
   ];
-  const build: Record<PropKind, (r: number) => Piece[]> = {
+  const build: Partial<Record<PropKind, (r: number) => Piece[]>> = {
     pine: (r) => [
       [stick, trunk, [r * 0.2, 0.5, r * 0.2], [0, 0.25, 0]],
       [cone, pineDark, [r * 1.15, 1.1, r * 1.15], [0, 0.95, 0]],
@@ -175,7 +179,8 @@ export function createWorld(bin: Bin, paint: Paint) {
     const prop = new Group();
     // Sunk a little, so nothing floats on the slope.
     prop.position.set(x, groundHeight(x, z) - 0.08, z);
-    for (const [geometry, material, scale, position] of build[kind](r)) {
+    for (const [geometry, material, scale, position] of build[kind]?.(r) ??
+      []) {
       // Flat doors and tiny features would look blobby with an outline.
       const mesh = outlined(
         geometry,
@@ -207,7 +212,7 @@ export function createWorld(bin: Bin, paint: Paint) {
 }
 
 /** Soft puffs drifting behind the island. */
-export function createClouds(bin: Bin) {
+function createClouds(bin: Bin) {
   const ball = bin.own(new SphereGeometry(1, 20, 14));
   const white = bin.own(
     new MeshBasicMaterial({
@@ -258,6 +263,20 @@ export function createClouds(bin: Bin) {
   };
 }
 
+/** Everything behind Blub. `floor` is the snow that taps land on. */
+export function createScenery(bin: Bin, paint: Paint, motion: boolean) {
+  if (THEME === ("cozy" as Theme)) return createCozy(bin, paint, motion);
+  const island = createIsland(bin, paint);
+  const clouds = createClouds(bin);
+  return {
+    group: new Group().add(island.group, clouds.group),
+    floor: island.floor,
+    update(timeMs: number) {
+      if (motion) clouds.update(timeMs);
+    },
+  };
+}
+
 /** A repeatable 0–1 value per flake, without the rows a fixed step leaves. */
 const scatter = (i: number, salt: number) => {
   const v = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
@@ -266,9 +285,15 @@ const scatter = (i: number, salt: number) => {
 
 export function createSnow(bin: Bin) {
   const flake = bin.own(new IcosahedronGeometry(SNOW.size, 1));
-  const material = bin.own(new MeshBasicMaterial({ color: COLORS.snow }));
+  const material = bin.own(new MeshBasicMaterial({ color: COLORS.white }));
   const mesh = bin.own(new InstancedMesh(flake, material, SNOW.count));
   mesh.frustumCulled = false;
+  const { flake: pale, sparkle, sparkleEvery } = SCENERY.snow;
+  const tint = new Color();
+  for (let i = 0; i < SNOW.count; i++) {
+    const gold = sparkleEvery > 0 && i % sparkleEvery === 0;
+    mesh.setColorAt(i, tint.set(gold ? sparkle : pale));
+  }
   const matrix = new Matrix4();
   return {
     mesh,

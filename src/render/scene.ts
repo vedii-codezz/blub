@@ -48,7 +48,7 @@ import {
   type Point,
   type Walker,
 } from "./wander";
-import { createClouds, createSky, createSnow, createWorld } from "./world";
+import { createScenery, createSky, createSnow } from "./world";
 
 export interface Frame {
   timeMs: number;
@@ -101,20 +101,13 @@ export function createScene(
   sun.shadow.bias = -0.001;
   scene.add(sun, new HemisphereLight(COLORS.snow, SKY[1], LIGHT.hemisphere));
 
-  const world = createWorld(bin, paint);
-  const clouds = createClouds(bin);
+  const scenery = createScenery(bin, paint, !reducedMotion);
   const penguin = createPenguin(bin, paint);
   const face = createFace(bin, paint);
   penguin.trunk.add(face.decal);
   const snacks = createSnackLayer(bin, paint);
   const snow = reducedMotion ? null : createSnow(bin);
-  scene.add(
-    world.group,
-    clouds.group,
-    penguin.group,
-    face.particles,
-    snacks.group,
-  );
+  scene.add(scenery.group, penguin.group, face.particles, snacks.group);
   if (snow) scene.add(snow.mesh);
   const toys = createToys(bin, paint);
   penguin.body.add(toys.worn);
@@ -231,7 +224,7 @@ export function createScene(
       const out = toys.active();
       if (out && touches(ray, out)) return "toy";
       if (touches(ray, penguin.group)) return "blub";
-      const [floor] = ray.intersectObject(world.floor, false);
+      const [floor] = ray.intersectObject(scenery.floor, false);
       return floor ? { x: floor.point.x, z: floor.point.z } : null;
     },
     walkTo(point: Point) {
@@ -364,7 +357,7 @@ export function createScene(
       face.particles.quaternion.copy(camera.quaternion);
       face.update(t);
       snacks.update(round?.snacks ?? [], camera);
-      if (!reducedMotion) clouds.update(timeMs);
+      scenery.update(timeMs, camera);
       snow?.update(timeMs);
       renderer.render(scene, camera);
     },

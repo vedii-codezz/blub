@@ -1,6 +1,6 @@
 /** A pillow and a scallop-edged blanket for a sleeping Blub. */
 import { Group, Mesh, SphereGeometry } from "three";
-import { COLORS, PENGUIN, PROP_OUTLINE, TOYS } from "../game/config";
+import { PENGUIN, PROP_OUTLINE, TOY_COLORS, TOYS } from "../game/config";
 import { sleepScene } from "../game/toys";
 import { outlined, type Bin, type Paint } from "./materials";
 import { taper } from "./penguin";
@@ -28,12 +28,12 @@ function blanketShape(bin: Bin) {
  * stays on the floor: put its group where Blub stands.
  */
 export function createSleep(bin: Bin, paint: Paint) {
-  const blanket = new Mesh(blanketShape(bin), paint.color(COLORS.blanket));
+  const blanket = new Mesh(blanketShape(bin), paint.color(TOY_COLORS.blanket));
   blanket.receiveShadow = true;
   const [rx, ry, rz] = PENGUIN.radii;
   const cushion = outlined(
     bin.own(new SphereGeometry(1, 24, 12)),
-    paint.color(COLORS.pillow),
+    paint.color(TOY_COLORS.pillow),
     paint.ink,
     [0.6, 0.2, 0.55],
     PROP_OUTLINE,

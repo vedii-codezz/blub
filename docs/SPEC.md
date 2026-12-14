@@ -3,7 +3,7 @@
 ## Decisions
 - Audience: personal / portfolio.
 - Neglect: Blub never dies. Zeroed needs make Blub sad/sulky; care restores it.
-- Look: smooth low-poly 3D in a full-window canvas, seen from a low third-person camera (DESIGN.md).
+- Look: smooth low-poly 3D in a full-window canvas, seen from a low third-person camera (DESIGN.md). Two themes, `cozy` (default) and `classic`, set in `config.ts`; they change scenery and colours, never rules.
 - Offline catch-up is capped at 8 h.
 
 ## Feature list
@@ -15,7 +15,7 @@
 | Blub wanders on the island; tap the snow to send it somewhere | ✅ | |
 | Low follow camera: trails Blub, keeps it above the action bar | ✅ | |
 | Soft ground shadows | ✅ | |
-| Props, clouds, water ring, falling snow | ✅ | |
+| Props and falling snow; paper backdrop (`cozy`), or clouds and water ring (`classic`) | ✅ | |
 | Expression and pose per mood (DESIGN.md) | ✅ | |
 | Battery icon for Energy | ✅ | |
 | Needs: hunger, fun, cleanliness, energy (0–100) | ✅ | |

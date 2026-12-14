@@ -66,17 +66,52 @@
 - Tapping Blub pets it; tapping the snow sends Blub there.
 
 ## Camera
-- Low third-person view, near eye level: 12° above the horizon and 30° round to one side, so Blub is seen from the front and side with sky and clouds behind.
+- Low third-person view, near eye level: 12° above the horizon and 30° round to one side, so Blub is seen from the front and side with the backdrop behind.
 - Blub fills about 40% of the screen height on a phone and 30% on desktop, at the island centre. Tall screens use a wider lens and another distance, not another angle.
 - The camera trails Blub softly. On wide screens it follows only part of the way, within limits; on phones it keeps Blub centred, because Blub nearly fills the width.
 - Walking towards the camera, Blub comes closer and bigger, up to a limit.
 - Blub's feet always stay above the action bar. Numbers are `CAMERA` in `config.ts`.
 
+## Themes
+`THEME` in `config.ts` is `cozy` (default) or `classic`. A theme changes scenery, falling snow, toy and bedding colours and the UI colours; never Blub, the rules or the companion's behaviour (the companion's toys and blanket do take the theme's colours). All of it is data in `THEMES` and `COZY`.
+
+### Cozy
+Powder-blue paper backdrop, pale snow, hand-drawn blue firs and gold.
+
+| Role | Hex |
+|---|---|
+| Backdrop gradient, top to bottom | `#9DBAD8` `#A9C4DD` `#B8CFE4` `#CBDDEC` |
+| Ground | `#D2E1F0` |
+| Fir: base, middle, top, line, trunk | `#5479A5` `#6F95BE` `#93B5D7` `#3C618F` `#60789A` |
+| Golden tree: gold, glint, shade | `#D49F38` `#FBE29A` `#AE7F24` |
+| Stars, ornaments | `#F5C64A` `#F0BC3C` |
+| Daisy petal, heart, leaf | `#FFFDF6` `#F0BC3C` `#7E9A62` |
+| Gifts, ribbon | `#8FB1D4` `#FDF3DA` `#D49F38` |
+| Backdrop prints: flakes, trees, sprigs, specks | `#F4F9FD` `#6F95BE` `#DCE9F5` `#6F93BC` `#D9AE55` |
+| Paper grain, light and dark | `#FFFFFF` `#5E7FA6` |
+| Falling snow, sparkle flake | `#F4F8FC` `#F2C24E` |
+| Toys: warm, cool, mug, kite | `#E3A857` `#6F95BE` `#4F77A6` `#F2C24E` |
+| Blanket, pillow | `#8FB1D4` `#FDF3DA` |
+| UI ink, panel and discs, low warning | `#22344F` `#FDF6E5` `#B4232A` |
+| UI gold (border, shadow), disc border | `#C9973A` `#765619` |
+| Need bars: hunger, fun, cleanliness, energy | `#F2876A` `#9C8BE0` `#5FA3DA` `#9CC653` |
+
+Gold is decoration only, never text. Ink on the panel is 11:1, the low-need warning 5.7:1, the disc border on snow 5:1.
+
+The tables above the themes (island, sky, mint blanket, UI) describe `classic`; Blub's own colours are the same in both.
+
 ## World
+**Cozy**
+- A gently domed snowfield that turns see-through towards its edge, so there is no horizon or sky line.
+- Behind it a paper backdrop: gradient, grain and faint snowflakes, fir shapes, sprigs and gold specks, drawn in code. It drifts very slowly and shifts a little with the camera.
+- At the back and sides: five blue firs and one golden glitter tree with stars and gold ornaments, instanced daisies that sway, small gold-ribbon gifts, and twinkling dots and stars.
+- Falling snow is pale, with an occasional gold flake.
+
+**Classic**
 - A snowy island floating in the sky, gently domed so its far edge makes a curved horizon, with ice sides and a faint double water ring below.
-- Props: three pines, an igloo, a snowman and two ice blocks, all at the back and sides (`PROPS` in `config.ts`, used for both drawing and walking).
-- Soft clouds that drift, and gentle instanced snow behind Blub.
-- One hemisphere light and one sun with soft shadows. No post-processing.
+- Three pines, an igloo, a snowman and two ice blocks; soft drifting clouds.
+
+**Both:** trees and larger props are obstacles (`props` in the theme, used for drawing and walking); the small things lie beyond Blub's reach. One hemisphere light and one sun with soft shadows. No post-processing. Under reduced motion nothing drifts, sways, twinkles or falls.
 
 ## Key screens
 | Screen | Purpose |
@@ -106,10 +141,10 @@
 ## Components
 | Component | Style |
 |---|---|
-| Stats panel | Translucent white, rounded 14px. Per need: pixel-style icon, 72×8px bar in its colour, percent. Below 30 (`LOW_BELOW`): icon, percent and bar fill turn `#E5484D`, a bold "!" appears, and "low" is added to the value read to screen readers |
-| Action button | Round `#FFD166` disc, 3px ink border, hard 4px drop shadow, pixel-style icon; pressed = shadow removed; locked = half opacity (`aria-disabled`). Label and need value are its accessible name |
+| Stats panel | Translucent white (`cozy`: cream with a gold border), rounded 14px. Per need: pixel-style icon, 72×8px bar in its colour, percent. Below 30 (`LOW_BELOW`): icon, percent and bar fill turn `#E5484D`, a bold "!" appears, and "low" is added to the value read to screen readers |
+| Action button | Round disc (`classic`: `#FFD166` with ink; `cozy`: cream with a gold-brown border), 3px border, hard 4px drop shadow, pixel-style icon; pressed = shadow removed; locked = half opacity (`aria-disabled`). Label and need value are its accessible name |
 | Face decal | Vector drawing per mood and action (see Expressions and poses), including a short "petted" reaction |
-| Island | 64-sided snow dome with a rounded lip, ice sides and outline |
+| Ground | 64-sided snow dome: fading edge (`cozy`), or lip, ice sides and outline (`classic`) |
 | Battery icon | Energy row icon, four cells that empty with the value |
 | Favicon | 16×16 pixel penguin, inline SVG in `index.html`. Original art made for this project |
 | Feedback FX | Clean: soap bubbles. Feed: crumbs. Play: sparkles. Planned: food drop and toy |
@@ -180,7 +215,7 @@
 Surprise and sneeze borrow the hungry face, so its belly rumble marks show briefly.
 
 ## Bedtime and toys
-Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger parts are outlined. New colours: blanket `#BFE3D0` (soft mint) and pillow `#FFF1C9` (cream). Everything else uses the palette above. The blanket has a scalloped top edge under the chin; the pillow sits under the head.
+Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger parts are outlined. Toy, blanket and pillow colours come from the theme (see Themes). The blanket has a scalloped top edge under the chin; the pillow sits under the head.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.
@@ -188,9 +223,9 @@ Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger pa
 
 ## Motion
 - Standing still: gentle roll with a small bob and flipper wiggle. Walking: waddle. Action: see the table above.
-- Snow falls and clouds drift slowly.
+- Snow falls; the backdrop or clouds drift slowly; daisies sway and gold twinkles.
 - Tap-to-pet (click, tap, Enter or Space on the canvas): happy wiggle for 1 s.
-- Respect `prefers-reduced-motion`: no wandering, hops, snow or cloud drift; every expression holds a still pose; a tap on the snow moves Blub there at once.
+- Respect `prefers-reduced-motion`: no wandering, hops, snow, drift, sway or twinkle; every expression holds a still pose; a tap on the snow moves Blub there at once.
 
 ## Accessibility
 - Real `<button>` elements with labels; keyboard focusable. Tap-to-pet also reachable by keyboard (focusable canvas, Enter/Space).

@@ -1,8 +1,9 @@
+/* Colours come from the theme in config.ts, set by main.ts. */
 body {
   margin: 0;
   overflow: hidden;
-  background: #dbc9f0;
-  color: #2b2a3a;
+  background: var(--page, #a9c4dd);
+  color: var(--ink);
   font: 16px monospace;
 }
 
@@ -22,7 +23,7 @@ body {
 }
 
 #stage:focus-visible {
-  outline: 3px solid #2b2a3a;
+  outline: 3px solid var(--ink);
   outline-offset: -6px;
 }
 
@@ -58,7 +59,8 @@ h1 {
   gap: 6px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: rgb(255 255 255 / 70%);
+  border: var(--panel-width) solid var(--panel-line);
+  background: var(--panel);
   pointer-events: auto;
 }
 
@@ -80,7 +82,7 @@ h1 {
 }
 
 .mark {
-  color: #e5484d;
+  color: var(--warn);
   font-size: 16px;
 }
 
@@ -88,20 +90,20 @@ h1 {
 .need.low .percent,
 .need.low .cell,
 .under.low {
-  color: #e5484d;
-  fill: #e5484d;
+  color: var(--warn);
+  fill: var(--warn);
 }
 
 .battery .cell {
-  fill: #b5e24a;
+  fill: var(--energy);
 }
 
 .bar {
   height: 8px;
   overflow: hidden;
-  border: 1px solid #2b2a3a;
+  border: 1px solid var(--ink);
   border-radius: 5px;
-  background: #ffffff;
+  background: var(--bar-back);
 }
 
 .bar > div {
@@ -109,23 +111,23 @@ h1 {
 }
 
 .hunger > div {
-  background: #ff8c69;
+  background: var(--hunger);
 }
 
 .fun > div {
-  background: #b79cff;
+  background: var(--fun);
 }
 
 .cleanliness > div {
-  background: #6ec6ff;
+  background: var(--cleanliness);
 }
 
 .energy > div {
-  background: #b5e24a;
+  background: var(--energy);
 }
 
 .need.low .bar > div {
-  background: #e5484d;
+  background: var(--warn);
 }
 
 footer {
@@ -169,10 +171,10 @@ button {
   box-sizing: border-box;
   width: var(--size);
   height: var(--size);
-  border: 3px solid #2b2a3a;
+  border: 3px solid var(--disc-line);
   border-radius: 50%;
-  background: #ffd166;
-  box-shadow: 0 4px 0 #2b2a3a;
+  background: var(--disc);
+  box-shadow: 0 4px 0 var(--disc-shadow);
 }
 
 .disc .icon {
@@ -183,7 +185,7 @@ button {
   min-width: 100%;
   padding: 1px 0;
   border-radius: 8px;
-  background: rgb(255 255 255 / 70%);
+  background: var(--label);
 }
 
 button:active:not([aria-disabled="true"]) .disc {
@@ -200,14 +202,14 @@ button:focus-visible {
 }
 
 button:focus-visible .disc {
-  outline: 3px solid #2b2a3a;
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
 #debug fieldset {
   /* Clear of the stats panel on narrow screens. */
   margin-top: 100px;
-  background: rgb(255 255 255 / 85%);
+  background: var(--debug);
   font-size: 14px;
   pointer-events: auto;
 }

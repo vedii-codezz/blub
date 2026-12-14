@@ -12,7 +12,6 @@ import {
   COMPANION,
   LIGHT,
   MAX_PIXEL_RATIO,
-  SKY,
   TOYS,
 } from "../game/config";
 import { posePenguin } from "../render/animate";
@@ -52,7 +51,10 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   const scene = new Scene();
   const sun = new DirectionalLight(COLORS.white, LIGHT.sun);
   sun.position.set(...LIGHT.sunPosition);
-  scene.add(sun, new HemisphereLight(COLORS.snow, SKY[1], LIGHT.hemisphere));
+  scene.add(
+    sun,
+    new HemisphereLight(COLORS.snow, COMPANION.bounceLight, LIGHT.hemisphere),
+  );
   const penguin = createPenguin(bin, paint);
   const face = createFace(bin, paint);
   const puff = createPuff(bin);

@@ -16,7 +16,7 @@ import {
   type BufferGeometry,
   type Material,
 } from "three";
-import { COLORS, PROP_OUTLINE, TOYS } from "../game/config";
+import { COLORS, PROP_OUTLINE, TOY_COLORS, TOYS } from "../game/config";
 import type { HatStyle, ToyKind } from "../game/toys";
 import { outlined, type Bin, type Paint } from "./materials";
 
@@ -108,10 +108,24 @@ export function createToys(bin: Bin, paint: Paint) {
   const build: Record<ToyKind, (g: Group) => Animate | void> = {
     hat(g) {
       const party = group(g);
-      part(party, cone, COLORS.bubble, [0.28, 0.55, 0.28], [0, 1.17, 0], true);
+      part(
+        party,
+        cone,
+        TOY_COLORS.cool,
+        [0.28, 0.55, 0.28],
+        [0, 1.17, 0],
+        true,
+      );
       part(party, ball, COLORS.yellow, [0.09, 0.09, 0.09], [0, 1.47, 0], true);
       const beanie = group(g);
-      part(beanie, dome, COLORS.crumb, [0.58, 0.4, 0.52], [0, 0.72, 0], true);
+      part(
+        beanie,
+        dome,
+        TOY_COLORS.warm,
+        [0.58, 0.4, 0.52],
+        [0, 0.72, 0],
+        true,
+      );
       const rim = part(
         beanie,
         ring,
@@ -200,7 +214,7 @@ export function createToys(bin: Bin, paint: Paint) {
       };
     },
     umbrella(g) {
-      part(g, dome, COLORS.crumb, [1, 0.45, 1], [0.15, 1.3, 0], true);
+      part(g, dome, TOY_COLORS.warm, [1, 0.45, 1], [0.15, 1.3, 0], true);
       part(g, ball, COLORS.ink, [0.05, 0.08, 0.05], [0.15, 1.78, 0]);
       rod(g, [1.05, -0.2, 0.35], [0.15, 1.5, 0], COLORS.ink);
     },
@@ -209,7 +223,7 @@ export function createToys(bin: Bin, paint: Paint) {
       const wrap = part(
         g,
         ring,
-        COLORS.crumb,
+        TOY_COLORS.warm,
         [0.92, 0.77, 0.8],
         [0, -0.36, 0],
       );
@@ -217,7 +231,7 @@ export function createToys(bin: Bin, paint: Paint) {
       const end = part(
         g,
         box,
-        COLORS.crumb,
+        TOY_COLORS.warm,
         [0.2, 0.46, 0.07],
         [0.38, -0.66, 0.82],
         true,
@@ -228,7 +242,7 @@ export function createToys(bin: Bin, paint: Paint) {
     },
     kite(g) {
       const kite = group(g);
-      part(kite, gem, COLORS.cheek, [0.34, 0.46, 0.05], [0, 0, 0], true);
+      part(kite, gem, TOY_COLORS.kite, [0.34, 0.46, 0.05], [0, 0, 0], true);
       for (const y of [-0.65, -0.85])
         part(kite, gem, COLORS.yellow, [0.1, 0.06, 0.03], [y / 6, y, 0]);
       const line = group(g);
@@ -241,8 +255,8 @@ export function createToys(bin: Bin, paint: Paint) {
     },
     cocoa(g) {
       const mug = group(g, [0.55, -0.42, 0.95]);
-      part(mug, tube, COLORS.pineDark, [0.18, 0.3, 0.18], [0, 0, 0], true);
-      part(mug, ring, COLORS.pineDark, [0.09, 0.09, 0.09], [0.21, 0, 0]);
+      part(mug, tube, TOY_COLORS.mug, [0.18, 0.3, 0.18], [0, 0, 0], true);
+      part(mug, ring, TOY_COLORS.mug, [0.09, 0.09, 0.09], [0.21, 0, 0]);
       part(mug, tube, COLORS.smudge, [0.15, 0.02, 0.15], [0, 0.16, 0]);
       const steam = [0, 1, 2].map(() =>
         part(mug, ball, COLORS.snow, [0.05, 0.05, 0.05], [0, 0, 0]),
@@ -261,7 +275,7 @@ export function createToys(bin: Bin, paint: Paint) {
         const arm = part(
           flake,
           box,
-          COLORS.bubble,
+          TOY_COLORS.cool,
           [0.3, 0.04, 0.03],
           [0, 0, 0],
         );
@@ -281,7 +295,7 @@ export function createToys(bin: Bin, paint: Paint) {
     ball(g) {
       const toy = group(g);
       const r = TOYS.ball.radius;
-      part(toy, ball, COLORS.crumb, [r, r, r], [0, 0, 0], true);
+      part(toy, ball, TOY_COLORS.warm, [r, r, r], [0, 0, 0], true);
       part(toy, ring, COLORS.snow, [r, r, r], [0, 0, 0]);
       // Whoever plays with it moves `loose`; here it only spins.
       return (t) => {

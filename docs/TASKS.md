@@ -105,6 +105,7 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [x] Stats panel and round action bar
 - [x] Snack catch in the same scene (rules unchanged)
 - [x] Reduced motion; rendering stops in a hidden tab
+- [x] Cozy winter theme (default), classic kept, with theme and placement tests
 - [ ] Check frame rate on a real phone
 - [ ] Playtest snack catch in the new view
 

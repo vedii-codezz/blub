@@ -54,7 +54,7 @@ describe("walking", () => {
 
   it("reaches a tapped spot, going round props on the way", () => {
     // Straight through the snowman, from one side of it to the other.
-    const snowman = PROPS.find((p) => p.kind === "snowman")!;
+    const snowman = PROPS.reduce((a, b) => (b.radius > a.radius ? b : a));
     const around = (by: number) => {
       const angle = Math.atan2(snowman.z, snowman.x) + by;
       return nearestFree({

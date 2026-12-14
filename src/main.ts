@@ -1,5 +1,6 @@
 import {
   SAVE_INTERVAL_MS,
+  SCENERY,
   SNACK,
   WELCOME_AFTER_MS,
   WELCOME_SHOW_MS,
@@ -23,6 +24,9 @@ function element<T extends HTMLElement>(id: string): T {
   if (!found) throw new Error(`Missing #${id}`);
   return found as T;
 }
+
+for (const [name, value] of Object.entries(SCENERY.ui))
+  document.documentElement.style.setProperty(`--${name}`, value);
 
 const store = new LocalStore();
 const loaded = await store.load();

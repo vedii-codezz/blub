@@ -230,6 +230,165 @@ export const PROP_OUTLINE = 0.03;
 export const SNACK_OUTLINE = 0.02;
 /** How far in front of Blub snacks are drawn, so they never clip through. */
 export const SNACK_LIFT = 0.9;
+/** A gently domed island: the rim is `drop` below the middle. */
+export const ISLAND = { radius: 5.2, drop: 0.9, depth: 0.9, segments: 64 };
+
+/** A spot `degrees` round from the camera: 180 is the back, 90 and 270 sides. */
+export const around = (degrees: number, distance: number) => {
+  const angle = CAMERA.yaw + (degrees * Math.PI) / 180;
+  return { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance };
+};
+
+/** Which look the game wears. "classic" is the earlier island in the sky. */
+export type Theme = "cozy" | "classic";
+export const THEME: Theme = "cozy";
+
+export type PropKind = "pine" | "snowman" | "igloo" | "ice" | "fir" | "goldfir";
+export interface Prop {
+  kind: PropKind;
+  x: number;
+  z: number;
+  /** The footprint Blub walks round. */
+  radius: number;
+}
+
+/** Small things scattered round the back: nothing Blub could walk into. */
+export interface Scatter {
+  count: number;
+  /** Distance from the middle. */
+  ring: readonly [number, number];
+  seed: number;
+  /** Lowest and highest, for things that hang in the air. */
+  height?: readonly number[];
+}
+
+export interface Scenery {
+  /** Gradient stops, top to bottom. */
+  sky: readonly string[];
+  /** Trees and such, used for drawing and walking. */
+  props: readonly Prop[];
+  /** Flakes; every `sparkleEvery`th one is the sparkle colour. */
+  snow: { flake: string; sparkle: string; sparkleEvery: number };
+  /** Toys and bedding, shared with the companion. */
+  toys: {
+    warm: string;
+    cool: string;
+    mug: string;
+    kite: string;
+    blanket: string;
+    pillow: string;
+  };
+  /** CSS custom properties for the panel and buttons. */
+  ui: Record<
+    | "page"
+    | "ink"
+    | "panel"
+    | "panel-line"
+    | "panel-width"
+    | "disc"
+    | "disc-line"
+    | "disc-shadow"
+    | "label"
+    | "bar-back"
+    | "warn"
+    | "hunger"
+    | "fun"
+    | "cleanliness"
+    | "energy"
+    | "debug",
+    string
+  >;
+}
+
+/** Trees of the cozy look: the big golden one stands at the back. */
+const firs: readonly Prop[] = [
+  { kind: "goldfir", ...around(206, 4.1), radius: 0.8 },
+  { kind: "fir", ...around(160, 4.3), radius: 0.7 },
+  { kind: "fir", ...around(134, 4.3), radius: 0.45 },
+  { kind: "fir", ...around(244, 4.3), radius: 0.55 },
+  { kind: "fir", ...around(268, 3.9), radius: 0.4 },
+  { kind: "fir", ...around(100, 4.1), radius: 0.45 },
+];
+
+export const THEMES: Record<Theme, Scenery> = {
+  classic: {
+    sky: ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"],
+    props: [
+      { kind: "pine", ...around(158, 4.4), radius: 0.55 },
+      { kind: "pine", ...around(137, 4.2), radius: 0.45 },
+      { kind: "pine", ...around(232, 4.5), radius: 0.45 },
+      { kind: "igloo", ...around(200, 4), radius: 1 },
+      { kind: "snowman", ...around(262, 3.9), radius: 0.45 },
+      { kind: "ice", ...around(96, 4), radius: 0.45 },
+      { kind: "ice", ...around(278, 4.3), radius: 0.35 },
+    ],
+    snow: { flake: "#FFFFFF", sparkle: "#FFFFFF", sparkleEvery: 0 },
+    toys: {
+      warm: "#FF8C69",
+      cool: "#6EC6FF",
+      mug: "#4C8273",
+      kite: "#FCAEEA",
+      blanket: "#BFE3D0",
+      pillow: "#FFF1C9",
+    },
+    ui: {
+      page: "#DBC9F0",
+      ink: "#2B2A3A",
+      panel: "rgb(255 255 255 / 70%)",
+      "panel-line": "#2B2A3A",
+      "panel-width": "0px",
+      disc: "#FFD166",
+      "disc-line": "#2B2A3A",
+      "disc-shadow": "#2B2A3A",
+      label: "rgb(255 255 255 / 70%)",
+      "bar-back": "#FFFFFF",
+      warn: "#E5484D",
+      hunger: "#FF8C69",
+      fun: "#B79CFF",
+      cleanliness: "#6EC6FF",
+      energy: "#B5E24A",
+      debug: "rgb(255 255 255 / 85%)",
+    },
+  },
+  cozy: {
+    sky: ["#9DBAD8", "#A9C4DD", "#B8CFE4", "#CBDDEC"],
+    props: firs,
+    snow: { flake: "#F4F8FC", sparkle: "#F2C24E", sparkleEvery: 11 },
+    toys: {
+      warm: "#E3A857",
+      cool: "#6F95BE",
+      mug: "#4F77A6",
+      kite: "#F2C24E",
+      blanket: "#8FB1D4",
+      pillow: "#FDF3DA",
+    },
+    ui: {
+      page: "#A9C4DD",
+      ink: "#22344F",
+      panel: "rgb(253 246 229 / 90%)",
+      "panel-line": "#C9973A",
+      "panel-width": "2px",
+      disc: "#FDF6E5",
+      "disc-line": "#765619",
+      "disc-shadow": "#C9973A",
+      label: "rgb(253 246 229 / 85%)",
+      "bar-back": "#FFFFFF",
+      warn: "#B4232A",
+      hunger: "#F2876A",
+      fun: "#9C8BE0",
+      cleanliness: "#5FA3DA",
+      energy: "#9CC653",
+      debug: "rgb(253 246 229 / 90%)",
+    },
+  },
+};
+
+export const SCENERY = THEMES[THEME];
+export const PROPS = SCENERY.props;
+export const SKY = SCENERY.sky;
+export const TOY_COLORS = SCENERY.toys;
+
+/** Scenery of the classic look only. */
 export const CLOUDS = { opacity: 0.85, driftMs: 9000, drift: 0.6 };
 /** Inner ring, then the fainter outer one. Offsets from the island's radius. */
 export const WATER = [
@@ -237,34 +396,73 @@ export const WATER = [
   { inner: 0.8, outer: 1.5, opacity: 0.35 },
 ];
 
-/** A gently domed island: the rim is `drop` below the middle. */
-export const ISLAND = { radius: 5.2, drop: 0.9, depth: 0.9, segments: 64 };
-
-/** A spot `degrees` round from the camera: 180 is the back, 90 and 270 sides. */
-const around = (degrees: number, distance: number) => {
-  const angle = CAMERA.yaw + (degrees * Math.PI) / 180;
-  return { x: Math.sin(angle) * distance, z: Math.cos(angle) * distance };
+/** The cozy look: ground, backdrop, trees and the little things. */
+export const COZY = {
+  ground: "#D2E1F0",
+  /** How far past the island the snow fades into the backdrop, and from where. */
+  fade: { from: 3.9, to: 6.8 },
+  /** Which degrees round from the camera the small things may use. */
+  band: [85, 275] as const,
+  fir: {
+    blue: "#6F95BE",
+    light: "#93B5D7",
+    dark: "#5479A5",
+    line: "#3C618F",
+    gold: "#D49F38",
+    glint: "#FBE29A",
+    shade: "#AE7F24",
+    trunk: "#60789A",
+    star: "#F5C64A",
+    ornament: "#F0BC3C",
+    /** Points round each tier's ragged skirt. */
+    points: 9,
+    ornaments: 9,
+    glitterRows: 7,
+  },
+  daisies: { count: 14, ring: [4.15, 4.95], seed: 3 } satisfies Scatter,
+  gifts: { count: 6, ring: [4.2, 4.8], seed: 11 } satisfies Scatter,
+  dots: {
+    count: 46,
+    ring: [4.3, 6],
+    seed: 7,
+    height: [0.1, 3.6],
+  } satisfies Scatter,
+  stars: {
+    count: 9,
+    ring: [4.6, 6],
+    seed: 19,
+    height: [1, 3.8],
+  } satisfies Scatter,
+  petal: "#FFFDF6",
+  heart: "#F0BC3C",
+  leaf: "#7E9A62",
+  gift: "#8FB1D4",
+  giftCream: "#FDF3DA",
+  ribbon: "#D49F38",
+  swayMs: 2400,
+  sway: 0.09,
+  twinkleMs: 1800,
+  /** The paper backdrop: prints per screen height, drift per second and how
+   * much it follows the camera, in tiles. */
+  backdrop: {
+    tiles: 1.15,
+    drift: [0.004, -0.006],
+    parallax: 0.012,
+    size: 1024,
+    grain: 9000,
+    flakes: 20,
+    trees: 8,
+    sprigs: 12,
+    specks: 40,
+    flake: "#F4F9FD",
+    flakeShade: "#6F95BE",
+    tree: "#DCE9F5",
+    sprig: "#6F93BC",
+    speck: "#D9AE55",
+    light: "#FFFFFF",
+    dark: "#5E7FA6",
+  },
 };
-
-export type PropKind = "pine" | "snowman" | "igloo" | "ice";
-/**
- * Drawn by the world and walked around by Blub. `radius` is the footprint. All
- * at the back and sides, so nothing stands between Blub and the camera.
- */
-export const PROPS: readonly {
-  kind: PropKind;
-  x: number;
-  z: number;
-  radius: number;
-}[] = [
-  { kind: "pine", ...around(158, 4.4), radius: 0.55 },
-  { kind: "pine", ...around(137, 4.2), radius: 0.45 },
-  { kind: "pine", ...around(232, 4.5), radius: 0.45 },
-  { kind: "igloo", ...around(200, 4), radius: 1 },
-  { kind: "snowman", ...around(262, 3.9), radius: 0.45 },
-  { kind: "ice", ...around(96, 4), radius: 0.45 },
-  { kind: "ice", ...around(278, 4.3), radius: 0.35 },
-];
 
 export const WANDER = {
   start: [0, 0] as const,
@@ -334,12 +532,7 @@ export const COLORS = {
   water: "#9FD4EE",
   pine: "#5E9E8A",
   pineDark: "#4C8273",
-  blanket: "#BFE3D0",
-  pillow: "#FFF1C9",
 };
-/** Sky gradient stops, top to bottom. */
-export const SKY = ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"];
-
 interface ToyConfig {
   weight: number;
   cooldownMs: number;
@@ -478,6 +671,8 @@ export const COMPANION = {
   /** Blub's standing height. */
   size: 96,
   sizes: { s: 64, m: 96, l: 128 },
+  /** The soft light from below, whatever the game's theme. */
+  bounceLight: "#C7D3F5",
   /** Canvas side and empty strip under the feet, as multiples of the height. */
   canvas: 2,
   floorPad: 0.1,
