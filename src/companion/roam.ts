@@ -3,7 +3,8 @@
  * Coordinates are pixels from the area's top left. Walking is only ever left or
  * right. Pure: time and random are passed in.
  */
-import { TOYS, COMPANION } from "../game/config";
+import { TOYS, COMPANION, MOTION } from "../game/config";
+import { gear } from "../render/wander";
 import {
   between,
   pickTrick,
@@ -57,6 +58,8 @@ export interface Roam {
   /** Time left turning before moving. */
   wait: number;
   moving: boolean;
+  /** Share of full speed, building up after a start. */
+  pace: number;
   /** Distance walked, for the waddle phase. */
   walked: number;
   swing: number;
@@ -114,6 +117,7 @@ export function createRoam(
     from: "front",
     wait: 0,
     moving: false,
+    pace: 0,
     walked: 0,
     swing: 0,
     shakes: [],
@@ -147,7 +151,17 @@ const follow = (state: Roam, target: number): Roam =>
 /** Starts an activity standing still, turning back to the viewer. */
 const begin = (state: Roam, activity: Activity, ms: number): Roam =>
   face(
-    { ...state, activity, ms, t: 0, target: null, h: 0, vh: 0, point: null },
+    {
+      ...state,
+      activity,
+      ms,
+      t: 0,
+      target: null,
+      pace: 0,
+      h: 0,
+      vh: 0,
+      point: null,
+    },
     "front",
   );
 
@@ -314,19 +328,27 @@ function pointing(
 /** Turns, or takes one step toward the target. */
 function advance(state: Roam, world: World, ms: number): Roam {
   if (state.wait > 0 || state.target === null)
-    return { ...state, wait: Math.max(state.wait - ms, 0), moving: false };
-  const pace = PACE[state.activity] ?? 1;
-  const reach = (COMPANION.speed * pace * world.size * ms) / 1000;
+    return {
+      ...state,
+      wait: Math.max(state.wait - ms, 0),
+      moving: false,
+      pace: 0,
+    };
   const left = state.target - state.x;
+  const pace = Math.min(1, state.pace + ms / MOTION.pace.startMs);
+  const full =
+    (COMPANION.speed * (PACE[state.activity] ?? 1) * world.size * ms) / 1000;
+  const reach = full * gear(pace, Math.abs(left) / world.size);
   const walked = state.walked + Math.min(Math.abs(left), reach);
   if (Math.abs(left) > reach)
     return {
       ...state,
       x: state.x + Math.sign(left) * reach,
       walked,
+      pace,
       moving: true,
     };
-  const arrived = { ...state, x: state.target, walked, target: null };
+  const arrived = { ...state, x: state.target, walked, pace: 0, target: null };
   return { ...face(arrived, "front"), moving: true };
 }
 
@@ -351,7 +373,7 @@ export function step(
   // Held Blub follows the pointer instead.
   if (next.activity === "held") next = { ...next, out: false };
   else if (next.activity === "fall") next = fall(next, ms / 1000, world);
-  else if (posed.point) next = { ...next, moving: false };
+  else if (posed.point) next = { ...next, moving: false, pace: 0 };
   else if (!world.motion) {
     if (next.activity === "walk")
       next = begin(next, "idle", COMPANION.pauseMs[0]);

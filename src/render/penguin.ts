@@ -107,11 +107,11 @@ export function createPenguin(bin: Bin, paint: Paint) {
     nub.position.y = -flipper.radii[1] * 0.7;
     shoulder.add(nub);
 
-    const feet = part(limb, footColor, foot.radii);
+    const sole = part(limb, footColor, foot.radii);
     const [fx, fy, fz] = foot.position;
-    feet.position.set(side * fx, fy, fz);
-    body.add(shoulder, feet);
-    soles.push(feet);
+    sole.position.set(side * fx, fy, fz);
+    body.add(shoulder, sole);
+    soles.push(sole);
     return { side, shoulder };
   });
 
@@ -122,12 +122,19 @@ export function createPenguin(bin: Bin, paint: Paint) {
   };
   flap(0, 0);
 
-  /** Lets the feet hang, 0 to 1. */
-  const dangle = (amount: number) => {
-    for (const sole of soles) {
-      sole.position.y = foot.position[1] - amount * 0.18;
-      sole.rotation.x = amount * 0.9;
-    }
+  /** Feet: hanging (0 to 1), and each one's lift and reach, [left, right]. */
+  const feet = (
+    dangle: number,
+    lift: readonly [number, number],
+    reach: readonly [number, number],
+  ) => {
+    soles.forEach((sole, i) => {
+      const [, y, z] = foot.position;
+      sole.position.y = y - dangle * 0.18 + lift[i];
+      sole.position.z = z + reach[i];
+      // Toes drop as a foot leaves the floor.
+      sole.rotation.x = dangle * 0.9 + lift[i] * 2;
+    });
   };
 
   /** Swings the flippers fore and aft, against each other. Radians. */
@@ -141,5 +148,5 @@ export function createPenguin(bin: Bin, paint: Paint) {
   };
 
   /** `trunk` is where the face decal goes: it shares the body's shape. */
-  return { group, tilt, body, trunk, flap, dangle, paddle };
+  return { group, tilt, body, trunk, flap, feet, paddle };
 }

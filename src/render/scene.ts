@@ -33,7 +33,7 @@ import type { ExpressionName } from "./expressions";
 import { createFace } from "./face";
 import { createBin, createPaint } from "./materials";
 import { createPenguin } from "./penguin";
-import { posePenguin } from "./animate";
+import { createAnimator } from "./animate";
 import { createPuff } from "./puff";
 import { createSleep } from "./sleep";
 import { createToys } from "./toys";
@@ -42,6 +42,8 @@ import {
   createWalker,
   groundHeight,
   hopHeight,
+  hopSquat,
+  strideOn,
   sendTo,
   stepWalker,
   turnToward,
@@ -105,6 +107,7 @@ export function createScene(
   const penguin = createPenguin(bin, paint);
   const face = createFace(bin, paint);
   penguin.trunk.add(face.decal);
+  const animate = createAnimator(penguin, face);
   const snacks = createSnackLayer(bin, paint);
   const snow = reducedMotion ? null : createSnow(bin);
   scene.add(scenery.group, penguin.group, face.particles, snacks.group);
@@ -281,6 +284,7 @@ export function createScene(
           walker = {
             ...walker,
             target: null,
+            pace: 0,
             heading: turnToward(
               walker.heading,
               Math.atan2(ball.x - walker.x, ball.z - walker.z),
@@ -300,6 +304,7 @@ export function createScene(
         walker = {
           ...walker,
           heading: reducedMotion ? 0 : turnToward(walker.heading, 0, turn),
+          pace: 0,
         };
       }
       const walking =
@@ -307,31 +312,31 @@ export function createScene(
 
       // Reduced motion: every expression holds its base pose.
       const t = reducedMotion ? 0 : timeMs - since;
-      if (walking) {
-        // Phase follows the distance covered, so slow moods waddle slowly.
-        const moved = Math.hypot(walker.x - before.x, walker.z - before.z);
-        stride += (moved / WANDER.stride) * Math.PI * 2;
-      }
+      if (walking) stride = strideOn(stride, before, walker);
+      const hopping = free && !toy && !reducedMotion && mood === "happy";
       const nod = toys.update(
         toy?.kind ?? null,
         toy ? timeMs - toy.since : 0,
         reducedMotion,
         toy?.hat,
       );
-      posePenguin(penguin, {
-        name: pose,
-        t,
-        x: walker.x,
-        floor: groundHeight(walker.x, walker.z),
-        z: walker.z,
-        heading: walker.heading,
-        stride: walking ? stride : null,
-        pitch: nod,
-        hop:
-          free && !toy && !reducedMotion && mood === "happy"
-            ? hopHeight(timeMs)
-            : 0,
-      });
+      animate(
+        {
+          name: pose,
+          face: look,
+          t,
+          x: walker.x,
+          floor: groundHeight(walker.x, walker.z),
+          z: walker.z,
+          heading: walker.heading,
+          stride: walking ? stride : null,
+          pitch: nod,
+          hop: hopping ? hopHeight(timeMs) : 0,
+          squat: hopping ? hopSquat(timeMs) : 1,
+        },
+        timeMs,
+        !reducedMotion,
+      );
       if (ball) {
         const floor = groundHeight(ball.x, ball.z) + TOYS.ball.radius;
         toys.loose.position.set(ball.x, floor + ball.y, ball.z);

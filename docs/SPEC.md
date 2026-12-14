@@ -10,6 +10,7 @@
 | Feature | MVP | Later |
 |---|---|---|
 | Blub 3D penguin, idle waddle bob and flipper wiggle | ✅ | |
+| Blinking, breathing, flaps, squash and stretch (DESIGN.md, Animation) | ✅ | |
 | Smooth low-poly island world filling the window | ✅ | |
 | Smooth face decal that turns with Blub | ✅ | |
 | Blub wanders on the island; tap the snow to send it somewhere | ✅ | |
@@ -145,7 +146,7 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 A mascot, not the pet: no needs, decay or pet save. The website game is unchanged.
 
 - `mountBlub({ container?, size = 96, position = "bottom-right", silliness = "normal", persist = true })`; `blub.js` is the script-tag version.
-- Lives in a strip along the bottom of the window (or `container`), 1.2 × Blub's height, 8 px above the edge. Walks only left and right, with turns, pauses and one constant speed per walk.
+- Lives in a strip along the bottom of the window (or `container`), 1.2 × Blub's height, 8 px above the edge. Walks only left and right, with turns and pauses, easing up to speed and braking at the end of each walk.
 - Side profile when walking; front when idle or doing tricks (a spin turns all the way round). Turns on the spot (0.3 s) before setting off; one waddle step per fixed distance.
 - Stays in the strip through resizing and scrolling; only a peek goes partly past a side edge. Hops stay inside the strip.
 - Tricks, weighted and with cooldowns: wobble, spin, hop, belly slide, faceplant, chase the cursor (sideways, only while it is near the bottom), peek, sneeze, dance, yawn and nap, look around.
@@ -153,5 +154,5 @@ A mascot, not the pet: no needs, decay or pet save. The website game is unchange
 - Silliness (low/normal/high) changes how often tricks happen.
 - Following the cursor (on by default): the face shifts toward the mouse. When it moves fast, or rests near Blub, Blub sometimes stops to turn and point for 1–3 s with the flipper on that side, or both when the cursor is straight above, then carries on. Only while standing, walking or looking; 8 s cooldown; a cursor right on Blub is ignored. Off also stops the cursor chase. Touch is ignored. Reduced motion: no pointing, only the face shift.
 - Speech bubbles above Blub, one at a time, 2.5–4 s. Chatty: Off / Rarely (default) / Often. Unprompted lines come 12–35 s apart (Often: 0.4 ×), starting with whatever Blub does next. Clicks, double-clicks, landing and dizziness are answered at once. None while dragged; Off means none at all; under reduced motion only clicks and double-clicks are answered. A line matches the action and is not one of the last three.
-- Reduced motion: no walking or bouncing; only an occasional gentle idle in place.
+- Reduced motion: no walking or bouncing; only an occasional gentle idle in place, breathing and blinking.
 - Extension (Manifest V3, permissions `storage` and `activeTab`, content script on all sites): popup to hide per site or everywhere, pick size S/M/L and silliness. Blub's place along the strip carries over between tabs. No network, no remote code, no analytics.

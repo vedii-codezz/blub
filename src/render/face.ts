@@ -11,6 +11,7 @@ import {
 import { COLORS, SNACK_UNIT } from "../game/config";
 import {
   EXPRESSIONS,
+  lidded,
   type Expression,
   type ExpressionName,
   type Extra,
@@ -110,7 +111,14 @@ function eye(ctx: Ctx, kind: Eyes, side: -1 | 1) {
       curve(ctx, p, [-0.12, 0, 0, 0, 0.12, 0]);
       break;
     case "heavy":
-      curve(ctx, p, [-0.11, 0.02, 0, 0.06, 0.11, 0.02], COLORS.outline, 0.06);
+      // Half-lidded: the lower part of the eye under a thick lid.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x - R, y + 0.02 * R, 2 * R, R);
+      ctx.clip();
+      ball(0.105, 0.12);
+      ctx.restore();
+      curve(ctx, p, [-0.12, 0.02, 0, 0, 0.12, 0.02], COLORS.outline, 0.055);
       break;
     case "closed":
       curve(ctx, p, [-0.11, 0, 0, 0.11, 0.11, 0]);
@@ -185,7 +193,10 @@ function canvasTexture(
   return texture;
 }
 
-const faceTexture = ({ eyes, mouth: m, bigBlush, extras = [] }: Expression) =>
+const faceTexture = (
+  { mouth: m, bigBlush, extras = [] }: Expression,
+  eyes: Eyes,
+) =>
   canvasTexture(WIDTH, HEIGHT, (ctx) => {
     const blush = bigBlush ? 0.14 : 0.11;
     for (const side of [-1, 1] as const) {
@@ -268,7 +279,7 @@ export function createFace(bin: Bin, paint: Paint) {
   const faces = new Map(
     (Object.keys(EXPRESSIONS) as ExpressionName[]).map((name) => [
       name,
-      bin.own(faceTexture(EXPRESSIONS[name])),
+      bin.own(faceTexture(EXPRESSIONS[name], EXPRESSIONS[name].eyes)),
     ]),
   );
   const geometry = bin.own(
@@ -297,9 +308,23 @@ export function createFace(bin: Bin, paint: Paint) {
   const pool = Array.from({ length: 4 }, () => new Sprite());
   particles.add(...pool);
   let fx: Fx | undefined;
+  let current: ExpressionName = "happy";
+  let shut: 0 | 1 | 2 = 0;
+  /** Blink frames, painted the first time each is needed. */
+  const blinks = new Map<string, CanvasTexture>();
+  const paintFace = () => {
+    const open = EXPRESSIONS[current];
+    const eyes = lidded(open.eyes, shut);
+    if (eyes === open.eyes) return void (material.map = faces.get(current)!);
+    const key = `${current}:${eyes}`;
+    let map = blinks.get(key);
+    if (!map) blinks.set(key, (map = bin.own(faceTexture(open, eyes))));
+    material.map = map;
+  };
 
   const show = (name: ExpressionName) => {
-    material.map = faces.get(name)!;
+    current = name;
+    paintFace();
     fx = EXPRESSIONS[name].fx;
     pool.forEach((sprite, i) => {
       sprite.visible = Boolean(fx && i < fx.at.length);
@@ -315,6 +340,12 @@ export function createFace(bin: Bin, paint: Paint) {
     decal,
     particles,
     show,
+    /** A blink over whatever face is on. */
+    lid(next: 0 | 1 | 2) {
+      if (next === shut) return;
+      shut = next;
+      paintFace();
+    },
     /** `t = 0` keeps particles still. */
     update(t: number) {
       if (!fx) return;

@@ -277,7 +277,7 @@ export function mountBlub({
     const now = performance.now();
     const around = world();
     roam = step(roam, now, frameMs, Math.random, around);
-    const base = lookOf(roam, size, around.motion, now);
+    const base = lookOf(roam, size, around.motion);
     aim = easeAim(aim, aimAt(roam, around), frameMs);
     const look = withAim(base, aim);
     hear();
@@ -290,7 +290,7 @@ export function mountBlub({
       if (said?.face && said.face !== "happy") look.name = "content";
     }
     look.covered = toys && look.name === "sleeping";
-    view.render(look);
+    view.render(look, now);
 
     const box = area();
     const x = box.left + roam.x;

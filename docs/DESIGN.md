@@ -157,9 +157,9 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 | hungry | Big eyes, open beak | Tummy shakes in bursts, rumble lines | Rumble lines only |
 | dirty | Dot eyes, smudges | Flippers droop, slow sway | Droop only |
 | bored | Half-closed eyes | Turned away | Same (already still) |
-| sleepy | Heavy eyelids | Slight slump, slow bob | Slump only |
+| sleepy | Half-lidded eyes | Slight slump, slow bob | Slump only |
 | sad | Teary eyes, big blush, tear | Huddled sitting, flippers tucked | Same (already still) |
-| sleeping | Closed eyes | Lying on one side, slow breathing, "z" particles | Still, static "z" |
+| sleeping | Closed eyes | Lying on one side, slow breathing, "z" particles | Slow breathing, static "z" |
 | petted (1 s after a tap) | Happy closed eyes, big blush, smile | Quick wiggle, small squash, flippers up | Flippers up, still |
 | eating | Happy closed eyes, open beak | Quick pecking squash, falling crumbs | Static crumbs |
 | playing | Sparkly eyes, smile | Bounce, flippers out, sparkles | Static sparkles |
@@ -167,6 +167,7 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 
 - Mood comes from the priority order in SPEC.md. Action expressions override it for 2 s after Feed, Play or Clean.
 - The "Pose and effects" column is how Blub stands. While wandering it waddles instead: see Wandering.
+- On top of every pose Blub breathes and blinks, under reduced motion too: see Animation.
 
 ## Wandering
 - Blub picks random spots, waddles there facing its direction of travel, pauses 1.2–4 s and turns to the player.
@@ -186,7 +187,7 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 - Blub alone on a transparent canvas, same model and faces. Height 96px by default; S/M/L are 64/96/128.
 - A strip along the bottom, 1.2 × Blub's height and 8 px above the edge. Blub is never drawn from behind except mid-spin.
 - Walking: side profile (turned just enough to show an eye), flippers swinging fore and aft. Idle and tricks: front.
-- A 0.3 s turn on the spot before setting off. Constant speed, one step per 0.22 Blub-heights.
+- A 0.3 s turn on the spot before setting off. Eases up to speed and brakes on arriving; one step per 0.22 Blub-heights.
 - Numbers (weights, cooldowns, speeds) are `COMPANION` in `config.ts`.
 
 **Pointing:** a half turn toward the cursor (so the face stays visible), the flipper on that side lifted, happy face; straight above lifts both a little. Eases in and out in about 0.2 s. The painted face slides a few degrees toward the cursor at other times.
@@ -225,7 +226,18 @@ Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger pa
 - Standing still: gentle roll with a small bob and flipper wiggle. Walking: waddle. Action: see the table above.
 - Snow falls; the backdrop or clouds drift slowly; daisies sway and gold twinkles.
 - Tap-to-pet (click, tap, Enter or Space on the canvas): happy wiggle for 1 s.
-- Respect `prefers-reduced-motion`: no wandering, hops, snow, drift, sway or twinkle; every expression holds a still pose; a tap on the snow moves Blub there at once.
+- Respect `prefers-reduced-motion`: no wandering, hops, snow, drift, sway or twinkle; every expression holds a still pose, apart from slow breathing and blinking; a tap on the snow moves Blub there at once.
+
+## Animation
+One animator (`render/motion.ts`) moves Blub in the game and on the companion. Numbers are `MOTION` in `config.ts`.
+
+- **Waddle:** follows the distance walked. Body rolls and bobs, a slight forward lean, feet lift and plant a little behind the body, the flipper opposite a lifted foot goes up. Eases in and out; a small wobble on stopping. Walking speed builds up and brakes; a new trick or a toy can still stop Blub at once.
+- **Blink:** every 2–6 s, about 130 ms, sometimes twice. Closed and joyful eyes don't blink.
+- **Breathing:** 1.4% swell; 2.8% and slower asleep, with a small head rise.
+- **Flippers:** trail the body on springs; small flaps now and then, bigger ones on cheering up, lifted through hops, flicked down on landing.
+- **Squash and stretch:** crouch before a hop or jump, stretch at take-off, squash and overshoot on landing, a squash when petted or clicked, a stretch when picked up. Height stays within 0.8–1.12 with width and depth making up the volume, and stretch never leaves the companion's strip by itself.
+- **On a new face:** a small head tilt, glance and puff. There is no separate cheek puff.
+- **Reduced motion:** breathing and blinking only. **Frame rate:** springs give the same motion at any rate; the companion stays capped at 30 fps.
 
 ## Accessibility
 - Real `<button>` elements with labels; keyboard focusable. Tap-to-pet also reachable by keyboard (focusable canvas, Enter/Space).

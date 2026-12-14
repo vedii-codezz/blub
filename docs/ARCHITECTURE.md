@@ -13,7 +13,7 @@ Static, client-only web app. No backend. All state lives in the browser; later o
 ## Rendering approach
 - One full-window WebGL canvas, device pixel ratio capped at 2, resized with the window. `PIXELATE` in `config.ts` (off) lowers the resolution for a chunky look.
 - Smooth low-poly meshes with `MeshToonMaterial` and a shared three-step ramp; outlines are inside-out hulls. One hemisphere light, one sun with a PCF shadow map. No post-processing.
-- Penguin: group (position, heading) → tilt (lie down, waddle) → body (squash, turn). Poses come from `pose.ts`, data in `config.ts`.
+- Penguin: group (position, heading) → tilt (lie down, waddle) → body (squash, turn). Poses come from `pose.ts`, data in `config.ts`; `motion.ts` (pure) adds the waddle, blinks, breathing, flaps and squash, and `animate.ts` is the only thing that moves the body, flippers and feet, for the game and the companion alike.
 - Face: a canvas-drawn decal on a sphere patch that is a child of the body mesh. Particles are camera-facing sprites.
 - Wandering (`wander.ts`) is pure: time and random are passed in. Island size and props come from `config.ts`, shared with the world builder.
 - `camera.ts` is pure: it picks the view from Blub's position, the aspect ratio and the share of the screen the action bar covers, and eases to a head-on view for snack catch.
@@ -81,7 +81,8 @@ virtual-pet/
 │  │  └─ *.test.ts
 │  ├─ render/
 │  │  ├─ scene.ts      lights, per-frame update, picking
-│  │  ├─ animate.ts    applies a pose to the penguin
+│  │  ├─ animate.ts    applies a pose and its motion to the penguin
+│  │  ├─ motion.ts     springs, blink, breath, waddle, squash (pure)
 │  │  ├─ camera.ts     where the camera sits (pure)
 │  │  ├─ world.ts      sky, snow, and the classic island, props and clouds
 │  │  ├─ cozy.ts       the cozy ground, trees, daisies and gold

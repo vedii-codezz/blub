@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAMERA, COMPANION, POSES } from "../game/config";
+import { CAMERA, COMPANION, MOTION, POSES } from "../game/config";
 import { lookOf } from "./act";
 import {
   pickTrick,
@@ -165,7 +165,7 @@ describe("roaming the strip", () => {
       if (airborne(s)) continue;
       // The click jump is highest 30% of the way through.
       for (const state of [s, { ...jump(s), t: COMPANION.jumpMs * 0.3 }]) {
-        const look = lookOf(state, world.size, true, 0);
+        const look = lookOf(state, world.size, true);
         // The pose bounces too.
         expect(look.hop).toBeGreaterThanOrEqual(0);
         const lift = POSES[look.name].bob + look.hop;
@@ -206,7 +206,7 @@ describe("roaming the strip", () => {
     for (const f of seen.slice(0, landed)) expect(f.x).toBe(200);
     // As drawn: the canvas offset plus the lift inside it.
     const heights = seen.slice(0, landed).map((f) => {
-      const { hop } = lookOf(f, world.size, true, 0);
+      const { hop } = lookOf(f, world.size, true);
       return f.h + (hop * world.size) / CAMERA.blubHeight;
     });
     const after = heights.slice(heights.indexOf(0));
@@ -246,7 +246,7 @@ describe("roaming the strip", () => {
 
   it("faces its way when walking, and the front otherwise", () => {
     const facing = (state: Partial<Roam>) =>
-      lookOf({ ...start(), ...state }, 96, true, 0).heading;
+      lookOf({ ...start(), ...state }, 96, true).heading;
     expect(facing({ activity: "walk", dir: "right" })).toBe(COMPANION.profile);
     expect(facing({ activity: "walk", dir: "left" })).toBe(-COMPANION.profile);
     for (const activity of ["idle", "hop", "nap"] as const)
@@ -257,15 +257,18 @@ describe("roaming the strip", () => {
     for (const k of [1, 2, 7]) {
       const walked = k * 96 * COMPANION.stepLength;
       const state: Roam = { ...start(), moving: true, walked };
-      expect(lookOf(state, 96, true, 0).stride).toBeCloseTo(k * Math.PI);
+      expect(lookOf(state, 96, true).stride).toBeCloseTo(k * Math.PI);
     }
   });
 
-  it("turns on the spot before setting off, then keeps one speed", () => {
+  it("turns on the spot, then speeds up and brakes by degrees", () => {
     const seen = run(start(), 20_000);
     const frames = COMPANION.turnMs / 33;
+    const full = (COMPANION.speed * world.size * 33) / 1000;
+    const perFrame = 33 / MOTION.pace.startMs;
     let still = 0;
     let speed = 0;
+    let fastest = 0;
     for (let i = 1; i < seen.length; i++) {
       const [a, b] = [seen[i - 1], seen[i]];
       const moved = Math.abs(b.x - a.x);
@@ -275,11 +278,16 @@ describe("roaming the strip", () => {
         speed = 0;
       } else {
         if (still) expect(still).toBeGreaterThan(frames - 2);
-        // The last step may be short.
-        if (speed && b.target !== null) expect(moved).toBeCloseTo(speed);
-        speed = b.target === null ? 0 : moved;
+        // Never gains more than a frame's worth of the ramp, or the slowest
+        // step when setting off.
+        const gain = speed ? perFrame : MOTION.pace.min;
+        expect(moved - speed).toBeLessThanOrEqual(full * gain + 1e-9);
+        fastest = Math.max(fastest, moved);
+        speed = moved;
         still = 0;
+        if (b.target === null) expect(b.x).toBe(a.target);
       }
     }
+    expect(fastest).toBeCloseTo(full);
   });
 });

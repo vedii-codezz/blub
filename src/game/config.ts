@@ -119,7 +119,6 @@ export const POSES = {
     periodMs: 4000,
     scale: [0.75, 1.15],
     roll: Math.PI / 2,
-    squash: 0.02,
   },
   petted: {
     ...STILL,
@@ -490,13 +489,86 @@ export const WANDER = {
   giveUpMs: 12_000,
   pickTries: 20,
   maxFrameMs: 100,
-  /** Waddle: world units per full step cycle, lean and lift. */
+  /** World units per full waddle cycle, two steps. */
   stride: 0.8,
-  sway: 0.12,
-  bob: 0.1,
-  flipperSwing: 0.3,
   /** Happy Blub hops now and then. */
   hop: { everyMs: 5000, ms: 500, height: 0.5 },
+};
+
+/** How Blub moves, in the game and on the companion. */
+export const MOTION = {
+  /** The longest frame taken at once, and the springs' sub-step. */
+  maxFrameMs: 100,
+  stepMs: 4,
+  /** Setting off and arriving: time to full speed, how far out braking
+   * starts (in Blub-heights), and the slowest it gets. */
+  pace: { startMs: 350, brake: 0.3, min: 0.25 },
+  gait: {
+    /** Time to ease the waddle in or out. */
+    easeMs: 220,
+    roll: 0.12,
+    bob: 0.1,
+    lean: 0.06,
+    footLift: 0.16,
+    footReach: 0.12,
+    /** How far the feet trail the body, radians of the cycle. */
+    footDelay: 0.5,
+    flipper: 0.35,
+    /** The wobble's push on stopping. */
+    settle: 0.9,
+  },
+  blink: {
+    gapMs: [2000, 6000] as const,
+    ms: 130,
+    /** Half shut for this long going down and again coming up. */
+    halfMs: 30,
+    doubleChance: 0.15,
+    doubleGapMs: 140,
+  },
+  /** Width swells by `amount`; height by `rise` times that, lifting the head. */
+  breath: {
+    idle: { amount: 0.014, periodMs: 3600, rise: 0.7 },
+    asleep: { amount: 0.028, periodMs: 5200, rise: 0.7 },
+  },
+  flap: {
+    gapMs: [3000, 8000] as const,
+    ms: 500,
+    /** Radians. */
+    small: 0.3,
+    big: 0.75,
+    excited: ["happy", "playing", "petted"] as readonly string[],
+    /** The lift through a hop, and the hop height that earns all of it. */
+    hop: 0.7,
+    hopFull: 0.3,
+    /** Radians of trailing per world unit a second of rise or fall. */
+    drag: 0.12,
+    /** Downward push on landing, radians a second. */
+    landKick: 4,
+    spring: { hz: 4.5, damping: 0.55 },
+  },
+  squash: {
+    /** Height scale limits. */
+    min: 0.8,
+    max: 1.12,
+    spring: { hz: 5, damping: 0.4 },
+    /** Pushes on the height scale, per second. */
+    takeoff: 2.6,
+    land: -3.8,
+    pet: -2,
+    pickUp: 2.6,
+    /** Higher than this is off the ground, world units. */
+    air: 0.03,
+    /** The crouch before a hop: how low, and for how long. */
+    crouch: 0.84,
+    crouchMs: 150,
+  },
+  /** A tilt, glance and puff when the face changes. */
+  react: {
+    spring: { hz: 2.5, damping: 0.4 },
+    tilt: 0.9,
+    glance: 1.2,
+    puff: 0.6,
+  },
 };
 
 /** The box is centred `back` from the middle, away from the camera. */
@@ -663,7 +735,7 @@ export const TOYS = {
     ballJuggleMs: 1200,
   },
   /** Blanket and pillow. */
-  sleep: { inMs: 600, outMs: 800, breathMs: 4000, breath: 0.015 },
+  sleep: { inMs: 600, outMs: 800 },
 };
 
 /** The embeddable companion (widget and extension). Sizes are CSS pixels. */
@@ -787,9 +859,6 @@ export const COMPANION = {
   dangleRaise: 0.8,
   /** Shaking: this many turnarounds, at this speed (px/ms), inside the window. */
   shake: { turns: 4, speed: 0.6, windowMs: 900 },
-  /** Reduced motion: the only movement left, a slow breath. */
-  breath: 0.012,
-  breathMs: 4000,
   /** A press that moves further than this is a drag, not a click. */
   dragPx: 5,
   /** Blub's clickable ellipse, as [width, height] multiples of the height. */

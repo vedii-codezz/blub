@@ -14,11 +14,11 @@ import {
   MAX_PIXEL_RATIO,
   TOYS,
 } from "../game/config";
-import { posePenguin } from "../render/animate";
+import { createAnimator } from "../render/animate";
 import { createFace } from "../render/face";
 import { createBin, createPaint } from "../render/materials";
 import { createPenguin } from "../render/penguin";
-import type { Look } from "./act";
+import { HEADROOM, type Look } from "./act";
 import { createPuff } from "../render/puff";
 import { createSleep } from "../render/sleep";
 import { createToys } from "../render/toys";
@@ -66,11 +66,13 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   scene.add(toys.loose, sleep.pillow);
   face.particles.quaternion.copy(camera.quaternion);
 
+  const animate = createAnimator(penguin, face);
   let shown: Look["name"] | null = null;
   let ratio = 0;
 
   return {
-    render(look: Look) {
+    /** `now` drives blinks, breath and springs. */
+    render(look: Look, now: number) {
       const wanted = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
       if (wanted !== ratio) {
         ratio = wanted;
@@ -101,14 +103,22 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         face.show(shown);
       }
       const nod = toys.update(toy, toyT, still, style);
-      posePenguin(penguin, {
-        ...stance,
-        pitch: stance.pitch + nod,
-        x: 0,
-        floor: 0,
-        z: 0,
-        hop,
-      });
+      animate(
+        {
+          ...stance,
+          face: over,
+          pitch: stance.pitch + nod,
+          x: 0,
+          floor: 0,
+          z: 0,
+          hop,
+          arms,
+          dangle,
+          headroom: HEADROOM,
+        },
+        now,
+        !still,
+      );
       // Batted from side to side over the head.
       const k = toyT / TOYS.motion.ballJuggleMs;
       toys.loose.position.copy(penguin.group.position).add({
@@ -116,9 +126,7 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         y: Math.abs(Math.cos(k)) * 1.1,
         z: 0.6,
       });
-      sleep.update(covered, performance.now(), Boolean(still));
-      penguin.dangle(dangle);
-      penguin.paddle(arms);
+      sleep.update(covered, now, Boolean(still));
       face.particles.position.copy(penguin.group.position);
       face.update(look.t);
       // In front of the beak, whichever way Blub faces.

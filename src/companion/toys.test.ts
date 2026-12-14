@@ -41,19 +41,19 @@ describe("props", () => {
   });
 
   it("go in a puff at the end", () => {
-    expect(lookOf(blub("hat"), 96, true, 0).toy).toBe("hat");
+    expect(lookOf(blub("hat"), 96, true).toy).toBe("hat");
     const ending = { ...blub("hat"), t: 5900 };
-    const look = lookOf(ending, 96, true, 0);
+    const look = lookOf(ending, 96, true);
     expect(look.toy).toBeUndefined();
     expect(look.puff).toBeGreaterThan(0);
   });
 
   it("show only a still hat or glasses under reduced motion", () => {
-    expect(lookOf(blub("hat"), 96, false, 0)).toMatchObject({
+    expect(lookOf(blub("hat"), 96, false)).toMatchObject({
       toy: "hat",
       still: true,
     });
-    expect(lookOf(blub("read"), 96, false, 0).toy).toBe("newspaper");
-    expect(lookOf(blub("ball"), 96, false, 0).toy).toBeUndefined();
+    expect(lookOf(blub("read"), 96, false).toy).toBe("newspaper");
+    expect(lookOf(blub("ball"), 96, false).toy).toBeUndefined();
   });
 });

@@ -18,6 +18,14 @@ export interface Fx {
   ms: number;
 }
 
+/** The eyes at a stage of a blink: 0 open, 1 half shut, 2 shut. */
+export function lidded(eyes: Eyes, lid: 0 | 1 | 2): Eyes {
+  // Already shut.
+  if (lid === 0 || eyes === "closed" || eyes === "joyful") return eyes;
+  if (lid === 2) return "closed";
+  return eyes === "heavy" ? "heavy" : "half";
+}
+
 export interface Expression {
   eyes: Eyes;
   mouth: Mouth;

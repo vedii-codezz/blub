@@ -167,7 +167,7 @@ describe("the pointing pose", () => {
   });
 
   it("puts only the one flipper up, over any pose", () => {
-    const look = withAim(lookOf(blub(), 96, true, 0), full([100, 500]));
+    const look = withAim(lookOf(blub(), 96, true), full([100, 500]));
     // The idle pose waves its right flipper: that is cancelled.
     expect(look.pointLift![1]).toBeLessThan(0);
     expect(look.pointLift![0]).toBeGreaterThan(0);

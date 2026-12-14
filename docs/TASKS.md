@@ -127,3 +127,5 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [ ] Extension toolbar icon
 - [ ] Chrome Web Store listing
 - [x] Hats for Blub
+- [x] Animation polish: eased waddle, blinking, breathing, flaps, squash and stretch, with tests
+- [ ] Watch the animation in real time and tune it; check frame rate on a phone

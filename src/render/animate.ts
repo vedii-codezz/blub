@@ -1,65 +1,56 @@
 /** Turns an expression and a moment into the penguin's position and shape. */
-import { PENGUIN, POSES, WANDER } from "../game/config";
-import type { ExpressionName } from "./expressions";
+import { PENGUIN } from "../game/config";
+import type { createFace } from "./face";
+import { createMotion, stepMotion, type MotionInput } from "./motion";
 import type { createPenguin } from "./penguin";
-import { poseAt } from "./pose";
 
-export interface Stance {
-  name: ExpressionName;
-  /** Time in the pose. 0 holds it still. */
-  t: number;
+export interface Stance extends MotionInput {
   x: number;
   floor: number;
   z: number;
   heading: number;
-  /** Waddle phase while walking, else null. */
-  stride: number | null;
-  hop: number;
-  /** Extra lean, tip forward, flipper lift and height scale, for poses the
-   * game lacks. */
+  /** Extra lean and tip forward, for poses the game lacks. */
   lean?: number;
   pitch?: number;
-  /** Extra lift for each flipper alone, [left, right]. */
-  pointLift?: readonly [number, number];
-  raise?: number;
-  squat?: number;
 }
 
-export function posePenguin(
+/** One per Blub. The only thing that moves the body, flippers and feet. */
+export function createAnimator(
   penguin: ReturnType<typeof createPenguin>,
-  { name, t, x, floor, z, heading, stride, hop, ...extra }: Stance,
+  face: ReturnType<typeof createFace>,
+  rand: () => number = Math.random,
 ) {
-  const { lean = 0, pitch = 0, raise = 0, squat = 1 } = extra;
-  const pose = poseAt(POSES[name], t);
-  let { y: lift, roll, turn } = pose;
-  const sx = pose.scale[0] * (2 - squat);
-  const sy = pose.scale[1] * squat;
-  let [left, right] = pose.lift;
-  if (stride !== null) {
-    const wave = Math.sin(stride);
-    roll = POSES[name].roll + wave * WANDER.sway;
-    lift = Math.abs(wave) * WANDER.bob;
-    turn = 0;
-    left += Math.max(wave, 0) * WANDER.flipperSwing;
-    right += Math.max(-wave, 0) * WANDER.flipperSwing;
-  }
+  const motion = createMotion();
+  let previous: number | null = null;
 
-  const lying = Math.abs(roll) > 1;
-  // Upright, squash pivots on the feet; lying, the side rests on the floor.
-  const upright = lying
-    ? PENGUIN.radii[0] * sx + PENGUIN.outline
-    : PENGUIN.standHeight + lift + hop;
-  // Tipped forward, Blub rests on its belly.
-  const belly = PENGUIN.radii[2] + PENGUIN.outline;
-  const height = upright + (belly - upright) * Math.abs(Math.sin(pitch));
-  penguin.group.position.set(x + pose.x, floor + height, z);
-  penguin.group.rotation.y = heading;
-  penguin.tilt.rotation.z = roll + lean;
-  penguin.tilt.rotation.x = pitch;
-  const flat = lying || Math.abs(pitch) > 1;
-  penguin.body.position.y = flat ? 0 : (sy - 1) * PENGUIN.standHeight;
-  penguin.body.scale.set(sx, sy, 1);
-  penguin.body.rotation.y = turn;
-  const [pointLeft, pointRight] = extra.pointLift ?? [0, 0];
-  penguin.flap(left + raise + pointLeft, right + raise + pointRight);
+  /** `moving` false is reduced motion. */
+  return (stance: Stance, now: number, moving: boolean) => {
+    const dt = previous === null ? 0 : now - previous;
+    previous = now;
+    const m = stepMotion(motion, stance, now, dt, rand, moving);
+    const { x, floor, z, heading, hop, lean = 0, dangle = 0 } = stance;
+    const pitch = (stance.pitch ?? 0) + m.lean;
+    const [sx, sy, sz] = m.scale;
+
+    const lying = Math.abs(m.roll) > 1;
+    // Upright, squash pivots on the feet; lying, the side rests on the floor.
+    const upright = lying
+      ? PENGUIN.radii[0] * sx + PENGUIN.outline
+      : PENGUIN.standHeight + m.y + hop;
+    // Tipped forward, Blub rests on its belly.
+    const belly = PENGUIN.radii[2] + PENGUIN.outline;
+    const height = upright + (belly - upright) * Math.abs(Math.sin(pitch));
+    penguin.group.position.set(x + m.x, floor + height, z);
+    penguin.group.rotation.y = heading;
+    penguin.tilt.rotation.z = m.roll + lean;
+    penguin.tilt.rotation.x = pitch;
+    const flat = lying || Math.abs(pitch) > 1;
+    penguin.body.position.y = flat ? 0 : (sy - 1) * PENGUIN.standHeight;
+    penguin.body.scale.set(sx, sy, sz);
+    penguin.body.rotation.y = m.turn;
+    penguin.flap(m.lift[0], m.lift[1]);
+    penguin.paddle(m.arms);
+    penguin.feet(dangle, m.step, m.reach);
+    face.lid(m.lid);
+  };
 }

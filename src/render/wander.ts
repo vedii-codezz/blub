@@ -1,5 +1,5 @@
 /** Where Blub walks. Pure: time and random are passed in. */
-import { ISLAND, PROPS, WANDER } from "../game/config";
+import { CAMERA, ISLAND, MOTION, PROPS, WANDER } from "../game/config";
 
 export interface Point {
   x: number;
@@ -13,6 +13,8 @@ export interface Walker extends Point {
   pauseMs: number;
   /** Time spent on the current target. */
   walkMs: number;
+  /** Share of full speed, building up after a start. */
+  pace: number;
 }
 
 export const walkRadius = ISLAND.radius - WANDER.margin;
@@ -30,6 +32,7 @@ export const createWalker = (
   target: null,
   pauseMs: WANDER.pauseMs[0],
   walkMs: 0,
+  pace: 0,
 });
 
 const blocker = ({ x, z }: Point) =>
@@ -121,17 +124,27 @@ export function stepWalker(
     // Looks around towards the player while pausing.
     const heading = turnToward(walker.heading, 0, turn);
     const pauseMs = walker.pauseMs - seconds * 1000;
-    if (pauseMs > 0) return { ...walker, heading, pauseMs };
+    if (pauseMs > 0) return { ...walker, heading, pauseMs, pace: 0 };
     const next = pickTarget(walker, rand);
-    return { ...walker, heading, pauseMs: 0, target: next, walkMs: 0 };
+    return { ...walker, heading, pauseMs: 0, target: next, walkMs: 0, pace: 0 };
   }
 
   const [min, max] = WANDER.pauseMs;
-  const stop = { target: null, walkMs: 0, pauseMs: min + rand() * (max - min) };
+  const stop = {
+    target: null,
+    walkMs: 0,
+    pace: 0,
+    pauseMs: min + rand() * (max - min),
+  };
   const dx = target.x - walker.x;
   const dz = target.z - walker.z;
   const left = Math.hypot(dx, dz);
-  const reach = WANDER.speed * speed * seconds;
+  const pace = Math.min(
+    1,
+    walker.pace + (seconds * 1000) / MOTION.pace.startMs,
+  );
+  const reach =
+    WANDER.speed * speed * seconds * gear(pace, left / CAMERA.blubHeight);
   const walkMs = walker.walkMs + seconds * 1000;
   if (left <= reach || walkMs > WANDER.giveUpMs)
     return { ...walker, ...(left <= reach ? target : {}), ...stop };
@@ -163,7 +176,25 @@ export function stepWalker(
     Math.atan2(next.x - walker.x, next.z - walker.z),
     turn,
   );
-  return { ...walker, ...next, heading, walkMs };
+  return { ...walker, ...next, heading, walkMs, pace };
+}
+
+/** Share of full speed: building up, and braking when nearly there. */
+export function gear(pace: number, heightsLeft: number) {
+  const { brake, min } = MOTION.pace;
+  return Math.max(min, Math.min(pace, heightsLeft / brake));
+}
+
+/** The waddle phase after moving: it follows the distance, not the clock. */
+export const strideOn = (stride: number, from: Point, to: Point) =>
+  stride +
+  (Math.hypot(to.x - from.x, to.z - from.z) / WANDER.stride) * Math.PI * 2;
+
+/** Height scale just before a happy hop. */
+export function hopSquat(t: number) {
+  const { everyMs } = WANDER.hop;
+  const { crouch, crouchMs } = MOTION.squash;
+  return t % everyMs >= everyMs - crouchMs ? crouch : 1;
 }
 
 /** Height of the happy hop at time `t`. */

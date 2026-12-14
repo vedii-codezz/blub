@@ -46,7 +46,8 @@
 - **Toys.** When Blub is happy and idle, one turns up: a ball, a newspaper with round glasses, a party hat, beanie or top hat, cocoa, a rubber duck, a scarf, sunglasses, a kite and more. Tap it for a reaction.
 - **A companion.** Blub on your own site, or on every page with the Chrome extension.
 - **Yours only.** Progress stays in your browser, with up to 8 hours of catch-up. No account, no server.
-- **Gentle on motion.** With reduced motion on, Blub holds still and the snow stops.
+- **Alive.** Blub blinks, breathes, flaps and squashes into its hops and landings.
+- **Gentle on motion.** With reduced motion on, Blub only breathes and blinks, and the snow stops.
 
 ## 🎮 How to play
 
@@ -107,7 +108,7 @@ A little Blub for other pages, with no needs to look after. It is see-through, a
 | Drag | dangles, then drops back to the strip and bounces |
 | Shake while dragging | gets dizzy |
 
-With reduced motion on it stays put and only speaks when clicked.
+With reduced motion on it stays put, breathing and blinking, and only speaks when clicked.
 
 **No network calls, no analytics.** Both versions run entirely in the page.
 

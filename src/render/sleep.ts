@@ -1,6 +1,6 @@
 /** A pillow and a scallop-edged blanket for a sleeping Blub. */
 import { Group, Mesh, SphereGeometry } from "three";
-import { PENGUIN, PROP_OUTLINE, TOY_COLORS, TOYS } from "../game/config";
+import { PENGUIN, PROP_OUTLINE, TOY_COLORS } from "../game/config";
 import { sleepScene } from "../game/toys";
 import { outlined, type Bin, type Paint } from "./materials";
 import { taper } from "./penguin";
@@ -57,13 +57,9 @@ export function createSleep(bin: Bin, paint: Paint) {
       pillow.visible = scene.pillow > 0;
       pillow.scale.setScalar(scene.pillow);
       blanket.visible = scene.blanket > 0;
-      const breath = reduced
-        ? 0
-        : Math.sin((now / TOYS.sleep.breathMs) * Math.PI * 2) *
-          TOYS.sleep.breath;
       // Pops on, then slides off towards the feet.
       const size = (0.7 + 0.3 * scene.blanket) * (1 - scene.slide * 0.4);
-      const fit = 1.1 * size * (1 + breath);
+      const fit = 1.1 * size;
       blanket.scale.set(rx * fit, ry * size, rz * fit);
       blanket.position.y = -scene.slide * 1.1;
     },

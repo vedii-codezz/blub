@@ -1,5 +1,5 @@
 /** How each activity looks: face, pose and body movement. Pure. */
-import { CAMERA, COMPANION, POSES, TOYS } from "../game/config";
+import { CAMERA, COMPANION, MOTION, POSES, TOYS } from "../game/config";
 import type { HatStyle, ToyKind } from "../game/toys";
 import type { ExpressionName } from "../render/expressions";
 import { poseAt } from "../render/pose";
@@ -49,8 +49,20 @@ const HEADINGS: Record<Dir, number> = {
   front: 0,
 };
 
-/** The highest hop that stays inside the strip, in world units. */
-const HOP = (COMPANION.roam.bottomStrip - 1) * CAMERA.blubHeight;
+/** Room to leave the ground inside the strip, in world units. */
+export const HEADROOM = (COMPANION.roam.bottomStrip - 1) * CAMERA.blubHeight;
+/** The highest hop: a breath's rise is left over. */
+const HOP = HEADROOM - 0.03;
+
+/** A crouch, then an arc `upMs` long: how high, 0 to 1, and how squashed. */
+function leap(t: number, upMs: number) {
+  const { crouch, crouchMs } = MOTION.squash;
+  const air = (t - crouchMs) / upMs;
+  return {
+    up: air > 0 && air < 1 ? Math.sin(air * Math.PI) : 0,
+    squat: t < crouchMs ? crouch : 1,
+  };
+}
 
 /** Eases round the short way while turning on the spot. */
 function headingOf({ dir, from, wait }: Roam) {
@@ -64,12 +76,7 @@ const swing = (t: number, periodMs: number) =>
   Math.sin((t / periodMs) * Math.PI * 2);
 
 /** `size` is Blub's height in pixels, for the waddle phase. */
-export function lookOf(
-  state: Roam,
-  size: number,
-  motion: boolean,
-  time: number,
-): Look {
+export function lookOf(state: Roam, size: number, motion: boolean): Look {
   const { activity, t, moving } = state;
   const part = state.ms > 0 && state.ms < Infinity ? t / state.ms : 0;
   // Phase follows the distance covered: one step per `stepLength`.
@@ -103,7 +110,7 @@ export function lookOf(
   };
 
   if (!motion) {
-    // Face changes and, during an idle moment, a slow breath. Nothing else.
+    // Only the face changes; the animator still breathes and blinks.
     const face = {
       look: "bored",
       nap: "sleepy",
@@ -123,7 +130,7 @@ export function lookOf(
       t: 0,
       heading: 0,
       stride: null,
-      squat: name ? 1 + swing(time, COMPANION.breathMs) * COMPANION.breath : 1,
+      squat: 1,
     };
   }
 
@@ -140,14 +147,18 @@ export function lookOf(
       return { ...look, name: "happy", lean: swing(t, 500) * 0.3 };
     case "spin":
       return { ...look, heading: part * Math.PI * 6, raise: 0.7 };
-    case "hop":
+    case "hop": {
+      // Ends on the ground, with time to settle.
+      const { up, squat } = leap(t, state.ms - MOTION.squash.crouchMs * 2);
       return {
         ...look,
         // The face only: the "playing" pose would bounce on top of the hop.
         face: "playing",
-        hop: Math.sin(Math.min(part, 1) * Math.PI) * (HOP - POSES.content.bob),
+        hop: up * (HOP - POSES.content.bob),
+        squat,
         raise: Math.abs(swing(t, 250)),
       };
+    }
     case "slide":
       // Head first along the leg, once turned to it.
       return state.wait > 0
@@ -204,13 +215,16 @@ export function lookOf(
         : { ...look, name: "sleeping" };
     case "look":
       return { ...look, name: "bored", heading: swing(t, state.ms) * 1.1 };
-    case "jump":
+    case "jump": {
+      const { up, squat } = leap(t, state.ms * 0.6);
       return {
         ...look,
         name: part < 0.45 ? "hungry" : "petted",
-        hop: part < 0.6 ? Math.sin((part / 0.6) * Math.PI) * HOP : 0,
+        hop: up * HOP,
+        squat,
         raise: part < 0.45 ? 1 : 0.3,
       };
+    }
     case "dizzy":
       return {
         ...look,
