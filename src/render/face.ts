@@ -111,14 +111,16 @@ function eye(ctx: Ctx, kind: Eyes, side: -1 | 1) {
       curve(ctx, p, [-0.12, 0, 0, 0, 0.12, 0]);
       break;
     case "heavy":
-      // Half-lidded: the lower part of the eye under a thick lid.
+      // Half-lidded and drooping: a sliver of eye under a sagging lid, with
+      // the fold above it, unlike the flat, level lid of "half".
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x - R, y + 0.02 * R, 2 * R, R);
+      ctx.rect(x - R, y + 0.06 * R, 2 * R, R);
       ctx.clip();
-      ball(0.105, 0.12);
+      ball(0.095, 0.125);
       ctx.restore();
-      curve(ctx, p, [-0.12, 0.02, 0, 0, 0.12, 0.02], COLORS.outline, 0.055);
+      curve(ctx, p, [-0.13, 0.01, 0, 0.11, 0.13, 0.01], COLORS.outline, 0.05);
+      curve(ctx, p, [-0.1, -0.09, 0, -0.05, 0.1, -0.09], COLORS.outline, 0.022);
       break;
     case "closed":
       curve(ctx, p, [-0.11, 0, 0, 0.11, 0.11, 0]);

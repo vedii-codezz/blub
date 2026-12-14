@@ -199,8 +199,7 @@ describe("reduced motion", () => {
   );
 
   it("holds still apart from breathing and blinking", () => {
-    for (const frame of seen.slice(1))
-      expect(frame.big.slice(0, 7)).toEqual(seen[0].big.slice(0, 7));
+    for (const frame of seen.slice(1)) expect(frame.big).toEqual(seen[0].big);
     const tall = seen.map((f) => f.tall);
     expect(Math.max(...tall) - Math.min(...tall)).toBeLessThan(0.03);
     expect(Math.max(...tall)).toBeGreaterThan(Math.min(...tall));

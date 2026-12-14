@@ -157,7 +157,7 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 | hungry | Big eyes, open beak | Tummy shakes in bursts, rumble lines | Rumble lines only |
 | dirty | Dot eyes, smudges | Flippers droop, slow sway | Droop only |
 | bored | Half-closed eyes | Turned away | Same (already still) |
-| sleepy | Half-lidded eyes | Slight slump, slow bob | Slump only |
+| sleepy | Half-lidded, drooping eyes | Slight slump, slow bob | Slump only |
 | sad | Teary eyes, big blush, tear | Huddled sitting, flippers tucked | Same (already still) |
 | sleeping | Closed eyes | Lying on one side, slow breathing, "z" particles | Slow breathing, static "z" |
 | petted (1 s after a tap) | Happy closed eyes, big blush, smile | Quick wiggle, small squash, flippers up | Flippers up, still |
@@ -236,7 +236,7 @@ One animator (`render/motion.ts`) moves Blub in the game and on the companion. N
 - **Breathing:** 1.4% swell; 2.8% and slower asleep, with a small head rise.
 - **Flippers:** trail the body on springs; small flaps now and then, bigger ones on cheering up, lifted through hops, flicked down on landing.
 - **Squash and stretch:** crouch before a hop or jump, stretch at take-off, squash and overshoot on landing, a squash when petted or clicked, a stretch when picked up. Height stays within 0.8–1.12 with width and depth making up the volume, and stretch never leaves the companion's strip by itself.
-- **On a new face:** a small head tilt, glance and puff. There is no separate cheek puff.
+- **On a new face:** a small head tilt, glance and body squash. There is no cheek puff.
 - **Reduced motion:** breathing and blinking only. **Frame rate:** springs give the same motion at any rate; the companion stays capped at 30 fps.
 
 ## Accessibility
