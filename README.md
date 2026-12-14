@@ -115,13 +115,13 @@ This writes `dist-widget/blub.js` (script tag) and `dist-widget/blub.mjs` (ES mo
 <script src="/blub.js" data-size="96" data-silliness="normal"></script>
 ```
 
-`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-chatty` is `off`, `rarely` (default) or `often`, `data-follow="false"` stops it following the cursor, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
+`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-chatty` is `off`, `rarely` (default) or `often`, `data-follow="false"` stops it following the cursor, `data-props="false"` puts its toys away, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
 
 ```js
 import { mountBlub } from "./blub.mjs";
 
 const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" });
-// blub.setSilliness("low"); blub.setChatty("off"); blub.setFollow(false); blub.destroy();
+// blub.setSilliness("low"); blub.setChatty("off"); blub.setFollow(false); blub.setProps(false); blub.destroy();
 // Pass `container: element` to keep Blub along the bottom of that element.
 ```
 
@@ -138,7 +138,7 @@ Then in Chrome:
 3. Choose **Load unpacked** and pick the `dist-extension` folder (or press reload on it after rebuilding).
 4. Reload any tabs that were already open.
 
-The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L), silliness, how chatty Blub is and whether it follows the cursor. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
+The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L), silliness, how chatty Blub is, whether it follows the cursor and whether it has toys. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
 
 Chrome will warn that the extension can "read and change all your data on all websites": that is what putting Blub on every page requires. It cannot appear on `chrome://` pages or the Chrome Web Store.
 

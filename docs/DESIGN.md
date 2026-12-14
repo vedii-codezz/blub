@@ -31,6 +31,8 @@
 | Pine, light and dark | `#5E9E8A` `#4C8273` |
 | Tree trunk | `#8F7A66` (same as smudge) |
 | Carrot nose, scarf | `#FF8C69` `#FCAEEA` |
+| Blanket (soft mint) | `#BFE3D0` |
+| Pillow (cream) | `#FFF1C9` |
 | Tear | `#4F9FE8` |
 | Bubble rim | `#6EC6FF` |
 | Smudge | `#8F7A66` |
@@ -168,6 +170,10 @@
 | yawn, nap | sleepy, then sleeping ("z") | stretch, lies down |
 | look around | bored | turns side to side |
 | click | hungry (surprise), then petted | jump, giggle |
+| hat | happy | stands in a party hat, beanie or top hat |
+| read | content | glasses and newspaper, a page flip and nods |
+| ball | happy | a ball bounces from side to side over its head |
+| cocoa | petted | holds a steaming mug |
 | dizzy | playing (sparkles) | sways |
 | held, falling | content | feet dangle, flippers up, falls straight, small bounce |
 

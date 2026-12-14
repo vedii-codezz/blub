@@ -76,6 +76,7 @@ virtual-pet/
 │  │  ├─ pet.ts        state, actions, tick, offline catch-up
 │  │  ├─ mood.ts       mood derivation (priority order in SPEC)
 │  │  ├─ snack.ts      snack-catch rules (time and random passed in)
+│  │  ├─ toys.ts       which toy is out, and the bedtime progress (pure)
 │  │  └─ *.test.ts
 │  ├─ render/
 │  │  ├─ scene.ts      lights, per-frame update, picking
@@ -89,6 +90,10 @@ virtual-pet/
 │  │  ├─ pose.ts       body transform over time (pure)
 │  │  ├─ wander.ts     where Blub walks (pure)
 │  │  ├─ snackLayer.ts falling fish and shrimp
+│  │  ├─ toys.ts       toy meshes
+│  │  ├─ ball.ts       where the ball goes (pure)
+│  │  ├─ sleep.ts      pillow and blanket
+│  │  ├─ puff.ts       puff of snow
 │  │  └─ *.test.ts
 │  ├─ storage/
 │  │  ├─ store.ts      SaveStore interface

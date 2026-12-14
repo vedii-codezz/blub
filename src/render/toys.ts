@@ -24,8 +24,14 @@ type Triple = [number, number, number];
 
 /** Grey rows of "print" on white. */
 function print(bin: Bin) {
-  const rows = [255, 255, 160, 255, 255, 160, 255, 255, 160, 255, 90, 255];
-  const data = new Uint8Array(rows.flatMap((v) => [v, v, v, 255]));
+  const { white: w, belly: b, backLight: d } = COLORS;
+  const rows = [w, w, b, w, w, b, w, w, b, w, d, w];
+  const data = new Uint8Array(
+    rows.flatMap((hex) => {
+      const value = parseInt(hex.slice(1), 16);
+      return [value >> 16, (value >> 8) & 255, value & 255, 255];
+    }),
+  );
   const texture = bin.own(new DataTexture(data, 1, rows.length));
   texture.colorSpace = SRGBColorSpace;
   texture.needsUpdate = true;
@@ -148,11 +154,12 @@ export function createToys(bin: Bin, paint: Paint) {
       return (t, still) => {
         sheets.visible = !still;
         // A page turns every few seconds.
-        const flip = Math.max(((t % 3200) - 2600) / 600, 0);
+        const { pageEveryMs: every, pageFlipMs: flipMs, nodMs } = TOYS.motion;
+        const flip = Math.max(((t % every) - (every - flipMs)) / flipMs, 0);
         hinge.visible = flip > 0;
         hinge.rotation.y = -flip * Math.PI;
         // A little head nod.
-        return still ? 0 : Math.max(Math.sin(t / 420), 0) * 0.05;
+        return still ? 0 : Math.max(Math.sin(t / nodMs), 0) * 0.05;
       };
     },
     duck(g) {
@@ -164,7 +171,8 @@ export function createToys(bin: Bin, paint: Paint) {
         part(duck, ball, COLORS.ink, [0.022, 0.026, 0.02], [x, 0.24, 0.22]);
       return (t) => {
         // Squeezed now and then.
-        const squeeze = Math.max(Math.sin(t / 250), 0) ** 4 * 0.3;
+        const squeeze =
+          Math.max(Math.sin(t / TOYS.motion.squeezeMs), 0) ** 4 * 0.3;
         duck.scale.set(1 + squeeze / 2, 1 - squeeze, 1 + squeeze / 2);
       };
     },
@@ -182,7 +190,7 @@ export function createToys(bin: Bin, paint: Paint) {
       tail.rotation.z = -Math.PI / 2;
       part(fish, ball, COLORS.ink, [0.025, 0.025, 0.02], [0.13, 0.03, 0.08]);
       return (t) => {
-        const k = t / 450;
+        const k = t / TOYS.motion.juggleMs;
         fish.position.set(
           Math.sin(k) * 0.9,
           1.15 + Math.abs(Math.cos(k)) * 0.7,
@@ -215,7 +223,7 @@ export function createToys(bin: Bin, paint: Paint) {
         true,
       );
       return (t) => {
-        end.rotation.z = 0.12 + Math.sin(t / 500) * 0.08;
+        end.rotation.z = 0.12 + Math.sin(t / TOYS.motion.scarfMs) * 0.08;
       };
     },
     kite(g) {
@@ -226,7 +234,7 @@ export function createToys(bin: Bin, paint: Paint) {
       const line = group(g);
       rod(line, [1.05, -0.15, 0.2], [1.55, 1.5, 0], COLORS.ink);
       return (t) => {
-        const sway = Math.sin(t / 700) * 0.1;
+        const sway = Math.sin(t / TOYS.motion.kiteMs) * 0.1;
         kite.position.set(1.55 + sway, 1.7 + sway / 2, 0);
         kite.rotation.z = -0.25 + sway;
       };
@@ -241,7 +249,7 @@ export function createToys(bin: Bin, paint: Paint) {
       );
       return (t) => {
         steam.forEach((puff, i) => {
-          const rise = (t / 1600 + i / 3) % 1;
+          const rise = (t / TOYS.motion.steamMs + i / 3) % 1;
           puff.position.set(Math.sin(rise * 6) * 0.05, 0.22 + rise * 0.4, 0);
           puff.scale.setScalar(0.06 * (1 - rise));
         });
@@ -261,9 +269,9 @@ export function createToys(bin: Bin, paint: Paint) {
       }
       return (t) => {
         // Drifts down and lands on the beak.
-        const down = Math.min(t / 3000, 1);
+        const down = Math.min(t / TOYS.motion.flakeFallMs, 1);
         flake.position.set(
-          Math.sin(t / 350) * 0.35 * (1 - down),
+          Math.sin(t / TOYS.motion.flakeSwayMs) * 0.35 * (1 - down),
           1.8 - 1.7 * down,
           0.95,
         );
@@ -277,7 +285,7 @@ export function createToys(bin: Bin, paint: Paint) {
       part(toy, ring, COLORS.snow, [r, r, r], [0, 0, 0]);
       // Whoever plays with it moves `loose`; here it only spins.
       return (t) => {
-        toy.rotation.z = t / 600;
+        toy.rotation.z = t / TOYS.motion.ballSpinMs;
       };
     },
   };

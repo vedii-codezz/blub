@@ -13,6 +13,7 @@ import {
   LIGHT,
   MAX_PIXEL_RATIO,
   SKY,
+  TOYS,
 } from "../game/config";
 import { posePenguin } from "../render/animate";
 import { createFace } from "../render/face";
@@ -107,7 +108,7 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         hop,
       });
       // Batted from side to side over the head.
-      const k = toyT / 1200;
+      const k = toyT / TOYS.motion.ballJuggleMs;
       toys.loose.position.copy(penguin.group.position).add({
         x: Math.sin(k) * 1.3,
         y: Math.abs(Math.cos(k)) * 1.1,

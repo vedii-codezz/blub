@@ -134,7 +134,7 @@ Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 ## Out of scope
 - Native apps, app stores.
 - Multiple pets, breeding, evolution/aging, death.
-- Currency, shop, inventory, accessories.
+- Currency, shop, inventory, or an accessory wardrobe (the toys come and go by themselves).
 - Multiplayer, social, leaderboards.
 - Own backend, user accounts, database.
 - Push notifications.

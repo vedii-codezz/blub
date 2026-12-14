@@ -453,6 +453,22 @@ export const TOYS = {
     maxZ: 1.2,
     chaseSpeed: 1.4,
   },
+  /** Animation timings, ms. The swings are per radian of a sine wave. */
+  motion: {
+    pageEveryMs: 3200,
+    pageFlipMs: 600,
+    nodMs: 420,
+    squeezeMs: 250,
+    juggleMs: 450,
+    scarfMs: 500,
+    kiteMs: 700,
+    steamMs: 1600,
+    flakeFallMs: 3000,
+    flakeSwayMs: 350,
+    ballSpinMs: 600,
+    /** The companion's ball, from side to side over its head. */
+    ballJuggleMs: 1200,
+  },
   /** Blanket and pillow. */
   sleep: { inMs: 600, outMs: 800, breathMs: 4000, breath: 0.015 },
 };

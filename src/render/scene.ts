@@ -1,6 +1,7 @@
 import {
   DirectionalLight,
   HemisphereLight,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
@@ -212,6 +213,12 @@ export function createScene(
     if (toy) walker = { ...walker, target: null };
   };
 
+  /** A ray also hits hidden meshes, such as a toy that was put away. */
+  const seen = (object: Object3D | null): boolean =>
+    !object || (object.visible && seen(object.parent));
+  const touches = (ray: Raycaster, object: Object3D) =>
+    ray.intersectObject(object).some((hit) => seen(hit.object));
+
   return {
     /** A tap on a toy: it gets a reaction. */
     poke() {
@@ -222,8 +229,8 @@ export function createScene(
     pick(clientX: number, clientY: number): "toy" | "blub" | Point | null {
       const ray = cast(clientX, clientY);
       const out = toys.active();
-      if (out && ray.intersectObject(out).length) return "toy";
-      if (ray.intersectObject(penguin.group).length) return "blub";
+      if (out && touches(ray, out)) return "toy";
+      if (touches(ray, penguin.group)) return "blub";
       const [floor] = ray.intersectObject(world.floor, false);
       return floor ? { x: floor.point.x, z: floor.point.z } : null;
     },
