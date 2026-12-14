@@ -207,7 +207,10 @@ export function mountBlub({
   hit.addEventListener("pointercancel", release);
   hit.addEventListener("click", () => {
     if (dragged) return void (dragged = false);
-    roam = jump(roam);
+    const next = jump(roam);
+    // Already jumping: no new jump, so nothing new to say.
+    if (next === roam) return;
+    roam = next;
     hear("click");
   });
   hit.addEventListener("dblclick", () => {
@@ -238,8 +241,11 @@ export function mountBlub({
     hear();
     const { said } = chatter;
     // A line's own face only while standing or walking: tricks have theirs.
-    if (roam.activity === "idle" || roam.activity === "walk")
+    if (roam.activity === "idle" || roam.activity === "walk") {
       look.face = said?.face;
+      // The idle pose waves; only a happy line should.
+      if (said?.face && said.face !== "happy") look.name = "content";
+    }
     view.render(look);
 
     const box = area();

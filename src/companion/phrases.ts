@@ -130,7 +130,7 @@ export const PHRASES = {
     ["Boing! Soft landing.", "happy"],
     ["Gravity is rude.", "sad"],
     ["Solid ground, my old friend.", "content"],
-    ["Again! Again!", "happy"],
+    ["That was a short flight.", "happy"],
     ["I almost flew.", "bored"],
     ["Feet first. Nailed it.", "happy"],
     ["A little warning next time?", "sad"],

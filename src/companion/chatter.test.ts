@@ -134,6 +134,18 @@ describe("timing", () => {
     }
   });
 
+  it("has a line for a double click", () => {
+    const tricked = chat(due(), blub("spin"), 1, seeded(), {
+      ...on,
+      event: "trick",
+    });
+    expect(texts("trick")).toContain(tricked.said!.text);
+    // It outlasts the trick it was said for.
+    expect(chat(tricked, blub("spin"), 2, seeded(), on).said).toBe(
+      tricked.said,
+    );
+  });
+
   it("says nothing while held", () => {
     const spoken = chat(due(), blub("walk"), 1000, seeded(), on);
     expect(chat(spoken, blub("held"), 1100, seeded(), on).said).toBeNull();

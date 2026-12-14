@@ -102,7 +102,7 @@ export function lookOf(
         ...look,
         // The face only: the "playing" pose would bounce on top of the hop.
         face: "playing",
-        hop: Math.sin(Math.min(part, 1) * Math.PI) * HOP - POSES.content.bob,
+        hop: Math.sin(Math.min(part, 1) * Math.PI) * (HOP - POSES.content.bob),
         raise: Math.abs(swing(t, 250)),
       };
     case "slide":

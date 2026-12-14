@@ -167,6 +167,7 @@ describe("roaming the strip", () => {
       for (const state of [s, { ...jump(s), t: COMPANION.jumpMs * 0.3 }]) {
         const look = lookOf(state, world.size, true, 0);
         // The pose bounces too.
+        expect(look.hop).toBeGreaterThanOrEqual(0);
         const lift = POSES[look.name].bob + look.hop;
         expect((lift * world.size) / CAMERA.blubHeight).toBeLessThanOrEqual(
           room + 1e-9,
