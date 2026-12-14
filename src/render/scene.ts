@@ -1,6 +1,7 @@
 import {
   DirectionalLight,
   HemisphereLight,
+  type Object3D,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
@@ -20,16 +21,22 @@ import {
   PIXELATE_RATIO,
   SKY,
   SNACK_UNIT,
+  TOYS,
   WANDER,
 } from "../game/config";
 import type { Mood } from "../game/mood";
 import type { Snack } from "../game/snack";
+import type { Toy } from "../game/toys";
+import { bat, createBall, stepBall, type Ball } from "./ball";
 import { followFocus, followView, snackView } from "./camera";
 import type { ExpressionName } from "./expressions";
 import { createFace } from "./face";
 import { createBin, createPaint } from "./materials";
 import { createPenguin } from "./penguin";
 import { posePenguin } from "./animate";
+import { createPuff } from "./puff";
+import { createSleep } from "./sleep";
+import { createToys } from "./toys";
 import { createSnackLayer } from "./snackLayer";
 import {
   createWalker,
@@ -50,6 +57,8 @@ export interface Frame {
   mood: Mood;
   /** A running snack round. */
   round: { x: number; snacks: readonly Snack[] } | null;
+  /** What Blub is playing with. */
+  toy?: Toy | null;
 }
 
 export function createScene(
@@ -107,10 +116,21 @@ export function createScene(
     snacks.group,
   );
   if (snow) scene.add(snow.mesh);
+  const toys = createToys(bin, paint);
+  penguin.body.add(toys.worn);
+  const sleep = createSleep(bin, paint);
+  penguin.body.add(sleep.blanket);
+  const puff = createPuff(bin);
+  scene.add(toys.loose, sleep.pillow, puff.group);
 
   let walker: Walker = createWalker();
   let shown: ExpressionName = "happy";
+  let faceShown: ExpressionName = "happy";
   let since = 0;
+  let toy: Toy | null = null;
+  let ball: Ball | null = null;
+  let puffAt = -Infinity;
+  let pokedUntil = 0;
   let previous: number | null = null;
   /** 0 is the island view, 1 the snack-catch view. */
   let zoom = 0;
@@ -176,11 +196,41 @@ export function createScene(
   const snackPlane = new Plane(new Vector3(0, 0, 1), -WANDER.snackZ);
   const hit = new Vector3();
 
+  /** A toy came or went. */
+  const swap = (next: Toy | null, timeMs: number) => {
+    // Its time ran out: gone in a puff. Cut short, it just goes.
+    if (toy && !next && timeMs >= toy.until && !reducedMotion) {
+      puffAt = timeMs;
+      puff.group.position.copy(
+        ball ? toys.loose.position : penguin.group.position,
+      );
+      puff.group.position.y += ball ? 0 : 1;
+    }
+    toy = next;
+    ball = toy?.kind === "ball" ? createBall(walker) : null;
+    pokedUntil = 0;
+    // Stops where it is to play.
+    if (toy) walker = { ...walker, target: null };
+  };
+
+  /** A ray also hits hidden meshes, such as a toy that was put away. */
+  const seen = (object: Object3D | null): boolean =>
+    !object || (object.visible && seen(object.parent));
+  const touches = (ray: Raycaster, object: Object3D) =>
+    ray.intersectObject(object).some((hit) => seen(hit.object));
+
   return {
-    /** What a tap landed on: Blub, a spot on the island, or nothing. */
-    pick(clientX: number, clientY: number): "blub" | Point | null {
+    /** A tap on a toy: it gets a reaction. */
+    poke() {
+      pokedUntil = (previous ?? 0) + TOYS.pokeMs;
+      if (ball) ball = bat(ball, walker, Math.random);
+    },
+    /** What a tap landed on: a toy, Blub, a spot on the island, or nothing. */
+    pick(clientX: number, clientY: number): "toy" | "blub" | Point | null {
       const ray = cast(clientX, clientY);
-      if (ray.intersectObject(penguin.group).length) return "blub";
+      const out = toys.active();
+      if (out && touches(ray, out)) return "toy";
+      if (touches(ray, penguin.group)) return "blub";
       const [floor] = ray.intersectObject(world.floor, false);
       return floor ? { x: floor.point.x, z: floor.point.z } : null;
     },
@@ -195,13 +245,22 @@ export function createScene(
         ? hit.x / SNACK_UNIT
         : 0;
     },
-    render({ timeMs, expression, mood, round }: Frame) {
+    render({ timeMs, expression, mood, round, toy: next = null }: Frame) {
       const frameMs = previous === null ? 0 : Math.max(timeMs - previous, 0);
       previous = timeMs;
-      if (expression !== shown) {
-        shown = expression;
+      if (next?.since !== toy?.since || next?.kind !== toy?.kind)
+        swap(next, timeMs);
+      const kind = toy && TOYS.kinds[toy.kind];
+      const pose: ExpressionName = kind?.pose ?? expression;
+      if (pose !== shown) {
+        shown = pose;
         since = timeMs;
-        face.show(expression);
+      }
+      const look: ExpressionName =
+        timeMs < pokedUntil ? "petted" : (kind?.face ?? expression);
+      if (look !== faceShown) {
+        faceShown = look;
+        face.show(look);
       }
 
       const goal = round ? 1 : 0;
@@ -215,7 +274,27 @@ export function createScene(
       const before = walker;
       if (round) {
         walker = createWalker([round.x * SNACK_UNIT, WANDER.snackZ]);
-      } else if (free && !reducedMotion) {
+      } else if (ball && !reducedMotion) {
+        ball = stepBall(ball, walker, frameMs, Math.random);
+        // Runs after it, and stops within batting distance.
+        if (Math.hypot(ball.x - walker.x, ball.z - walker.z) > TOYS.ball.reach)
+          walker = stepWalker(
+            sendTo(walker, ball),
+            frameMs,
+            Math.random,
+            TOYS.ball.chaseSpeed,
+          );
+        else
+          walker = {
+            ...walker,
+            target: null,
+            heading: turnToward(
+              walker.heading,
+              Math.atan2(ball.x - walker.x, ball.z - walker.z),
+              (WANDER.turnSpeed * frameMs) / 1000,
+            ),
+          };
+      } else if (free && !reducedMotion && (!toy || walker.target)) {
         walker = stepWalker(
           walker,
           frameMs,
@@ -230,7 +309,8 @@ export function createScene(
           heading: reducedMotion ? 0 : turnToward(walker.heading, 0, turn),
         };
       }
-      const walking = free && !reducedMotion && walker.target !== null;
+      const walking =
+        !reducedMotion && (free || ball !== null) && walker.target !== null;
 
       // Reduced motion: every expression holds its base pose.
       const t = reducedMotion ? 0 : timeMs - since;
@@ -239,16 +319,38 @@ export function createScene(
         const moved = Math.hypot(walker.x - before.x, walker.z - before.z);
         stride += (moved / WANDER.stride) * Math.PI * 2;
       }
+      const nod = toys.update(
+        toy?.kind ?? null,
+        toy ? timeMs - toy.since : 0,
+        reducedMotion,
+        toy?.hat,
+      );
       posePenguin(penguin, {
-        name: expression,
+        name: pose,
         t,
         x: walker.x,
         floor: groundHeight(walker.x, walker.z),
         z: walker.z,
         heading: walker.heading,
         stride: walking ? stride : null,
-        hop: free && !reducedMotion && mood === "happy" ? hopHeight(timeMs) : 0,
+        pitch: nod,
+        hop:
+          free && !toy && !reducedMotion && mood === "happy"
+            ? hopHeight(timeMs)
+            : 0,
       });
+      if (ball) {
+        const floor = groundHeight(ball.x, ball.z) + TOYS.ball.radius;
+        toys.loose.position.set(ball.x, floor + ball.y, ball.z);
+      }
+      sleep.pillow.position.set(
+        walker.x,
+        groundHeight(walker.x, walker.z),
+        walker.z,
+      );
+      sleep.update(mood === "sleeping", timeMs, reducedMotion);
+      const puffed = (timeMs - puffAt) / TOYS.puffMs;
+      puff.update(puffed < 1 ? puffed : null);
 
       // Reduced motion cuts to Blub instead of gliding after it.
       focus = followFocus(

@@ -1,4 +1,5 @@
 /** All tunables. Pure data: no DOM, no Three.js. */
+import type { ExpressionName } from "../render/expressions";
 
 export const TICK_MS = 1000;
 export const SAVE_INTERVAL_MS = 10_000;
@@ -333,9 +334,144 @@ export const COLORS = {
   water: "#9FD4EE",
   pine: "#5E9E8A",
   pineDark: "#4C8273",
+  blanket: "#BFE3D0",
+  pillow: "#FFF1C9",
 };
 /** Sky gradient stops, top to bottom. */
 export const SKY = ["#BDD9F7", "#C7D3F5", "#D1CEF2", "#DBC9F0"];
+
+interface ToyConfig {
+  weight: number;
+  cooldownMs: number;
+  ms: readonly number[];
+  face: ExpressionName;
+  pose: ExpressionName;
+}
+
+/**
+ * Fun things that turn up while Blub is awake and idle (the scenery is PROPS).
+ * `face` and `pose` are expression names. `ms` is how long one stays.
+ */
+export const TOYS = {
+  gapMs: [8000, 20_000],
+  /** Quiet time after Blub was busy, so nothing pops up at once. */
+  graceMs: 4000,
+  puffMs: 400,
+  pokeMs: 1200,
+  hats: ["party", "beanie", "top"],
+  /** All that reduced motion shows, held still. */
+  still: ["hat", "sunglasses"],
+  kinds: {
+    ball: {
+      weight: 14,
+      cooldownMs: 40_000,
+      ms: [14_000, 20_000],
+      face: "happy",
+      pose: "content",
+    },
+    newspaper: {
+      weight: 10,
+      cooldownMs: 60_000,
+      ms: [7000, 10_000],
+      face: "content",
+      pose: "content",
+    },
+    hat: {
+      weight: 12,
+      cooldownMs: 40_000,
+      ms: [8000, 14_000],
+      face: "happy",
+      pose: "happy",
+    },
+    duck: {
+      weight: 8,
+      cooldownMs: 50_000,
+      ms: [6000, 9000],
+      face: "petted",
+      pose: "content",
+    },
+    fish: {
+      weight: 8,
+      cooldownMs: 50_000,
+      ms: [5000, 8000],
+      face: "hungry",
+      pose: "content",
+    },
+    umbrella: {
+      weight: 6,
+      cooldownMs: 60_000,
+      ms: [7000, 11_000],
+      face: "content",
+      pose: "content",
+    },
+    scarf: {
+      weight: 7,
+      cooldownMs: 60_000,
+      ms: [8000, 14_000],
+      face: "petted",
+      pose: "petted",
+    },
+    sunglasses: {
+      weight: 8,
+      cooldownMs: 50_000,
+      ms: [7000, 12_000],
+      face: "content",
+      pose: "content",
+    },
+    kite: {
+      weight: 6,
+      cooldownMs: 60_000,
+      ms: [8000, 12_000],
+      face: "happy",
+      pose: "happy",
+    },
+    cocoa: {
+      weight: 9,
+      cooldownMs: 50_000,
+      ms: [6000, 10_000],
+      face: "petted",
+      pose: "content",
+    },
+    snowflake: {
+      weight: 6,
+      cooldownMs: 50_000,
+      ms: [5000, 6000],
+      face: "happy",
+      pose: "content",
+    },
+  } satisfies Record<string, ToyConfig>,
+  /** The ball, in world units. `head` is Blub's crown above the floor. */
+  ball: {
+    radius: 0.27,
+    reach: 1,
+    batDistance: 1.7,
+    flightMs: 800,
+    peak: 0.8,
+    head: 2.25,
+    headChance: 0.3,
+    /** Never nearer the camera than this, clear of the action bar. */
+    maxZ: 1.2,
+    chaseSpeed: 1.4,
+  },
+  /** Animation timings, ms. The swings are per radian of a sine wave. */
+  motion: {
+    pageEveryMs: 3200,
+    pageFlipMs: 600,
+    nodMs: 420,
+    squeezeMs: 250,
+    juggleMs: 450,
+    scarfMs: 500,
+    kiteMs: 700,
+    steamMs: 1600,
+    flakeFallMs: 3000,
+    flakeSwayMs: 350,
+    ballSpinMs: 600,
+    /** The companion's ball, from side to side over its head. */
+    ballJuggleMs: 1200,
+  },
+  /** Blanket and pillow. */
+  sleep: { inMs: 600, outMs: 800, breathMs: 4000, breath: 0.015 },
+};
 
 /** The embeddable companion (widget and extension). Sizes are CSS pixels. */
 export const COMPANION = {
@@ -382,6 +518,11 @@ export const COMPANION = {
     dance: { weight: 8, cooldownMs: 30_000, ms: [3000, 5000] },
     nap: { weight: 5, cooldownMs: 60_000, ms: [9000, 15_000], gentle: true },
     look: { weight: 12, cooldownMs: 8000, ms: [2000, 3500], gentle: true },
+    // Props (the popup can turn these off).
+    hat: { weight: 7, cooldownMs: 40_000, ms: [6000, 9000], gentle: true },
+    read: { weight: 6, cooldownMs: 60_000, ms: [6000, 9000], gentle: true },
+    ball: { weight: 7, cooldownMs: 45_000, ms: [5000, 7000] },
+    cocoa: { weight: 5, cooldownMs: 50_000, ms: [5000, 7000] },
   },
   jumpMs: 900,
   dizzyMs: 2500,

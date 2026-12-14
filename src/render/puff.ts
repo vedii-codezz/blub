@@ -7,7 +7,7 @@ import {
   SRGBColorSpace,
 } from "three";
 import { COLORS } from "../game/config";
-import type { Bin } from "../render/materials";
+import type { Bin } from "./materials";
 
 /** Where each flake ends up, from the beak. */
 const FLAKES = [

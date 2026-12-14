@@ -12,6 +12,7 @@ export interface Prefs {
   silliness: Silliness;
   chatty: Chatty;
   followCursor: boolean;
+  props: boolean;
 }
 
 /** In the order of the popup slider. */
@@ -33,6 +34,7 @@ export function parsePrefs(value: unknown): Prefs {
         : "normal",
     chatty: CHATTY.includes(v.chatty!) ? v.chatty! : "rarely",
     followCursor: v.followCursor !== false,
+    props: v.props !== false,
   };
 }
 

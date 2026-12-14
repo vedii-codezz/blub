@@ -5,6 +5,8 @@ export type Trick = keyof typeof COMPANION.tricks;
 export type Silliness = keyof typeof COMPANION.silliness;
 /** When each trick may be picked again. */
 export type ReadyAt = Partial<Record<Trick, number>>;
+/** The tricks with toys, which "Props" turns off. */
+export const PROP_TRICKS: readonly string[] = ["hat", "read", "ball", "cocoa"];
 
 export const between = ([from, to]: readonly number[], rand: () => number) =>
   from + rand() * (to - from);
@@ -26,7 +28,11 @@ export function pickTrick(
   readyAt: ReadyAt,
   now: number,
   rand: () => number,
-  { motion, canChase }: { motion: boolean; canChase: boolean },
+  {
+    motion,
+    canChase,
+    props = true,
+  }: { motion: boolean; canChase: boolean; props?: boolean },
 ) {
   const open = Object.entries(COMPANION.tricks)
     .map(([name, trick]) => ({ name: name as Trick, ...trick }))
@@ -34,7 +40,8 @@ export function pickTrick(
       (t) =>
         (readyAt[t.name] ?? 0) <= now &&
         (motion || "gentle" in t) &&
-        (canChase || t.name !== "chase"),
+        (canChase || t.name !== "chase") &&
+        (props || !PROP_TRICKS.includes(t.name)),
     );
   const chosen = weighted(open, rand);
   if (!chosen) return null;

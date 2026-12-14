@@ -3,10 +3,11 @@
  * Coordinates are pixels from the area's top left. Walking is only ever left or
  * right. Pure: time and random are passed in.
  */
-import { COMPANION } from "../game/config";
+import { TOYS, COMPANION } from "../game/config";
 import {
   between,
   pickTrick,
+  PROP_TRICKS,
   shaken,
   trickGap,
   type ReadyAt,
@@ -14,6 +15,7 @@ import {
   type Silliness,
   type Trick,
 } from "./behaviour";
+import type { HatStyle } from "../game/toys";
 
 export type Activity =
   "idle" | "walk" | "jump" | "dizzy" | "held" | "fall" | Trick;
@@ -31,6 +33,8 @@ export interface World {
   cursorStill?: number;
   /** False under reduced motion. */
   motion: boolean;
+  /** False when the person turned props off. */
+  props?: boolean;
   silliness: Silliness;
 }
 
@@ -66,6 +70,8 @@ export interface Roam {
   pointReadyAt: number;
   /** The cursor was fast or resting nearby: one chance per time it starts. */
   keen: boolean;
+  /** Which hat, during the hat trick. */
+  hat?: HatStyle;
 }
 
 const limit = (value: number, low: number, high: number) =>
@@ -86,6 +92,7 @@ const cursorLow = (world: World) =>
 const picking = (world: World) => ({
   motion: world.motion,
   canChase: cursorLow(world),
+  props: world.props,
 });
 
 export function createRoam(
@@ -157,7 +164,11 @@ function perform(
   world: World,
 ): Roam {
   const { width, size } = world;
-  const started = begin(state, name, ms);
+  let started = begin(state, name, ms);
+  if (name === "hat") {
+    const hat = TOYS.hats[Math.floor(rand() * TOYS.hats.length)];
+    started = { ...started, hat };
+  }
   if (!world.motion) return started;
   const left = state.x < width / 2;
   if (name === "wobble") return follow(started, randomX(world, rand));
@@ -332,6 +343,10 @@ export function step(
   const posed = pointing(state, now, rand, world);
   // The activity waits while Blub points.
   let next: Roam = { ...posed, t: state.t + (posed.point ? 0 : ms), swing };
+
+  // Props switched off mid-trick: put it away.
+  if (world.props === false && PROP_TRICKS.includes(next.activity))
+    next = begin(next, "idle", COMPANION.pauseMs[0]);
 
   // Held Blub follows the pointer instead.
   if (next.activity === "held") next = { ...next, out: false };

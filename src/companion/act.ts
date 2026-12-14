@@ -1,5 +1,6 @@
 /** How each activity looks: face, pose and body movement. Pure. */
-import { CAMERA, COMPANION, POSES } from "../game/config";
+import { CAMERA, COMPANION, POSES, TOYS } from "../game/config";
+import type { HatStyle, ToyKind } from "../game/toys";
 import type { ExpressionName } from "../render/expressions";
 import { poseAt } from "../render/pose";
 import { stripFloor, type Dir, type Roam, type World } from "./roam";
@@ -9,6 +10,16 @@ export interface Look {
   name: ExpressionName;
   /** A different face over that pose. */
   face?: ExpressionName;
+  /** What Blub has out, how long it has, and which hat. */
+  toy?: ToyKind;
+  toyT?: number;
+  hat?: HatStyle;
+  /** How far above the beak the puff is, in world units. */
+  puffUp?: number;
+  /** Reduced motion: toys are held still. */
+  still?: boolean;
+  /** Asleep under the blanket. */
+  covered?: boolean;
   /** Time in the pose. 0 holds it still. */
   t: number;
   heading: number;
@@ -78,6 +89,18 @@ export function lookOf(
     puff: null,
   };
   if (activity === "idle") look.name = "happy";
+  /** The toy trick's pose, face and prop; at its end, a puff instead. */
+  const playing = (toy: ToyKind): Look => {
+    const { pose, face } = TOYS.kinds[toy];
+    const left = state.ms - t;
+    return motion && left < TOYS.puffMs
+      ? {
+          ...look,
+          puff: 1 - left / TOYS.puffMs,
+          puffUp: toy === "hat" ? 1.1 : 0,
+        }
+      : { ...look, name: pose, face, toy, toyT: t, hat: state.hat };
+  };
 
   if (!motion) {
     // Face changes and, during an idle moment, a slow breath. Nothing else.
@@ -87,9 +110,16 @@ export function lookOf(
       jump: "petted",
     } as const;
     const name = activity in face ? face[activity as keyof typeof face] : null;
+    const worn =
+      activity === "hat"
+        ? playing("hat")
+        : activity === "read"
+          ? playing("newspaper")
+          : look;
     return {
-      ...look,
-      name: name ?? look.name,
+      ...worn,
+      still: true,
+      name: name ?? worn.name,
       t: 0,
       heading: 0,
       stride: null,
@@ -98,6 +128,14 @@ export function lookOf(
   }
 
   switch (activity) {
+    case "hat":
+      return playing("hat");
+    case "read":
+      return playing("newspaper");
+    case "ball":
+      return playing("ball");
+    case "cocoa":
+      return playing("cocoa");
     case "wobble":
       return { ...look, name: "happy", lean: swing(t, 500) * 0.3 };
     case "spin":

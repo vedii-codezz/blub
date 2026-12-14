@@ -41,6 +41,10 @@ const GROUPS: Record<Activity, Group | null> = {
   sneeze: "sneeze",
   peek: "peek",
   chase: "chase",
+  hat: "hat",
+  read: "read",
+  ball: "ball",
+  cocoa: "cocoa",
   // These speak through events.
   jump: null,
   dizzy: null,

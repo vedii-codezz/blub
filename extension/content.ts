@@ -36,12 +36,14 @@ function apply(prefs: Prefs) {
           store,
           chatty: prefs.chatty,
           follow: prefs.followCursor,
+          props: prefs.props,
         })
       : null;
   }
   blub?.setSilliness(prefs.silliness);
   blub?.setChatty(prefs.chatty);
   blub?.setFollow(prefs.followCursor);
+  blub?.setProps(prefs.props);
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {

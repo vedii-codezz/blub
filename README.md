@@ -42,6 +42,8 @@
 - **A 3D island.** A smooth low-poly world that fills the window. Blub waddles around while the camera follows.
 - **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain in real time, and Blub's face and pose show it. Blub never dies.
 - **Care and play.** Feed, Play, Clean, Sleep, tap to pet, and a 30-second snack catch.
+- **Bedtime.** A pillow pops in and a scalloped blanket covers a sleeping Blub, rising and falling as it breathes.
+- **Toys.** When Blub is happy and idle, one turns up: a ball, a newspaper with round glasses, a party hat, beanie or top hat, cocoa, a rubber duck, a scarf, sunglasses, a kite and more. Tap it for a reaction.
 - **A companion.** Blub on your own site, or on every page with the Chrome extension.
 - **Yours only.** Progress stays in your browser, with up to 8 hours of catch-up. No account, no server.
 - **Gentle on motion.** With reduced motion on, Blub holds still and the snow stops.
@@ -96,6 +98,7 @@ A little Blub for other pages, with no needs to look after. It is see-through, a
 - **Plays silly tricks:** belly slides, spins, dances, faceplants, sneezes, peeks and naps.
 - **Talks** in speech bubbles that match what it is doing ([the lines](src/companion/phrases.ts)).
 - **Watches your cursor,** sometimes points at it, sometimes chases it.
+- **Has props:** a hat, a newspaper, a ball or cocoa now and then, and a tiny blanket and pillow for naps.
 
 | Do this | Blub |
 | --- | --- |
@@ -129,6 +132,7 @@ After rebuilding, press the reload button on the extension's card.
 | **Show Blub** | on or off, everywhere | on |
 | **Show on this site** | on or off, for the current site | on |
 | **Follows cursor** | on or off (off also stops the chasing) | on |
+| **Props** | on or off: toys, and the nap blanket and pillow | on |
 | **Size** | S, M, L | M |
 | **Silliness level** | Low, Normal, High: how often tricks happen | Normal |
 | **Chatty** | Off, Rarely, Often | Rarely |
@@ -154,6 +158,7 @@ Copy `dist-widget/blub.js` into your project, serve it yourself and add:
 | `data-silliness` | `low`, `normal`, `high` | `normal` |
 | `data-chatty` | `off`, `rarely`, `often` | `rarely` |
 | `data-follow` | `false` stops it following the cursor | follows |
+| `data-props` | `false` puts away its toys and nap blanket | shown |
 | `data-position` | `bottom-right`, `bottom-left` | `bottom-right` |
 | `data-persist` | `false` stops it remembering where it was | remembers |
 
@@ -163,7 +168,7 @@ There is also an ES module, `dist-widget/blub.mjs`:
 import { mountBlub } from "./blub.mjs";
 
 const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" });
-// blub.setSilliness("low"); blub.setChatty("off"); blub.setFollow(false); blub.destroy();
+// blub.setSilliness("low"); blub.setChatty("off"); blub.setFollow(false); blub.setProps(false); blub.destroy();
 // Pass `container: element` to keep Blub along the bottom of that element.
 ```
 
@@ -239,13 +244,14 @@ More detail: [Spec](docs/SPEC.md) · [Design](docs/DESIGN.md) · [Architecture](
 - [x] Companion widget and Chrome extension
 - [x] Speech bubbles
 - [x] Cursor pointing
+- [x] Bedtime pillow and blanket
+- [x] Toys and hats
 
 **Next**
 - [ ] Extension toolbar icon
 - [ ] Chrome Web Store listing
 - [ ] Sync through GitHub Gist
 - [ ] Sound effects
-- [ ] Hats
 
 The full list is in [TASKS](docs/TASKS.md).
 

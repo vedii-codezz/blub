@@ -31,6 +31,8 @@
 | Pine, light and dark | `#5E9E8A` `#4C8273` |
 | Tree trunk | `#8F7A66` (same as smudge) |
 | Carrot nose, scarf | `#FF8C69` `#FCAEEA` |
+| Blanket (soft mint) | `#BFE3D0` |
+| Pillow (cream) | `#FFF1C9` |
 | Tear | `#4F9FE8` |
 | Bubble rim | `#6EC6FF` |
 | Smudge | `#8F7A66` |
@@ -168,10 +170,17 @@
 | yawn, nap | sleepy, then sleeping ("z") | stretch, lies down |
 | look around | bored | turns side to side |
 | click | hungry (surprise), then petted | jump, giggle |
+| hat | happy | stands in a party hat, beanie or top hat |
+| read | content | glasses and newspaper, a page flip and nods |
+| ball | happy | a ball bounces from side to side over its head |
+| cocoa | petted | holds a steaming mug |
 | dizzy | playing (sparkles) | sways |
 | held, falling | content | feet dangle, flippers up, falls straight, small bounce |
 
 Surprise and sneeze borrow the hungry face, so its belly rumble marks show briefly.
+
+## Bedtime and toys
+Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger parts are outlined. New colours: blanket `#BFE3D0` (soft mint) and pillow `#FFF1C9` (cream). Everything else uses the palette above. The blanket has a scalloped top edge under the chin; the pillow sits under the head.
 
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.

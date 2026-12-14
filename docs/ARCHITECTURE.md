@@ -54,7 +54,8 @@ No UI framework: UI is five buttons and four bars.
 - `mount.ts` adds a `<blub-companion>` element with a shadow root (styles adopted, host styles `!important`). One per page. Only the ellipse over Blub takes pointer events.
 - One small canvas (2 × Blub's height) moves over the window by CSS transform: orthographic camera, no sky, ground or shadows, 30 fps, stopped while the tab is hidden. No WebGL: nothing is mounted.
 - Pure parts, time and random passed in: `behaviour.ts` (weighted pick, cooldowns, shake), `roam.ts` (position along the strip, turns, chase, drag, bounce, bounds), `act.ts` (face, heading and pose per activity).
-- Reuses the game's penguin, faces and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet and fore-and-aft flippers). `puff.ts` is the sneeze.
+- Reuses the game's penguin, faces, toys, blanket and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet and fore-and-aft flippers). `render/puff.ts` is the sneeze and the toys' goodbye.
+- Toys and bedtime: `game/toys.ts` (pure: which toy, when, and the blanket's progress), `render/toys.ts` (meshes, built when first shown), `render/sleep.ts`, `render/ball.ts` (pure ball movement).
 - Cursor: `behaviour.ts` measures its speed, `roam.ts` decides when to point, `act.ts` turns that into an eased pose over whatever Blub is doing.
 - Speech: `phrases.ts` (lines and faces), `chatter.ts` (pure: when to speak, what, no recent repeats), `bubble.ts` (pure placement, and the element; `textContent` only, hidden from screen readers).
 - Only the position is kept (`PlaceStore`): `localStorage` or `chrome.storage.local`, saved when Blub is dropped or the tab is hidden, read when it shows.
@@ -69,12 +70,13 @@ virtual-pet/
 ├─ src/
 │  ├─ main.ts          bootstrap
 │  ├─ care.ts          actions, petting, sleep timer
-│  ├─ companion/       mount, view, roam, behaviour, chatter, phrases, bubble, act, puff, place, script entry
+│  ├─ companion/       mount, view, roam, behaviour, chatter, phrases, bubble, act, place, script entry
 │  ├─ game/
 │  │  ├─ config.ts     decay rates, gains, thresholds, world and camera
 │  │  ├─ pet.ts        state, actions, tick, offline catch-up
 │  │  ├─ mood.ts       mood derivation (priority order in SPEC)
 │  │  ├─ snack.ts      snack-catch rules (time and random passed in)
+│  │  ├─ toys.ts       which toy is out, and the bedtime progress (pure)
 │  │  └─ *.test.ts
 │  ├─ render/
 │  │  ├─ scene.ts      lights, per-frame update, picking
@@ -88,6 +90,10 @@ virtual-pet/
 │  │  ├─ pose.ts       body transform over time (pure)
 │  │  ├─ wander.ts     where Blub walks (pure)
 │  │  ├─ snackLayer.ts falling fish and shrimp
+│  │  ├─ toys.ts       toy meshes
+│  │  ├─ ball.ts       where the ball goes (pure)
+│  │  ├─ sleep.ts      pillow and blanket
+│  │  ├─ puff.ts       puff of snow
 │  │  └─ *.test.ts
 │  ├─ storage/
 │  │  ├─ store.ts      SaveStore interface

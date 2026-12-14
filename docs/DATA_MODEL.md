@@ -100,6 +100,6 @@ No pet data. `Save` is the website game's only.
 | Key | Value | Where |
 |---|---|---|
 | `blub.companion.place` | `{ x }`, 0–1: share of the width | `localStorage` (script) or `chrome.storage.local` (extension) |
-| `blub.companion.prefs` | `{ hidden: boolean, hiddenSites: string[], size: "s" \| "m" \| "l", silliness: "low" \| "normal" \| "high", chatty: "off" \| "rarely" \| "often", followCursor: boolean }` | extension only |
+| `blub.companion.prefs` | `{ hidden: boolean, hiddenSites: string[], size: "s" \| "m" \| "l", silliness: "low" \| "normal" \| "high", chatty: "off" \| "rarely" \| "often", followCursor: boolean, props: boolean }` | extension only |
 
-`hiddenSites` holds hostnames. Anything invalid falls back to shown, size `m`, silliness `normal`, chatty `rarely`, followCursor `true`.
+`hiddenSites` holds hostnames. Anything invalid falls back to shown, size `m`, silliness `normal`, chatty `rarely`, followCursor `true`, props `true`.
