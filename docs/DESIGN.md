@@ -87,7 +87,7 @@ Powder-blue paper backdrop, pale snow, hand-drawn blue firs and gold.
 | Stars, ornaments | `#F5C64A` `#F0BC3C` |
 | Daisy petal, heart, leaf | `#FFFDF6` `#F0BC3C` `#7E9A62` |
 | Gifts, ribbon | `#8FB1D4` `#FDF3DA` `#D49F38` |
-| Backdrop prints: flakes, trees, sprigs, specks | `#F4F9FD` `#6F95BE` `#DCE9F5` `#6F93BC` `#D9AE55` |
+| Backdrop prints: flakes, flake shade, trees, sprigs, specks | `#F4F9FD` `#6F95BE` `#DCE9F5` `#6F93BC` `#D9AE55` |
 | Paper grain, light and dark | `#FFFFFF` `#5E7FA6` |
 | Falling snow, sparkle flake | `#F4F8FC` `#F2C24E` |
 | Toys: warm, cool, mug, kite | `#E3A857` `#6F95BE` `#4F77A6` `#F2C24E` |
@@ -116,7 +116,7 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 ## Key screens
 | Screen | Purpose |
 |---|---|
-| Home | Blub on the island + stats panel + action bar |
+| Home | Blub on the snow + stats panel + action bar |
 | Settings modal | Not built. Reset pet; later: rename, GitHub sync |
 | Sleep state | Blub lies down facing the player with "z" particles, the Sleep button shows a sun ("Wake"); auto-wakes at full Energy, but not before 30 s |
 | Snack catch | Same scene, camera swung round to face Blub head-on; Blub slides along a line and snacks fall from above |
@@ -125,13 +125,13 @@ The tables above the themes (island, sky, mint blanket, UI) describe `classic`; 
 ```
 +--------------------------------------+
 | Blub                  [ fish ### 80%]|
-|            clouds     [ star ##  60%]|
-|   clouds              [ drop ### 90%]|
+|       *        *      [ star ##  60%]|
+|   *        *          [ drop ### 90%]|
 |                       [ batt ##  70%]|
-|      A       .-###-.     A  A        |
-| 8   AAA     (   o o )   AAAAAA       |
-|      |  (igl '-___-' )   |  |        |
-|   .--------- horizon ----------.     |
+|      A   *   .-###-.     A  A        |
+| *   AAA     (   o o )   AAAAAA       |
+|  *@  |  GOLD '-___-' )   |  |    @*  |
+|   .~~~~~~~~ soft snow ~~~~~~~~~.     |
 | [] '                            ' [] |
 |   (Feed) (Play) (Clean) (Sleep) (Snack)
 |    80%    60%    90%     70%         |
