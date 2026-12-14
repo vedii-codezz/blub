@@ -12,6 +12,7 @@ const find = <T extends HTMLElement>(selector: string) =>
   document.querySelector(selector) as T;
 const everywhere = find<HTMLInputElement>("#everywhere");
 const here = find<HTMLInputElement>("#here");
+const follow = find<HTMLInputElement>("#follow");
 const radios = (name: string) => [
   ...document.querySelectorAll<HTMLInputElement>(`[name=${name}]`),
 ];
@@ -30,6 +31,7 @@ async function start() {
     here.checked = !!url && !prefs.hiddenSites.includes(url.hostname);
     here.disabled = !url || prefs.hidden;
     for (const input of sizes) input.checked = input.value === prefs.size;
+    follow.checked = prefs.followCursor;
     for (const input of levels) input.checked = input.value === prefs.silliness;
     chatty.value = String(CHATTY.indexOf(prefs.chatty));
     const name = prefs.chatty[0].toUpperCase() + prefs.chatty.slice(1);
@@ -43,6 +45,9 @@ async function start() {
   };
   everywhere.addEventListener("change", () =>
     change({ ...prefs, hidden: !everywhere.checked }),
+  );
+  follow.addEventListener("change", () =>
+    change({ ...prefs, followCursor: follow.checked }),
   );
   here.addEventListener("change", () =>
     change(setSite(prefs, url!.hostname, here.checked)),

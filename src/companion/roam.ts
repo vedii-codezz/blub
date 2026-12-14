@@ -26,6 +26,9 @@ export interface World {
   /** Blub's height in pixels. */
   size: number;
   cursor: Point | null;
+  /** How fast it is moving, px per ms, and how long since it last did. */
+  cursorSpeed?: number;
+  cursorStill?: number;
   /** False under reduced motion. */
   motion: boolean;
   silliness: Silliness;
@@ -58,6 +61,11 @@ export interface Roam {
   out: boolean;
   nextTrickAt: number;
   readyAt: ReadyAt;
+  /** Set while pointing at the cursor. */
+  point: { until: number } | null;
+  pointReadyAt: number;
+  /** The cursor was fast or resting nearby: one chance per time it starts. */
+  keen: boolean;
 }
 
 const limit = (value: number, low: number, high: number) =>
@@ -105,6 +113,9 @@ export function createRoam(
     out: false,
     nextTrickAt: now + trickGap(world.silliness, rand),
     readyAt: {},
+    point: null,
+    pointReadyAt: 0,
+    keen: false,
   };
 }
 
@@ -128,7 +139,10 @@ const follow = (state: Roam, target: number): Roam =>
 
 /** Starts an activity standing still, turning back to the viewer. */
 const begin = (state: Roam, activity: Activity, ms: number): Roam =>
-  face({ ...state, activity, ms, t: 0, target: null, h: 0, vh: 0 }, "front");
+  face(
+    { ...state, activity, ms, t: 0, target: null, h: 0, vh: 0, point: null },
+    "front",
+  );
 
 /** Somewhere else along the strip. */
 const randomX = ({ width, size }: World, rand: () => number) =>
@@ -237,6 +251,55 @@ const PACE: Partial<Record<Activity, number>> = {
   chase: COMPANION.chaseSpeed,
 };
 
+const CALM: readonly Activity[] = ["idle", "walk", "look"];
+
+/** Starts, keeps or ends a point. Blub stands still while it lasts. */
+function pointing(
+  state: Roam,
+  now: number,
+  rand: () => number,
+  world: World,
+): Roam {
+  const { cursor, size, motion } = world;
+  const { chance, durationMs, cooldownMs, minDistance } = COMPANION.point;
+  const { fastPxPerMs, dwellMs, near } = COMPANION.point;
+  const away = cursor
+    ? Math.hypot(
+        cursor[0] - state.x,
+        cursor[1] - (stripFloor(world) - size / 2),
+      )
+    : 0;
+  // A cursor on top of Blub doesn't use up the chance.
+  const keen =
+    cursor !== null &&
+    away >= minDistance * size &&
+    ((world.cursorSpeed ?? 0) > fastPxPerMs ||
+      ((world.cursorStill ?? 0) >= dwellMs && away < near * size));
+  const calm = motion && cursor && !state.out && CALM.includes(state.activity);
+  if (state.point)
+    return {
+      ...state,
+      keen,
+      point: calm && now < state.point.until ? state.point : null,
+    };
+  if (
+    !calm ||
+    !keen ||
+    state.keen ||
+    now < state.pointReadyAt ||
+    rand() >= chance
+  )
+    return { ...state, keen };
+  const until = now + between(durationMs, rand);
+  return {
+    ...state,
+    keen,
+    moving: false,
+    point: { until },
+    pointReadyAt: until + cooldownMs,
+  };
+}
+
 /** Turns, or takes one step toward the target. */
 function advance(state: Roam, world: World, ms: number): Roam {
   if (state.wait > 0 || state.target === null)
@@ -266,11 +329,14 @@ export function step(
   // Capped, so a resumed tab doesn't teleport Blub.
   const ms = Math.min(frameMs, COMPANION.maxFrameMs);
   const swing = state.swing * Math.exp(-ms / COMPANION.swingEaseMs);
-  let next: Roam = { ...state, t: state.t + ms, swing };
+  const posed = pointing(state, now, rand, world);
+  // The activity waits while Blub points.
+  let next: Roam = { ...posed, t: state.t + (posed.point ? 0 : ms), swing };
 
   // Held Blub follows the pointer instead.
   if (next.activity === "held") next = { ...next, out: false };
   else if (next.activity === "fall") next = fall(next, ms / 1000, world);
+  else if (posed.point) next = { ...next, moving: false };
   else if (!world.motion) {
     if (next.activity === "walk")
       next = begin(next, "idle", COMPANION.pauseMs[0]);
@@ -306,7 +372,8 @@ export function step(
         : null,
   };
 
-  if (next.activity === "held" || next.activity === "fall") return next;
+  if (next.activity === "held" || next.activity === "fall" || next.point)
+    return next;
   const arrived =
     next.target === null &&
     (next.activity === "walk" || next.activity === "slide");

@@ -65,3 +65,26 @@ export function shaken(samples: readonly Shake[], now: number) {
   }
   return count >= turns;
 }
+
+/** The cursor's recent movement: where the current measurement began. */
+export interface Track {
+  from: readonly [number, number];
+  since: number;
+  movedAt: number;
+  speed: number;
+}
+
+/** Feeds one mouse position in. Speed is px per ms. */
+export function track(
+  last: Track | null,
+  at: readonly [number, number],
+  now: number,
+): Track {
+  const { sampleMs, pauseMs } = COMPANION.point;
+  if (!last || now - last.movedAt > pauseMs)
+    return { from: at, since: now, movedAt: now, speed: 0 };
+  const ms = now - last.since;
+  if (ms < sampleMs) return { ...last, movedAt: now };
+  const distance = Math.hypot(at[0] - last.from[0], at[1] - last.from[1]);
+  return { from: at, since: now, movedAt: now, speed: distance / ms };
+}

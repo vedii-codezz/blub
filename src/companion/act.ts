@@ -1,7 +1,8 @@
 /** How each activity looks: face, pose and body movement. Pure. */
 import { CAMERA, COMPANION, POSES } from "../game/config";
 import type { ExpressionName } from "../render/expressions";
-import type { Dir, Roam } from "./roam";
+import { poseAt } from "../render/pose";
+import { stripFloor, type Dir, type Roam, type World } from "./roam";
 
 export interface Look {
   /** Face and base pose, from the game's own expressions. */
@@ -22,6 +23,10 @@ export interface Look {
   dangle: number;
   /** Flippers swinging fore and aft. */
   arms: number;
+  /** Extra lift for each flipper, [screen left, screen right]. */
+  pointLift?: readonly [number, number];
+  /** How far the face is turned toward the cursor, radians across and up. */
+  gaze?: readonly [number, number];
   /** Progress of a sneeze's snow puff, 0 to 1. */
   puff: number | null;
 }
@@ -190,4 +195,80 @@ export function lookOf(
     default:
       return look;
   }
+}
+
+/** Where the cursor pulls Blub's pose. All zero is at rest. */
+export interface Aim {
+  /** How much of a point, 0 to 1. */
+  amount: number;
+  turn: number;
+  left: number;
+  right: number;
+  gazeX: number;
+  gazeY: number;
+}
+
+export const REST: Aim = {
+  amount: 0,
+  turn: 0,
+  left: 0,
+  right: 0,
+  gazeX: 0,
+  gazeY: 0,
+};
+
+const unit = (v: number) => Math.max(-1, Math.min(v, 1));
+
+export function aimAt(state: Roam, world: World): Aim {
+  const { cursor, size } = world;
+  if (!cursor || state.activity === "held") return REST;
+  const { aboveBand, turn, raise, raiseUp, gazeRange } = COMPANION.point;
+  const across = cursor[0] - state.x;
+  const up = stripFloor(world) - size / 2 - cursor[1];
+  const gaze = {
+    gazeX: unit(across / (gazeRange * size)),
+    gazeY: unit(up / (gazeRange * size)),
+  };
+  if (!state.point) return { ...REST, ...gaze };
+  if (Math.abs(across) < aboveBand * size)
+    return { ...gaze, amount: 1, turn: 0, left: raiseUp, right: raiseUp };
+  const side = Math.sign(across);
+  return {
+    ...gaze,
+    amount: 1,
+    turn: side * turn,
+    left: side < 0 ? raise : 0,
+    right: side > 0 ? raise : 0,
+  };
+}
+
+/** Moves toward `goal`, nearly all the way in `easeMs`. */
+export function easeAim(from: Aim, goal: Aim, frameMs: number): Aim {
+  const k = 1 - Math.exp((-3 * frameMs) / COMPANION.point.easeMs);
+  const at = (key: keyof Aim) => from[key] + (goal[key] - from[key]) * k;
+  return {
+    amount: at("amount"),
+    turn: at("turn"),
+    left: at("left"),
+    right: at("right"),
+    gazeX: at("gazeX"),
+    gazeY: at("gazeY"),
+  };
+}
+
+/** Lays the cursor's pull over what Blub is already doing. */
+export function withAim(look: Look, aim: Aim): Look {
+  const [across, up] = COMPANION.point.gaze;
+  // The pose's own flippers fade out, so only the pointing one is up.
+  const { lift } = poseAt(POSES[look.name], look.t);
+  const rest = 1 - aim.amount;
+  return {
+    ...look,
+    heading: look.heading * rest + aim.turn,
+    pointLift: [
+      aim.left - aim.amount * lift[0],
+      aim.right - aim.amount * lift[1],
+    ],
+    gaze: [aim.gazeX * across, aim.gazeY * up],
+  };
 }

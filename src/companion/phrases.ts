@@ -108,6 +108,15 @@ export const PHRASES = {
     ["Aww, thank you.", "petted"],
     ["I was busy being cute.", "content"],
   ],
+  point: [
+    "Ooh, what's that?",
+    "I see your cursor!",
+    "Stop poking, I'm busy!",
+    "Over there! Look!",
+    "Is that for me?",
+    "What are you up to?",
+    "Hmm. A pointy thing.",
+  ],
   trick: [
     "Ta-da!",
     "Never give up on a good trick.",

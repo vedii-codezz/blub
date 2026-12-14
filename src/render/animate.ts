@@ -19,6 +19,8 @@ export interface Stance {
    * game lacks. */
   lean?: number;
   pitch?: number;
+  /** Extra lift for each flipper alone, [left, right]. */
+  pointLift?: readonly [number, number];
   raise?: number;
   squat?: number;
 }
@@ -58,5 +60,6 @@ export function posePenguin(
   penguin.body.position.y = flat ? 0 : (sy - 1) * PENGUIN.standHeight;
   penguin.body.scale.set(sx, sy, 1);
   penguin.body.rotation.y = turn;
-  penguin.flap(left + raise, right + raise);
+  const [pointLeft, pointRight] = extra.pointLift ?? [0, 0];
+  penguin.flap(left + raise + pointLeft, right + raise + pointRight);
 }

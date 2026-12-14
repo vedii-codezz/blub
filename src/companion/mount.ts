@@ -1,7 +1,7 @@
 /** Puts one Blub on a page, inside a shadow root, and lets it roam. */
 import { COMPANION } from "../game/config";
-import { lookOf } from "./act";
-import type { Silliness } from "./behaviour";
+import { aimAt, easeAim, lookOf, REST, withAim } from "./act";
+import { track, type Silliness, type Track } from "./behaviour";
 import { createBubble } from "./bubble";
 import {
   chat,
@@ -36,6 +36,8 @@ export interface MountOptions {
   silliness?: Silliness;
   /** How often it says things. */
   chatty?: Chatty;
+  /** Turn to and point at the mouse cursor. */
+  follow?: boolean;
   /** Remember where Blub was. */
   persist?: boolean;
   /** Where that is kept. Default: this site's localStorage. */
@@ -45,6 +47,7 @@ export interface MountOptions {
 export interface Companion {
   setSilliness(level: Silliness): void;
   setChatty(level: Chatty): void;
+  setFollow(on: boolean): void;
   destroy(): void;
 }
 
@@ -72,6 +75,7 @@ const HOST_STYLE = [
 const NONE: Companion = {
   setSilliness() {},
   setChatty() {},
+  setFollow() {},
   destroy() {},
 };
 
@@ -81,6 +85,7 @@ export function mountBlub({
   position = "bottom-right",
   silliness = "normal",
   chatty = "rarely",
+  follow = true,
   persist = true,
   store = localPlace,
 }: MountOptions = {}): Companion {
@@ -124,6 +129,9 @@ export function mountBlub({
       height: innerHeight,
     };
   let cursor: Point | null = null;
+  let moves: Track | null = null;
+  let following = follow;
+  let aim = REST;
   let level = silliness;
   const world = (): World => {
     const box = area();
@@ -131,7 +139,17 @@ export function mountBlub({
       width: box.width,
       height: box.height,
       size,
-      cursor: cursor && [cursor[0] - box.left, cursor[1] - box.top],
+      // Not following: no cursor at all, so no chasing either.
+      cursor:
+        following && cursor
+          ? [cursor[0] - box.left, cursor[1] - box.top]
+          : null,
+      // A speed is only news for a moment.
+      cursorSpeed:
+        moves && performance.now() - moves.movedAt < COMPANION.point.pauseMs
+          ? moves.speed
+          : 0,
+      cursorStill: moves ? performance.now() - moves.movedAt : 0,
       motion: !still.matches,
       silliness: level,
     };
@@ -220,9 +238,24 @@ export function mountBlub({
 
   addEventListener(
     "pointermove",
-    (event) => (cursor = [event.clientX, event.clientY]),
+    (event) => {
+      // A finger isn't a cursor.
+      if (event.pointerType === "touch") return;
+      cursor = [event.clientX, event.clientY];
+      moves = track(moves, cursor, performance.now());
+    },
     { passive: true, signal },
   );
+  const lost = () => {
+    cursor = null;
+    moves = null;
+  };
+  addEventListener(
+    "pointerout",
+    (event) => event.relatedTarget === null && lost(),
+    { passive: true, signal },
+  );
+  addEventListener("blur", lost, { signal });
 
   // Drawing, capped at COMPANION.fps and stopped while the tab is hidden.
   let frame = 0;
@@ -237,11 +270,14 @@ export function mountBlub({
     const now = performance.now();
     const around = world();
     roam = step(roam, now, frameMs, Math.random, around);
-    const look = lookOf(roam, size, around.motion, now);
+    const base = lookOf(roam, size, around.motion, now);
+    aim = easeAim(aim, aimAt(roam, around), frameMs);
+    const look = withAim(base, aim);
     hear();
     const { said } = chatter;
     // A line's own face only while standing or walking: tricks have theirs.
-    if (roam.activity === "idle" || roam.activity === "walk") {
+    if (roam.point) look.face = "happy";
+    else if (roam.activity === "idle" || roam.activity === "walk") {
       look.face = said?.face;
       // The idle pose waves; only a happy line should.
       if (said?.face && said.face !== "happy") look.name = "content";
@@ -295,6 +331,9 @@ export function mountBlub({
   return {
     setSilliness(next) {
       level = next;
+    },
+    setFollow(on) {
+      following = on;
     },
     setChatty(next) {
       if (next === talk) return;

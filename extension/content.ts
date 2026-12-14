@@ -31,11 +31,17 @@ function apply(prefs: Prefs) {
     size = wanted;
     blub?.destroy();
     blub = wanted
-      ? mountBlub({ size: wanted, store, chatty: prefs.chatty })
+      ? mountBlub({
+          size: wanted,
+          store,
+          chatty: prefs.chatty,
+          follow: prefs.followCursor,
+        })
       : null;
   }
   blub?.setSilliness(prefs.silliness);
   blub?.setChatty(prefs.chatty);
+  blub?.setFollow(prefs.followCursor);
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {

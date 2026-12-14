@@ -24,6 +24,7 @@ export interface Chatter {
   activity: Activity | null;
   /** Changes whenever Blub starts something new. */
   mark: string;
+  pointing: boolean;
 }
 
 const GROUPS: Record<Activity, Group | null> = {
@@ -81,6 +82,7 @@ export const createChatter = (
   recent: [],
   activity: null,
   mark: "",
+  pointing: false,
 });
 
 /** A change of level takes effect now, not after the old gap. */
@@ -129,7 +131,8 @@ export function chat(
   const travelling = activity === "peek" && target !== null;
   const mark = travelling ? "" : activity;
   const started = mark !== "" && mark !== chatter.mark;
-  let next: Chatter = { ...chatter, activity, mark };
+  const pointing = state.point !== null;
+  let next: Chatter = { ...chatter, activity, mark, pointing };
   if (level === "off" || activity === "held") return { ...next, said: null };
 
   const landed =
@@ -142,6 +145,10 @@ export function chat(
   // Reduced motion answers clicks and nothing else.
   if (reaction && (motion || reaction === "click" || reaction === "trick"))
     return speak(next, reaction, now, rand, level);
+
+  // A point may come with a remark, but never sooner than the gap allows.
+  if (motion && pointing && !chatter.pointing && now >= next.nextAt)
+    return speak(next, "point", now, rand, level);
 
   const group = travelling ? null : GROUPS[activity];
   // Gone when its time is up, or when a different trick makes it untrue.

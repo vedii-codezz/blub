@@ -395,6 +395,34 @@ export const COMPANION = {
   /** A cursor this close to the floor, in Blub-heights, can be chased. */
   chaseNear: 2.5,
   peekAt: 0.1,
+  /** Pointing at the cursor. Distances are in Blub-heights. */
+  point: {
+    chance: 0.5,
+    durationMs: [1000, 3000],
+    cooldownMs: 8000,
+    /** A cursor closer than this is about to click: don't point. */
+    minDistance: 0.8,
+    /** It points when the cursor moves this fast, or rests this near. */
+    fastPxPerMs: 1.2,
+    /** Speed is measured over this long, whatever the mouse's event rate. */
+    sampleMs: 40,
+    /** A pause this long starts the measurement again. */
+    pauseMs: 100,
+    dwellMs: 400,
+    near: 3,
+    /** A cursor this close to straight above gets both flippers. */
+    aboveBand: 0.6,
+    /** Radians turned toward the side, and the flipper lifts. */
+    turn: 0.5,
+    raise: 1.2,
+    raiseUp: 0.6,
+    /** About how long the pose takes to come and go. */
+    easeMs: 200,
+    /** How far the face follows the cursor, [across, up] radians, and the
+     * distance at which it is all the way there. */
+    gaze: [0.09, 0.04],
+    gazeRange: 3,
+  },
   /** Speech bubbles. `gapTimes` scales the gap per "Chatty" level. */
   bubble: {
     minGapMs: 12_000,

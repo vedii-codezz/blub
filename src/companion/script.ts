@@ -17,6 +17,7 @@ const start = () => {
       ? (level as Silliness)
       : "normal",
     chatty: ["off", "often"].includes(chatty) ? (chatty as Chatty) : "rarely",
+    follow: data?.follow !== "false",
     persist: data?.persist !== "false",
   });
   Object.assign(window, { Blub: { mountBlub, blub } });

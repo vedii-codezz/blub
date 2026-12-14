@@ -55,6 +55,7 @@ No UI framework: UI is five buttons and four bars.
 - One small canvas (2 × Blub's height) moves over the window by CSS transform: orthographic camera, no sky, ground or shadows, 30 fps, stopped while the tab is hidden. No WebGL: nothing is mounted.
 - Pure parts, time and random passed in: `behaviour.ts` (weighted pick, cooldowns, shake), `roam.ts` (position along the strip, turns, chase, drag, bounce, bounds), `act.ts` (face, heading and pose per activity).
 - Reuses the game's penguin, faces and `render/animate.ts` (which gained a forward tip; the penguin gained hanging feet and fore-and-aft flippers). `puff.ts` is the sneeze.
+- Cursor: `behaviour.ts` measures its speed, `roam.ts` decides when to point, `act.ts` turns that into an eased pose over whatever Blub is doing.
 - Speech: `phrases.ts` (lines and faces), `chatter.ts` (pure: when to speak, what, no recent repeats), `bubble.ts` (pure placement, and the element; `textContent` only, hidden from screen readers).
 - Only the position is kept (`PlaceStore`): `localStorage` or `chrome.storage.local`, saved when Blub is dropped or the tab is hidden, read when it shows.
 - Builds: `vite.widget.config.ts` → `dist-widget/` (`blub.js`, `blub.mjs`); `vite.extension.config.ts` → `dist-extension/`.

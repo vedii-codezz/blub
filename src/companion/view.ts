@@ -72,7 +72,10 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
           false,
         );
       }
-      const { hop, puff: sneeze, dangle, arms, face: over, ...stance } = look;
+      const { hop, puff: sneeze, dangle, arms, face: over, ...rest } = look;
+      const { gaze = [0, 0], ...stance } = rest;
+      // The painted face slides round the body a little, toward the cursor.
+      face.decal.rotation.set(-gaze[1], gaze[0], 0);
       if ((over ?? look.name) !== shown) {
         shown = over ?? look.name;
         face.show(shown);
