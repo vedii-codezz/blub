@@ -1,6 +1,6 @@
 <h1 align="center">Blub 🐧</h1>
 
-<p align="center">A tiny low-poly penguin you feed, play with, clean and tuck in. Lives in your browser.</p>
+<p align="center">A squishy 3D penguin who lives in your browser. Look after it on its own snowy island, or let it loose along the bottom of any web page.</p>
 
 <p align="center">
   <a href="https://github.com/vedii-codezz/blub/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/vedii-codezz/blub/actions/workflows/deploy.yml/badge.svg?branch=main"></a>
@@ -8,19 +8,21 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white">
+  <img alt="Chrome extension, Manifest V3" src="https://img.shields.io/badge/Chrome_extension-MV3-4285F4?logo=googlechrome&logoColor=white">
 </p>
 
 <p align="center">
-  <a href="https://vedii-codezz.github.io/blub/"><b>▶ Play now</b></a>
+  <a href="https://vedii-codezz.github.io/blub/"><b>▶ Play now</b></a> ·
+  <a href="https://blub-pet.vercel.app/">Vercel mirror</a>
 </p>
 
 <p align="center">
-  <img src="docs/media/blub.png" width="720" alt="Blub the penguin seen from the front and side on a snowy hill, with pine trees, a snowman and an igloo behind, a stats panel and five round action buttons">
+  <img src="docs/media/blub.png" width="720" alt="Blub, a round 3D penguin, waving on a snowy island with pine trees, a snowman and an igloo; need bars at the top right and five round buttons along the bottom">
 </p>
 
-| On a phone | Fast asleep | Snack catch |
-| :---: | :---: | :---: |
-| <img src="docs/media/phone.png" width="230" alt="Blub filling much of a phone screen, above the action buttons"> | <img src="docs/media/sleeping.png" width="230" alt="Blub lying on its side asleep, with floating z letters"> | <img src="docs/media/snack-catch.png" width="230" alt="A fish and a shrimp falling toward Blub"> |
+| Fast asleep | Snack catch |
+| :---: | :---: |
+| <img src="docs/media/sleeping.png" width="400" alt="Blub lying on its side asleep on the island, with z letters floating above"> | <img src="docs/media/snack-catch.png" width="400" alt="A shrimp falling toward Blub, with the snack count and the seconds left"> |
 
 ## Contents
 
@@ -29,6 +31,7 @@
 - [Moods](#-moods)
 - [Blub companion](#-blub-companion)
 - [Run it locally](#-run-it-locally)
+- [Deploy](#-deploy)
 - [Tech stack](#-tech-stack)
 - [Project structure](#-project-structure)
 - [Roadmap](#-roadmap)
@@ -36,14 +39,12 @@
 
 ## ✨ Features
 
-- **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain slowly in real time, and Blub's face and pose show how things are going. Blub never dies.
-- **A little world.** Blub waddles around a snowy island while the camera follows; tap the snow to call it over.
-- **Four actions.** Feed, Play, Clean and Sleep.
-- **Tap to pet.** A little extra fun and a happy wiggle.
-- **Snack catch.** A 30-second mini-game with falling fish and shrimp.
-- **Offline catch-up.** Time passes while you are away, up to 8 hours.
-- **Autosave.** Progress stays in your browser. No account, no server.
-- **Gentle on motion.** If your system asks for reduced motion, Blub holds still and the snow stops.
+- **A 3D island.** A smooth low-poly world that fills the window. Blub waddles around while the camera follows.
+- **Needs and moods.** Hunger, Fun, Cleanliness and Energy drain in real time, and Blub's face and pose show it. Blub never dies.
+- **Care and play.** Feed, Play, Clean, Sleep, tap to pet, and a 30-second snack catch.
+- **A companion.** Blub on your own site, or on every page with the Chrome extension.
+- **Yours only.** Progress stays in your browser, with up to 8 hours of catch-up. No account, no server.
+- **Gentle on motion.** With reduced motion on, Blub holds still and the snow stops.
 
 ## 🎮 How to play
 
@@ -85,36 +86,78 @@ Blub shows the **first** mood in this list that applies.
 
 ## 🧷 Blub companion
 
-A small mascot Blub for other pages. No needs to look after: it lives in a thin strip along the bottom of the window, waddling left and right, sliding on its belly, spinning, dancing, faceplanting, sneezing, peeking in from the edge, chasing your cursor and napping. It is see-through (no island), and only Blub itself takes clicks.
+<p align="center">
+  <img src="docs/media/companion.png" width="640" alt="A plain web page with Blub smiling in the bottom corner under a speech bubble that says: Hehe, that tickles!">
+</p>
+
+A little Blub for other pages, with no needs to look after. It is see-through, and only Blub itself takes clicks.
+
+- **Roams** a thin strip along the bottom of the window.
+- **Plays silly tricks:** belly slides, spins, dances, faceplants, sneezes, peeks and naps.
+- **Talks** in speech bubbles that match what it is doing ([the lines](src/companion/phrases.ts)).
+- **Watches your cursor,** sometimes points at it, sometimes chases it.
 
 | Do this | Blub |
 | --- | --- |
-| Click (or <kbd>Enter</kbd> when focused) | jumps in surprise and giggles |
+| Click (or <kbd>Enter</kbd> when focused) | jumps and giggles |
 | Double-click | does a random trick |
-| Drag | dangles, then falls straight back down to the strip and bounces |
+| Drag | dangles, then drops back to the strip and bounces |
 | Shake while dragging | gets dizzy |
 
-Blub watches your mouse, and now and then stops to point at it.
+With reduced motion on it stays put and only speaks when clicked.
 
-Now and then Blub says something silly in a speech bubble, to match what it is doing. The lines are in [`src/companion/phrases.ts`](src/companion/phrases.ts).
+**No network calls, no analytics.** Both versions run entirely in the page.
 
-If your system asks for reduced motion it stays put, with an occasional quiet moment, and only speaks when clicked.
+### Install the Chrome extension
 
-It comes as a script for your own site and as a Chrome extension. Build either one from this repository (`npm install` first).
+It is not on the Web Store yet, so build it from this repository:
+
+```bash
+npm install
+npm run build:extension
+```
+
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Choose **Load unpacked** and pick the `dist-extension` folder.
+4. Reload any tabs that were already open.
+
+After rebuilding, press the reload button on the extension's card.
+
+| Popup setting | Choices | Default |
+| --- | --- | --- |
+| **Show Blub** | on or off, everywhere | on |
+| **Show on this site** | on or off, for the current site | on |
+| **Follows cursor** | on or off (off also stops the chasing) | on |
+| **Size** | S, M, L | M |
+| **Silliness level** | Low, Normal, High: how often tricks happen | Normal |
+| **Chatty** | Off, Rarely, Often | Rarely |
+
+Chrome warns that the extension can "read and change all your data on all websites": putting Blub on every page requires that. It does not appear on `chrome://` pages or the Chrome Web Store site.
 
 ### Put it on your site
 
 ```bash
+npm install
 npm run build:widget
 ```
 
-This writes `dist-widget/blub.js` (script tag) and `dist-widget/blub.mjs` (ES module). Copy one into your project and serve it yourself.
+Copy `dist-widget/blub.js` into your project, serve it yourself and add:
 
 ```html
 <script src="/blub.js" data-size="96" data-silliness="normal"></script>
 ```
 
-`data-size` is Blub's height in pixels, `data-silliness` is `low`, `normal` or `high`, `data-chatty` is `off`, `rarely` (default) or `often`, `data-follow="false"` stops it following the cursor, `data-position` is the corner it starts in (`bottom-right` or `bottom-left`), and `data-persist="false"` stops it remembering where it was. Or mount it from code:
+| Option | Values | Default |
+| --- | --- | --- |
+| `data-size` | height in pixels | `96` |
+| `data-silliness` | `low`, `normal`, `high` | `normal` |
+| `data-chatty` | `off`, `rarely`, `often` | `rarely` |
+| `data-follow` | `false` stops it following the cursor | follows |
+| `data-position` | `bottom-right`, `bottom-left` | `bottom-right` |
+| `data-persist` | `false` stops it remembering where it was | remembers |
+
+There is also an ES module, `dist-widget/blub.mjs`:
 
 ```js
 import { mountBlub } from "./blub.mjs";
@@ -123,23 +166,6 @@ const blub = mountBlub({ size: 96, silliness: "high", position: "bottom-left" })
 // blub.setSilliness("low"); blub.setChatty("off"); blub.setFollow(false); blub.destroy();
 // Pass `container: element` to keep Blub along the bottom of that element.
 ```
-
-### Chrome extension
-
-```bash
-npm run build:extension
-```
-
-Then in Chrome:
-
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode**.
-3. Choose **Load unpacked** and pick the `dist-extension` folder (or press reload on it after rebuilding).
-4. Reload any tabs that were already open.
-
-The toolbar popup shows or hides Blub (everywhere or on one site), and sets the size (S, M, L), silliness, how chatty Blub is and whether it follows the cursor. Switching tabs, Blub carries on from where you left it. It makes no network requests and has no analytics.
-
-Chrome will warn that the extension can "read and change all your data on all websites": that is what putting Blub on every page requires. It cannot appear on `chrome://` pages or the Chrome Web Store.
 
 ## 💻 Run it locally
 
@@ -166,37 +192,39 @@ Then open http://localhost:5173/.
 
 Add `?debug=1` to the address for need sliders and a time speed-up. It changes your real save.
 
-**Deploying:** a push to `main` runs lint, tests and the build, then publishes to GitHub Pages. The repository needs **Settings > Pages > Source: GitHub Actions**. The workflow builds with `VITE_BASE=/blub/`; if you rename the repository, change it there.
+## 🚀 Deploy
 
-### Deploy to Vercel
+The `VITE_BASE` variable sets the path the site is served from. It defaults to `/`.
 
-Import the repository into Vercel. It should detect Vite: check that the build command is `npm run build` and the output directory is `dist`. Leave `VITE_BASE` unset so the site is served at `/`.
+- **GitHub Pages:** set **Settings > Pages > Source** to **GitHub Actions**. Each push to `main` runs lint and tests, builds with `VITE_BASE=/blub/` and publishes. If you rename the repository, change that value in [the workflow](.github/workflows/deploy.yml).
+- **Vercel:** import the repository. Build command `npm run build`, output directory `dist`. Leave `VITE_BASE` unset.
 
 ## 🧰 Tech stack
 
 | Area | Choice |
 | --- | --- |
-| Language | TypeScript |
-| Rendering | Three.js, smooth low-poly with soft shadows |
+| Language | TypeScript (strict) |
+| 3D | Three.js: smooth low-poly, soft shadows |
 | Interface | Plain HTML and CSS, no framework |
+| Extension | Chrome, Manifest V3 |
 | Build | Vite |
-| Tests | Vitest |
-| Saving | Browser `localStorage` |
-| Hosting | GitHub Pages or Vercel |
+| Checks | Vitest, ESLint, Prettier |
+| Saving | `localStorage` for the game, `chrome.storage.local` for the extension |
+| Hosting | GitHub Pages and Vercel |
 
 ## 📁 Project structure
 
 ```text
 blub/
 ├─ src/
-│  ├─ main.ts      wires everything together
+│  ├─ main.ts      wires the game together
 │  ├─ care.ts      actions, petting and sleep
-│  ├─ companion/   the roaming mascot (widget and extension)
-│  ├─ game/        rules: needs, moods, snack catch (no DOM, no Three.js)
-│  ├─ render/      island, penguin, faces, poses, wandering
+│  ├─ game/        rules and tunables (no DOM, no Three.js)
+│  ├─ render/      island, penguin, faces, poses, camera, wandering
+│  ├─ companion/   the roaming Blub: behaviour, speech, pointing, widget
 │  ├─ storage/     saving and loading
-│  └─ ui/          stats panel, action bar, mini-game controls, debug panel
-├─ extension/      Chrome extension: content script, popup, manifest
+│  └─ ui/          need bars, action buttons, mini-game, debug panel
+├─ extension/      content script, popup, preferences, manifest
 ├─ docs/           spec, design, architecture, tasks, screenshots
 ├─ .github/        deploy workflow
 └─ index.html
@@ -206,21 +234,20 @@ More detail: [Spec](docs/SPEC.md) · [Design](docs/DESIGN.md) · [Architecture](
 
 ## 🧭 Roadmap
 
-The full list is in [TASKS](docs/TASKS.md).
-
-**Done:** the game loop, moods and poses, saving with offline catch-up, petting, snack catch and the island world.
+**Done**
+- [x] 3D island world
+- [x] Companion widget and Chrome extension
+- [x] Speech bubbles
+- [x] Cursor pointing
 
 **Next**
-- [ ] Settings with a reset button
-- [ ] Food drop and toy animations
-- [ ] Accessibility pass and layout polish
-- [ ] Playtest and tune the numbers
-
-**Later**
-- [ ] Rename Blub
+- [ ] Extension toolbar icon
+- [ ] Chrome Web Store listing
+- [ ] Sync through GitHub Gist
 - [ ] Sound effects
-- [ ] Mobile polish and install as an app
-- [ ] Optional sync through GitHub Gist
+- [ ] Hats
+
+The full list is in [TASKS](docs/TASKS.md).
 
 ## 💛 Credits and License
 

@@ -122,3 +122,5 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [ ] Watch it for a while and tune weights and speeds
 - [ ] Dedicated surprised and sneeze faces
 - [ ] Extension toolbar icon
+- [ ] Chrome Web Store listing
+- [ ] Hats for Blub
