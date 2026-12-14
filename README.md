@@ -41,6 +41,7 @@
 - **Four actions.** Feed, Play, Clean and Sleep.
 - **Tap to pet.** A little extra fun and a happy wiggle.
 - **Snack catch.** A 30-second mini-game with falling fish and shrimp.
+- **Cosy and playful.** A pillow and blanket at bedtime, and now and then a ball, a hat, a newspaper or another toy, in the game and (a few of them) on the companion.
 - **Offline catch-up.** Time passes while you are away, up to 8 hours.
 - **Autosave.** Progress stays in your browser. No account, no server.
 - **Gentle on motion.** If your system asks for reduced motion, Blub holds still and the snow stops.

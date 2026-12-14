@@ -8,6 +8,7 @@ import { createCare } from "./care";
 import { getMood } from "./game/mood";
 import { createPet, setNeed, snackReward } from "./game/pet";
 import { canPlaySnacks } from "./game/snack";
+import { createToys, stepToys } from "./game/toys";
 import { createScene } from "./render/scene";
 import { LocalStore } from "./storage/localStore";
 import { SAVE_VERSION, type Save } from "./storage/store";
@@ -97,6 +98,7 @@ const tap = (event: MouseEvent) => {
   if (snackGame.steered()) return;
   // Assistive tech clicks without a position: that is a pet.
   const hit = event.detail ? scene.pick(event.clientX, event.clientY) : "blub";
+  if (hit === "toy") return scene.poke();
   if (hit === "blub") return stroke();
   const pose = care.action(performance.now());
   const busy = pose && pose !== "petted";
@@ -120,6 +122,7 @@ let shownLabel = "";
 
 let previous = performance.now();
 let frame = 0;
+let toys = createToys(previous, Math.random);
 function loop(time: number) {
   const frameMs = Math.max(time - previous, 0);
   previous = time;
@@ -149,12 +152,20 @@ function loop(time: number) {
     (id) => round !== null || care.disabled(id, now),
   );
   debug?.update(needs);
+  // Toys are for a Blub with nothing else on: well, awake and not mid-action.
+  const blocked =
+    round !== null || action !== null || !["happy", "content"].includes(mood);
+  toys = stepToys(toys, time, Math.random, {
+    blocked,
+    reduced: reducedMotion,
+  });
   // A steady face during a round, whatever the mood underneath.
   scene.render({
     timeMs: time,
     expression: action ?? (round ? "content" : mood),
     mood,
     round,
+    toy: toys.toy,
   });
   frame = requestAnimationFrame(loop);
 }

@@ -18,6 +18,7 @@ const start = () => {
       : "normal",
     chatty: ["off", "often"].includes(chatty) ? (chatty as Chatty) : "rarely",
     follow: data?.follow !== "false",
+    props: data?.props !== "false",
     persist: data?.persist !== "false",
   });
   Object.assign(window, { Blub: { mountBlub, blub } });

@@ -12,7 +12,9 @@ describe("extension settings", () => {
         silliness: "normal",
         chatty: "rarely",
         followCursor: true,
+        props: true,
       });
+    expect(parsePrefs({ props: false }).props).toBe(false);
     expect(parsePrefs({ followCursor: false }).followCursor).toBe(false);
     expect(parsePrefs({ chatty: "off" }).chatty).toBe("off");
     expect(parsePrefs({ silliness: "high" }).silliness).toBe("high");

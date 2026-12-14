@@ -173,6 +173,9 @@
 
 Surprise and sneeze borrow the hungry face, so its belly rumble marks show briefly.
 
+## Bedtime and toys
+Smooth low-poly, toon shaded, built from a few shared shapes; only the bigger parts are outlined. New colours: blanket `#BFE3D0` (soft mint) and pillow `#FFF1C9` (cream). Everything else uses the palette above. The blanket has a scalloped top edge under the chin; the pillow sits under the head.
+
 ## Feedback text
 - "Welcome back! You were away …" under the title, 16px, announced to screen readers, hidden after 8 s.
 - A locked button is dimmed (`aria-disabled`, so it keeps keyboard focus).

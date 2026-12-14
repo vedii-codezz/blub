@@ -101,7 +101,7 @@ describe("behaviour picker", () => {
       expect(
         pickTrick({}, 0, rand, { motion: true, canChase: false })!.name,
       ).not.toBe("chase");
-      expect(["nap", "look"]).toContain(
+      expect(["nap", "look", "hat", "read"]).toContain(
         pickTrick({}, 0, rand, { motion: false, canChase: true })!.name,
       );
     }
@@ -192,7 +192,8 @@ describe("roaming the strip", () => {
     const seen = run(start(still), 20_000, still);
     expect(new Set(seen.map((s) => `${s.x},${s.y}`)).size).toBe(1);
     expect(new Set(seen.map((s) => s.activity))).toEqual(
-      new Set(["idle", "look", "nap"]),
+      // The hat and glasses are still things, so they are allowed.
+      new Set(["idle", "look", "nap", "hat", "read"]),
     );
   });
 

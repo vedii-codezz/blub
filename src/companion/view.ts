@@ -19,7 +19,9 @@ import { createFace } from "../render/face";
 import { createBin, createPaint } from "../render/materials";
 import { createPenguin } from "../render/penguin";
 import type { Look } from "./act";
-import { createPuff } from "./puff";
+import { createPuff } from "../render/puff";
+import { createSleep } from "../render/sleep";
+import { createToys } from "../render/toys";
 
 /** `size` is Blub's standing height in CSS pixels. */
 export function createView(canvas: HTMLCanvasElement, size: number) {
@@ -54,7 +56,11 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
   const face = createFace(bin, paint);
   const puff = createPuff(bin);
   penguin.trunk.add(face.decal);
+  const toys = createToys(bin, paint);
+  const sleep = createSleep(bin, paint);
+  penguin.body.add(toys.worn, sleep.blanket);
   scene.add(penguin.group, face.particles, puff.group);
+  scene.add(toys.loose, sleep.pillow);
   face.particles.quaternion.copy(camera.quaternion);
 
   let shown: Look["name"] | null = null;
@@ -73,14 +79,41 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
         );
       }
       const { hop, puff: sneeze, dangle, arms, face: over, ...rest } = look;
-      const { gaze = [0, 0], ...stance } = rest;
-      // The painted face slides round the body a little, toward the cursor.
-      face.decal.rotation.set(-gaze[1], gaze[0], 0);
+      const {
+        gaze = [0, 0],
+        toy = null,
+        toyT = 0,
+        hat: style,
+        still,
+        covered = false,
+        puffUp = 0,
+        ...stance
+      } = rest;
+      // The painted face slides round the body a little, toward the cursor;
+      // not under glasses, which stay put.
+      const eyes = toy === "newspaper" ? 0 : 1;
+      face.decal.rotation.set(-gaze[1] * eyes, gaze[0] * eyes, 0);
       if ((over ?? look.name) !== shown) {
         shown = over ?? look.name;
         face.show(shown);
       }
-      posePenguin(penguin, { ...stance, x: 0, floor: 0, z: 0, hop });
+      const nod = toys.update(toy, toyT, still, style);
+      posePenguin(penguin, {
+        ...stance,
+        pitch: stance.pitch + nod,
+        x: 0,
+        floor: 0,
+        z: 0,
+        hop,
+      });
+      // Batted from side to side over the head.
+      const k = toyT / 1200;
+      toys.loose.position.copy(penguin.group.position).add({
+        x: Math.sin(k) * 1.3,
+        y: Math.abs(Math.cos(k)) * 1.1,
+        z: 0.6,
+      });
+      sleep.update(covered, performance.now(), Boolean(still));
       penguin.dangle(dangle);
       penguin.paddle(arms);
       face.particles.position.copy(penguin.group.position);
@@ -88,7 +121,7 @@ export function createView(canvas: HTMLCanvasElement, size: number) {
       // In front of the beak, whichever way Blub faces.
       puff.group.position.copy(penguin.group.position).add({
         x: Math.sin(look.heading),
-        y: 0,
+        y: puffUp,
         z: Math.cos(look.heading),
       });
       puff.update(sneeze);

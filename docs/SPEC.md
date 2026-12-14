@@ -105,6 +105,14 @@ When several conditions apply, the **first match in this order wins**:
 - Tap-to-pet is blocked while sleeping.
 - Time away (closed or hidden tab) is applied with the same steps, at most 8 h. After 1 min or more away, a "Welcome back" line shows on load.
 
+## Bedtime and toys
+- Asleep, a pillow pops in under Blub's head and a mint blanket with a scalloped edge covers it up to the chin, breathing gently; the "z"s show as before. On waking the blanket slides off and the pillow shrinks away.
+- While awake, idle and Happy or Content, one toy at a time turns up every 8–20 s (weights, cooldowns, never the same twice running) and leaves in a small puff: ball, newspaper with round glasses, hat (party, beanie or top), rubber duck, juggled fish, umbrella, scarf, sunglasses, kite, cocoa, snowflake. Each has its own face and pose.
+- Ball: Blub runs after it and bats it about or onto its head. It stays on the island.
+- Tapping a toy gets a happy reaction (and bats the ball). It changes no needs.
+- None while sleeping, during an action or a snack round, or in any other mood. Reduced motion: only a still hat or sunglasses. Toys are never saved. The game has no speech bubbles.
+- Companion: hat, newspaper with glasses, ball and cocoa, as tricks with a bubble line, and the blanket and pillow during a nap. Clicking Blub makes it jump as usual; the ball is not separately clickable. **Props** setting, on by default. Reduced motion: still hat or glasses only.
+
 ## Snack catch (mini-game)
 Post-MVP feature, built early. Constants are in `SNACK` in `config.ts`.
 

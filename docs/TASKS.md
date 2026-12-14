@@ -117,6 +117,8 @@ M2 note: Blub changed from a blob to a penguin. The pixel look built here was la
 - [x] Checked in Chromium on sample pages (hostile CSS, strict CSP, reduced motion)
 - [x] Speech bubbles with lines per action, Chatty setting, with tests
 - [x] Look and point at the cursor, with a "Follows cursor" setting and tests
+- [x] Bedtime pillow and blanket, random toys, and a "Props" setting, with tests
+- [ ] Playtest how often toys turn up, and check the frame rate with them on a phone
 - [ ] Try the popup's "Show on this site" from the toolbar in real Chrome
 - [ ] Check on real sites, a touch screen and a screen reader
 - [ ] Watch it for a while and tune weights and speeds

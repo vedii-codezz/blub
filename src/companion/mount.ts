@@ -38,6 +38,8 @@ export interface MountOptions {
   chatty?: Chatty;
   /** Turn to and point at the mouse cursor. */
   follow?: boolean;
+  /** Hats, a ball and other things to play with. */
+  props?: boolean;
   /** Remember where Blub was. */
   persist?: boolean;
   /** Where that is kept. Default: this site's localStorage. */
@@ -48,6 +50,7 @@ export interface Companion {
   setSilliness(level: Silliness): void;
   setChatty(level: Chatty): void;
   setFollow(on: boolean): void;
+  setProps(on: boolean): void;
   destroy(): void;
 }
 
@@ -76,6 +79,7 @@ const NONE: Companion = {
   setSilliness() {},
   setChatty() {},
   setFollow() {},
+  setProps() {},
   destroy() {},
 };
 
@@ -86,6 +90,7 @@ export function mountBlub({
   silliness = "normal",
   chatty = "rarely",
   follow = true,
+  props = true,
   persist = true,
   store = localPlace,
 }: MountOptions = {}): Companion {
@@ -131,6 +136,7 @@ export function mountBlub({
   let cursor: Point | null = null;
   let moves: Track | null = null;
   let following = follow;
+  let toys = props;
   let aim = REST;
   let level = silliness;
   const world = (): World => {
@@ -152,6 +158,7 @@ export function mountBlub({
       cursorStill: moves ? performance.now() - moves.movedAt : 0,
       motion: !still.matches,
       silliness: level,
+      props: toys,
     };
   };
 
@@ -282,6 +289,7 @@ export function mountBlub({
       // The idle pose waves; only a happy line should.
       if (said?.face && said.face !== "happy") look.name = "content";
     }
+    look.covered = toys && look.name === "sleeping";
     view.render(look);
 
     const box = area();
@@ -334,6 +342,9 @@ export function mountBlub({
     },
     setFollow(on) {
       following = on;
+    },
+    setProps(on) {
+      toys = on;
     },
     setChatty(next) {
       if (next === talk) return;
